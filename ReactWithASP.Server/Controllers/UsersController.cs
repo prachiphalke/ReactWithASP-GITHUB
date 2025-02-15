@@ -1,0 +1,140 @@
+﻿using ReactWithASP.Server.CQRS.Commands;
+using ReactWithASP.Server.CQRS.Queries;
+using ReactWithASP.Server.DTO;
+using ReactWithASP.Server.Models;
+using ReactWithASP.Server.Repository.Implementation;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
+using System.Linq;
+using System.Security.Claims;
+using System.Threading.Tasks;
+using ReactWithASP.Server.Services;
+using Microsoft.AspNetCore.Identity.UI.Services;
+using ReactWithASP.Server.Repository.Interface;
+using ReactWithASP.Server.CQRS.Queries.UserQueries;
+using ReactWithASP.Server.CQRS.Commands.UserCommands;
+
+namespace ReactWithASP.Server.Controllers
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    public class UsersController : ControllerBase
+    {
+        private readonly ILogger<UsersController> _logger;
+        private readonly IUserRepository _userRepository;
+        private readonly GetUserByIdQuery _getUserByIdQuery;
+        private readonly GetAllUsersQuery _getAllUsersQuery;
+        private readonly GetUsersByApprovalStatusQuery _getUsersByApprovalStatusQuery;
+        private readonly RegisterUserCommand _registerUserCommand;
+        private readonly VerifyOtpCommand _verifyOtpCommand;
+        private readonly UpdateUserProfileCommand _updateUserProfileCommand;
+
+        public UsersController(
+            IUserRepository userRepository,
+            GetUserByIdQuery getUserByIdQuery,
+            GetAllUsersQuery getAllUsersQuery,
+            GetUsersByApprovalStatusQuery getUsersByApprovalStatusQuery,
+            RegisterUserCommand registerUserCommand,
+            VerifyOtpCommand verifyOtpCommand,
+            UpdateUserProfileCommand updateUserProfileCommand,
+            ILogger<UsersController> logger)
+        {
+            _userRepository = userRepository;
+            _getUserByIdQuery = getUserByIdQuery;
+            _getAllUsersQuery = getAllUsersQuery;
+            _getUsersByApprovalStatusQuery = getUsersByApprovalStatusQuery;
+            _registerUserCommand = registerUserCommand;
+            _verifyOtpCommand = verifyOtpCommand;
+            _updateUserProfileCommand = updateUserProfileCommand;
+            _logger = logger;
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetUsersStatus()
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var userStatus = await _getUserByIdQuery.ExecuteAsync(userId);
+
+            if (userStatus == null)
+            {
+                _logger.LogError($"User not found for UserId {userId}");
+                return NotFound(new { Message = "User not found." });
+            }
+
+            var userResponse = new UserResponseDTO
+            {
+                Id = userStatus.Id,
+                Name = userStatus.Name,
+                Email = userStatus.Email,
+                MobileNumber = userStatus.MobileNumber,
+                Address = userStatus.Address,
+                NodalPoint = userStatus.NodalPoint,
+                ShiftType = userStatus.ShiftType,
+                IsApproved = userStatus.IsApproved,
+                IsRejected = userStatus.IsRejected
+            };
+
+            return Ok(new { Success = true, Data = userResponse });
+        }
+
+        [HttpPost("register")]
+        public async Task<IActionResult> Register([FromBody] UserRegistrationDTO model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(new { Success = false, Error = "Invalid input." });
+            }
+
+            var result = await _registerUserCommand.ExecuteAsync(model);
+            if (!result.Success)
+            {
+                return StatusCode(500, new { Success = false, Message = "Registration failed." });
+            }
+
+            return Ok(new { Success = true, Message = "Registration successful. OTP sent to your email." });
+        }
+
+        [HttpPost("verify-otp")]
+        public async Task<IActionResult> VerifyOtp([FromBody] VerifyOtpRequestDTO request)
+        {
+            var result = await _verifyOtpCommand.ExecuteAsync(request);
+            if (!result.Success)
+            {
+                return BadRequest(new { Success = false, Message = "Invalid OTP." });
+            }
+
+            return Ok(new { Success = true, Message = "OTP verified successfully." });
+        }
+
+        [HttpPut("edit-profile")]
+        public async Task<IActionResult> EditProfile([FromBody] ProfileUpdateDTO request)
+        {
+            var result = await _updateUserProfileCommand.ExecuteAsync(request);
+            if (!result.Success)
+            {
+                return StatusCode(500, "Error updating profile.");
+            }
+
+            // Send email notification after successful profile update
+            var emailSender = new EmailSender();
+            await emailSender.SendEmailAsync(request.Email, "Profile Updated Successfully", "Your profile has been updated successfully! Your approval is pending.");
+
+            return Ok(new { Success = true, Message = "Profile updated successfully." });
+        }
+
+
+
+        [HttpGet("{userId}")]
+        public async Task<IActionResult> GetUserById(string userId)
+        {
+            var user = await _getUserByIdQuery.ExecuteAsync(userId);
+            if (user == null)
+            {
+                return NotFound(new { Success = false, Message = "User not found." });
+            }
+
+            return Ok(new { Success = true, Data = user });
+        }
+    }
+}

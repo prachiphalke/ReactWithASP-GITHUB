@@ -1,0 +1,281 @@
+﻿using ReactWithASP.Server.CQRS.Commands;
+using ReactWithASP.Server.Models;
+using ReactWithASP.Server.DTO;
+using Microsoft.EntityFrameworkCore;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using ReactWithASP.Server.Repository.Interface;
+using ReactWithASP.Server.Repository.Implementation;
+using ReactWithASP.Server.CQRS.Commands.CabBooking;
+using ReactWithASP.Server.Data;
+
+
+namespace ReactWithASP.Server.Repository.Implementation
+{
+    public class CabBookingRepository : ICabBookingRepository
+    {
+        private readonly ReactWithASPDbContext _context;
+
+        public CabBookingRepository(ReactWithASPDbContext context)
+        {
+            _context = context;
+        }
+
+        // Check if there's any booking conflict for a specific user, shift, and booking date.
+        public async Task<bool> AnyBookingConflict(string userId, int shiftType, DateOnly bookingDate)
+        {
+            return await _context.CabBookings
+                .AnyAsync(cb => cb.UserId == userId && cb.ShiftId == shiftType && cb.BookingDate == bookingDate);
+        }
+        public async Task<CalendarAvailabilityDTO> GetCalendarAvailabilityAsync(int shiftId)
+        {
+            var availableDates = await _context.CabBookings
+                .Where(cb => cb.ShiftId == shiftId)
+                .Select(cb => cb.BookingDate)
+                .Distinct()
+                .ToListAsync();
+
+            return new CalendarAvailabilityDTO
+            {
+                ShiftId = shiftId,
+                AvailableDates = availableDates.Select(d => d.ToString("yyyy-MM-dd")).ToList()
+            };
+        }
+
+
+        // Add bookings to the database and return a response DTO.
+        public async Task<CabBookingResponseDTO> AddBookingsAsync(IEnumerable<CabBooking> bookings)
+        {
+            foreach (var booking in bookings)
+            {
+                if (string.IsNullOrEmpty(booking.Status)) // Prevent NULL Status
+                {
+                    booking.Status = "Pending"; // Default status value
+                }
+            }
+
+            // Add the bookings to the database
+            await _context.CabBookings.AddRangeAsync(bookings);
+            await _context.SaveChangesAsync();
+
+            // Now, immediately update the status for all bookings to "Booked"
+            foreach (var booking in bookings)
+            {
+                booking.Status = "Booked"; // Update status to "Booked"
+            }
+
+            // Save changes after updating the status to "Booked"
+            await _context.SaveChangesAsync();
+
+            var firstBooking = bookings.FirstOrDefault();
+            if (firstBooking == null)
+                return new CabBookingResponseDTO { Success = false, Message = "No bookings found." };
+
+            return new CabBookingResponseDTO
+            {
+                Success = true,
+                Message = "Booking added successfully.", // Success message
+                UserId = firstBooking.UserId,
+                BookingDates = bookings.Select(b => b.BookingDate.ToString("yyyy-MM-dd")).ToList(),
+                ShiftId = firstBooking.ShiftId,
+                StartDate = firstBooking.StartDate,
+                EndDate = firstBooking.EndDate,
+                LeaveDay = string.IsNullOrEmpty(firstBooking.LeaveDay) ? null : firstBooking.LeaveDay,
+                ShiftType = firstBooking.ShiftType
+            };
+        }
+
+
+
+        // Get booking by ID.
+        public async Task<CabBooking> GetBookingByIdAsync(int bookingId)
+        {
+            return await _context.CabBookings
+                .FirstOrDefaultAsync(cb => cb.Id == bookingId);
+        }
+
+        // Delete a booking by ID.
+        public async Task<CabBookingResponseDTO> DeleteBookingAsync(int bookingId)
+        {
+            var booking = await GetBookingByIdAsync(bookingId);
+            if (booking != null)
+            {
+                _context.CabBookings.Remove(booking);
+                await _context.SaveChangesAsync();
+                return new CabBookingResponseDTO { Success = true, Message = "Booking deleted successfully" };
+            }
+            return new CabBookingResponseDTO { Success = false, Message = "Booking not found" };
+        }
+
+        // Book a range of dates
+        public async Task<CabBookingResponseDTO> BookDateRangeAsync(BookDateRangeCommand command)
+        {
+            if (command == null || string.IsNullOrEmpty(command.UserId) || command.ShiftId <= 0)
+            {
+                return new CabBookingResponseDTO { Success = false, Message = "Invalid request parameters." };
+            }
+
+            // Validate start and end dates
+            if (command.StartDate > command.EndDate)
+            {
+                return new CabBookingResponseDTO { Success = false, Message = "Start date cannot be after end date." };
+            }
+
+            // Generate a list of booking dates excluding the leave day
+            var bookingDates = new List<DateOnly>();
+            var currentDate = DateOnly.FromDateTime(command.StartDate);
+            var endDate = DateOnly.FromDateTime(command.EndDate);
+            var leaveDay = command.LeaveDay?.ToLower();
+
+            while (currentDate <= endDate)
+            {
+                if (leaveDay == null || !currentDate.DayOfWeek.ToString().ToLower().StartsWith(leaveDay))
+                {
+                    bookingDates.Add(currentDate);
+                }
+                currentDate = currentDate.AddDays(1);
+            }
+
+            if (!bookingDates.Any())
+            {
+                return new CabBookingResponseDTO { Success = false, Message = "No valid booking dates available." };
+            }
+
+            // Check for booking conflicts
+            var existingBookings = await _context.CabBookings
+                .Where(cb => cb.UserId == command.UserId && cb.ShiftId == command.ShiftId && bookingDates.Contains(cb.BookingDate))
+                .ToListAsync();
+
+            if (existingBookings.Any())
+            {
+                return new CabBookingResponseDTO { Success = false, Message = "Booking conflict detected for some dates." };
+            }
+
+            // Create booking entries
+            var bookings = bookingDates.Select(date => new CabBooking
+            {
+                UserId = command.UserId,
+                ShiftId = command.ShiftId,
+                ShiftType = command.ShiftType,
+                BookingDate = date,
+                StartDate = command.StartDate,
+                EndDate = command.EndDate,
+                LeaveDay = command.LeaveDay,
+                Status = "Pending"
+            }).ToList();
+
+            await _context.CabBookings.AddRangeAsync(bookings);
+            await _context.SaveChangesAsync();
+
+            // Update status to "Booked"
+            foreach (var booking in bookings)
+            {
+                booking.Status = "Booked";
+            }
+
+            await _context.SaveChangesAsync();
+
+            return new CabBookingResponseDTO
+            {
+                Success = true,
+                Message = "Cab booked successfully for the given date range.",
+                UserId = command.UserId,
+                BookingDates = bookings.Select(b => b.BookingDate.ToString("yyyy-MM-dd")).ToList(),
+                ShiftId = command.ShiftId,
+                StartDate = command.StartDate,
+                EndDate = command.EndDate,
+                LeaveDay = command.LeaveDay,
+                ShiftType = command.ShiftType
+            };
+        }
+
+        // Retrieve all bookings.
+        public async Task<IEnumerable<CabBooking>> GetAllBookingsAsync()
+        {
+            return await _context.CabBookings.ToListAsync();
+        }
+
+        // Get bookings for a specific user ID.
+        public async Task<IEnumerable<CabBooking>> GetBookingsByUserIdAsync(string userId)
+        {
+            return await _context.CabBookings
+                .Where(cb => cb.UserId == userId)
+                .ToListAsync();
+        }
+
+        // Get the booking status for a specific booking.
+        public async Task<CabBookingResponseDTO> GetBookingStatusAsync(int bookingId)
+        {
+            var booking = await _context.CabBookings
+                .Where(cb => cb.Id == bookingId)
+                .FirstOrDefaultAsync();
+
+            if (booking == null)
+            {
+                return new CabBookingResponseDTO
+                {
+                    Status = "Not Found",
+                    Message = "Booking not found."
+                };
+            }
+
+            return new CabBookingResponseDTO
+            {
+                Status = booking.Status,
+                Message = $"Booking status: {booking.Status}"
+            };
+        }
+
+
+
+
+        // Book a cab based on the command received.
+        public async Task<CabBookingResponseDTO> BookCabAsync(BookCabCommand command)
+        {
+            if (string.IsNullOrEmpty(command.UserId) || command.ShiftId <= 0 || command.BookingDates == null || !command.BookingDates.Any())
+            {
+                return new CabBookingResponseDTO { Success = false, Message = "Missing or invalid parameters." };
+            }
+
+            var bookings = command.BookingDates
+                .Select(date => new CabBooking
+                {
+                    UserId = command.UserId,
+                    ShiftId = command.ShiftId,
+                    ShiftType = command.ShiftType,
+                    BookingDate = date,
+                    StartDate = command.StartDate,
+                    EndDate = command.EndDate,
+                    LeaveDay = string.IsNullOrEmpty(command.LeaveDay) ? null : command.LeaveDay,
+                    Status = "Pending" // Initially pending
+                })
+                .ToList();
+
+            await _context.CabBookings.AddRangeAsync(bookings);
+            await _context.SaveChangesAsync();
+
+            // **Update status to "Booked" after saving**
+            foreach (var booking in bookings)
+            {
+                booking.Status = "Booked";
+            }
+
+            await _context.SaveChangesAsync(); // Save status update
+
+            return new CabBookingResponseDTO
+            {
+                Success = true,
+                Message = "Cab booked successfully.", // Change the response message
+                UserId = command.UserId,
+                BookingDates = bookings.Select(b => b.BookingDate.ToString("yyyy-MM-dd")).ToList(),
+                ShiftId = command.ShiftId,
+                StartDate = command.StartDate,
+                EndDate = command.EndDate,
+                LeaveDay = command.LeaveDay,
+                ShiftType = command.ShiftType
+            };
+        }
+
+    }
+}
