@@ -28,8 +28,7 @@ namespace ReactWithASP.Server.Controllers
             return Ok(new { Message = result });
         }
 
-        //[HttpGet("get-nodal-points")]
-        [HttpGet(Name = "GetWeatherForecast")]
+        [HttpGet("get-nodal-points")]
         public async Task<IActionResult> GetNodalPoints()
         {
             var result = await _mediator.Send(new GetNodalPointsQuery());
