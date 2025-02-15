@@ -1,0 +1,329 @@
+.confirmation-modal {
+  background-color: white;
+  border-radius: 10px;
+  padding: 20px;
+  text-align: center;
+  width: 400px;
+  margin: auto;
+}
+
+.confirmation-modal h2 {
+  color: #333;
+}
+
+.confirmation-modal p {
+  font-size: 16px;
+  color: #555;
+}
+
+.confirmation-modal button {
+  margin-top: 20px;
+  font-size: 16px;
+  cursor: pointer;
+  background-color: #007bff;
+  border: none;
+  color: #fff;
+  border-radius: 5px;
+  padding: 10px 20px;
+  transition: background-color 0.3s ease;
+}
+
+.confirmation-modal button:hover {
+  background-color: #0056b3;
+}
+
+
+
+.user-login-name {
+  font-size: 20px;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+}
+
+
+/* IT Dashboard Container */
+.it-shift-dashboard {
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 20px;
+  background-color: white;
+  border-radius: 8px;
+  box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+  display: flex;
+  flex-direction: column;
+}
+
+/* Header Section */
+header {
+  background-color: #00468C;
+  color: white;
+  padding: 20px 30px;
+  border-radius: 10px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 40px;
+}
+
+.header h1 {
+  font-size: 26px;
+}
+
+/* Navbar Link Styling */
+.navbar-left-logo {
+  font-size: 22px;
+  font-weight: bold;
+  color: #000;
+  cursor: pointer;
+}
+
+.navbar-right {
+  display: flex;
+  gap: 20px;
+}
+
+.navbar-link {
+  font-size: 16px;
+  color: #00000080;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.navbar-link:hover {
+  text-decoration: underline;
+}
+
+/* Heading2 styling */
+h2.heading2 {
+  margin-bottom: 30px;
+  text-align: center;
+  font-size: 28px;
+  font-weight: bold;
+  color: #333;
+}
+/* Select Booking Type */
+.booking-type-select {
+  margin-bottom: 30px;
+  text-align: center;
+}
+
+.select-wrapper {
+  position: relative;
+  z-index: 10;
+}
+
+.react-select__control {
+  width: 300px;
+  margin: 0 auto;
+}
+
+.selected-dates-box {
+  margin-top: 20px;
+  padding: 15px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background-color: #f8f8f8;
+  width: 90%;
+  margin-left: 5%;
+}
+
+.date-box {
+  margin-bottom: 5px;
+}
+
+/* Button Styles */
+button {
+  padding: 12px 25px;
+  border: none;
+  border-radius: 5px;
+  background-color: #00468C;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-top: 20px;
+  width: 100%;
+}
+
+button:hover {
+  background-color: #003c75;
+}
+
+button:disabled {
+  background-color: #ccc;
+  cursor: not-allowed;
+}
+
+/* Confirmation Message */
+.confirmation-message {
+  background-color: #dff0d8;
+  color: #3c763d;
+  border: 1px solid #d6e9c6;
+  padding: 10px;
+  margin: 20px 0;
+  border-radius: 4px;
+}
+
+/* Style the modal close button */
+.modal-close-btn {
+  padding: 10px 20px;
+  background-color: #002F6C;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.modal-close-btn:hover {
+  background-color: #002F6C;
+}
+
+/* Style the modal overlay */
+.modal-overlay {
+  z-index: 999;
+  background-color: rgba(0, 0, 0, 0.5);
+}
+
+/* Confirmation message */
+.ui-selection {
+  font-size: 14px;
+  margin-top: 10px;
+  padding: 15px;
+  background-color: #fff;
+  border-radius: 5px;
+}
+
+/* Style the modal's content */
+.modal-content {
+  z-index: 1000;
+  background-color: white;
+  border-radius: 8px;
+  padding: 20px;
+}
+/* Modal Dialog */
+.MuiDialogTitle-root {
+  font-weight: bold;
+  font-size: 20px;
+  color: #333;
+}
+
+.MuiDialogContent-root {
+  padding-bottom: 10px;
+}
+
+.modal-header {
+  margin-bottom: 20px;
+  font-size: 20px;
+}
+
+.modal-body {
+  font-size: 16px;
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.modal-close-btn {
+  padding: 8px 16px;
+  background-color: #00468C;
+  color: white;
+  font-size: 16px;
+  border: none;
+  cursor: pointer;
+  border-radius: 5px;
+}
+
+.modal-close-btn:hover {
+  background-color: #003c75;
+}
+
+/* Loading state */
+.loading {
+  color: #00468C;
+  font-size: 18px;
+  margin-top: 20px;
+  text-align: center;
+}
+
+/* Calendar Layout Styling */
+.react-datepicker__input-container {
+  position: relative;
+}
+
+.react-datepicker {
+  position: absolute;
+  z-index: 100;
+}
+
+.react-datepicker-wrapper {
+  display: block;
+}
+
+.react-datepicker__triangle {
+  display: none;
+}
+
+.date-picker-container {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-bottom: 20px;
+  width: 100%;
+}
+
+.date-picker-wrapper {
+  position: relative;
+  flex: 1;
+}
+
+.select-wrapper {
+  position: relative;
+  z-index: 10;
+}
+
+.select-wrapper .react-select {
+  z-index: 1000; /* Ensures dropdown stays above */
+}
+
+.selected-dates-box {
+  margin-top: 20px;
+  padding: 15px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background-color: #f8f8f8;
+  width: 90%;
+  margin-left: 5%;
+}
+
+.date-box {
+  margin-bottom: 5px;
+}
+
+/*Dashboard container */
+.dashboard-container {
+  margin-left: 40px;
+  margin-top: 100px;
+  margin-right: 600px;
+}
+
+.user-name{
+  color: rgb(83, 83, 83);
+}
+.shift-tag-IT {
+  margin-bottom: -12px;
+  font-family: "Roboto", "Helvetica", "Arial", sans-serif;
+    font-weight: 400;
+    font-size: 1rem;
+    line-height: 1.6;
+}
+
+.book-confirm-btn{
+  width:200px;
+}
+.drop-shift{
+  width:300px;
+  color: #7a7a7a;
+}

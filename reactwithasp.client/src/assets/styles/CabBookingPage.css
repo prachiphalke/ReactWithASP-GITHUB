@@ -1,0 +1,272 @@
+/* Fixed Header */
+.user-dashboard-header{
+  position: fixed;
+  height: 60px;
+  top: 0;
+  left: 0;
+  width: 100%;
+  background-color: #ebf6f848;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  padding: 10px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 1000;
+  font-weight: bold;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+}
+
+.navbar-left{
+  font-size: 35px;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  color:#002F6C;
+}
+
+.navbar-right {
+  display: flex;
+  gap: 30px; /* Add consistent space between links */
+}
+
+.navbar-link {
+  color: #555; /* Neutral color for text */
+  text-decoration: none; /* Remove underline */
+  font-size: 16px; /* Match font size */
+  font-weight: 500; /* Slightly bold */
+  cursor: pointer; /* Pointer cursor for interactions */
+  padding: 10px 15px; /* Add consistent padding */
+  transition: color 0.3s ease, transform 0.3s ease; /* Smooth animations */
+  display: inline-block; /* Ensure consistent placement */
+}
+
+.navbar-link:hover {
+  color:  #ED8B00; /* Blue text color on hover */
+  transform: scale(1.05); /* Slight zoom on hover */
+}
+
+
+
+
+
+/*custom css*/
+
+/* CabBookingPage CSS */
+.cab-booking-page {
+  padding: 40px;
+  font-family: 'Arial', sans-serif;
+  max-width: 1200px;
+  margin: 0 auto;
+  border-radius: 10px;
+  background-color: #fff;
+  margin-top: 90px;
+  padding-top:0px;
+  padding-right:20px;
+  padding-top:1px;
+}
+
+.cab-header {
+  margin-top: 50px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+  background-color: #002f6c42
+
+}
+
+
+.text-field-search{
+  align-items: center;
+  margin-top: 10px;
+  height:24px;
+  width: 200px;
+  display: flex;
+  border-radius: 20px;
+  border: 1px solid rgb(158, 158, 158);
+  padding-left: 10px;
+  margin-bottom: 30px;
+}
+
+.search-form-cab {
+  margin-top: 30px;            /* Use flexbox to align items in a row */
+  align-items: center;       /* Vertically center items in the container */
+  gap: 1px;                 /* Space between input and button */
+  border-radius: 20px;  
+  width: 280px;
+  display: inline;
+  align-items: flex-end;
+  display: flex;
+  margin-right: 39px;
+}
+
+.search-btn-cab{
+  font-size: 17px;
+  border: none;
+  cursor: pointer;
+  border-radius: 30px;       /* Add padding to make the button clickable */
+  transition: background-color 0.3s ease, transform 0.2s ease;
+  display: flex;
+  height:45px;
+  background-color: #002F6C;
+  margin-bottom: 30px;
+}
+
+
+.btn-dashboard {
+  background-color: #002F6C;
+  color: white;
+  display: flex;
+}
+
+.btn-search:hover {
+  background-color: #2b9ce7;
+  transform: scale(1.05);
+}
+
+
+
+
+.page-title-cab {
+  margin-top: 60px;
+  margin-left: 200px;
+  text-align: center;
+  display: inline;
+  white-space: nowrap;
+  padding-right: 70px;
+  color: #002F6C;
+  margin-bottom: 48px;
+}
+
+
+
+
+/* Animation */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+
+
+
+.booking-list-container {
+  background-color: #fff;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+  border-radius: 12px;
+  padding: 25px;
+  overflow-x: auto;
+}
+
+.booking-list-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 10px;
+  font-size: 16px;
+}
+
+.booking-list-table th,
+.booking-list-table td {
+  padding: 14px;
+  text-align: left;
+  background-color: #fcf9f9;
+  color: #333;
+  border-radius: 8px;
+}
+
+.booking-list-table th {
+  background-color: #002F6C;
+  color: #f5f5fa;
+  font-weight: 550;
+  text-transform: lowercase;
+}
+
+.booking-list-table td {
+  background-color: #c3c3c460;
+  color: #002F6C;
+}
+
+.booking-list-table tr {
+  transition: background-color 0.2s ease;
+}
+
+.booking-list-table tr:hover {
+  background-color: #f1f1f1;
+}
+
+.status {
+  font-weight: 550px;
+  padding: 5px 12px;
+  border-radius: 6px;
+}
+
+.status.booked {
+  background-color: #c3c3c460;
+  color: #002F6C;  
+}
+
+.status.approved {
+  background-color: #27ae60;
+  color: #fff;
+}
+
+.status.rejected {
+  background-color: #e74c3c;
+  color: #fff;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 16px;
+}
+
+
+.loading-message {
+  text-align: center;
+  color: #002F6C;
+  font-size: 1.4rem;
+}
+
+.booking-list-table th {
+  text-transform: capitalize;
+  font-weight: bold;
+  text-align: left;
+  padding: 8px;
+}
+
+
+button.export-btn.btn.btn-primary {
+  background-color: #002F6C;
+  width: 200px;
+  margin-top: 20px;
+  border-radius: 20px;
+  margin-left: 20px;
+}
+
+button.export-btn.btn.btn-primary:hover{
+  background-color: #ED8B00;
+}
+
+/* .export-btn {
+  margin-top: 30px;
+  background-color: #007bff;
+  padding: 14px;
+  font-size: 16px;
+  color: #fff;
+  border-radius: 8px;
+  width: 350px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+  border: none;
+}
+
+.export-btn:hover {
+  background-color: #47acca;
+} */

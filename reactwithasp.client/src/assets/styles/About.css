@@ -1,0 +1,146 @@
+/* src/assets/styles/About.css */
+
+.about-container {
+    font-family: 'Sofia', sans-serif;
+    color: #333;
+    background-color: #f4f9fc;
+    padding: 0 20px;
+  }
+  
+  /* Hero Section */
+  .about-hero {
+    text-align: center;
+    padding: 60px 20px;
+    background: #002F6C;
+    color: white;
+    margin-top: 90px;
+  }
+  
+  .about-hero h1 {
+    font-size: 42px;
+    margin-bottom: 20px;
+  }
+  
+  .about-hero p {
+    font-size: 18px;
+    max-width: 600px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+  
+  /* Section Layouts */
+  .about-section {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 40px;
+    margin: 40px 0;
+    padding: 20px 0;
+    align-items: center;
+  }
+  
+  .about-section.reverse {
+    flex-direction: row-reverse;
+  }
+  
+  .about-text {
+    flex: 1;
+    padding: 20px;
+  }
+  
+  .about-text h2 {
+    font-size: 28px;
+    margin-bottom: 15px;
+    color: #002F6C;
+  }
+  
+  .about-text p {
+    font-size: 16px;
+    line-height: 1.8;
+  }
+  
+  /* Image Styles */
+  .about-image {
+    flex: 1;
+    height: 300px;
+    background-size: cover;
+    background-position: center;
+    border-radius: 8px;
+  }
+  
+  .about-mission-image {
+    background-image: url('https://via.placeholder.com/600x300?text=Our+Story');
+  }
+  
+  .about-vision-image {
+    background-image: url('https://via.placeholder.com/600x300?text=Our+Vision');
+  }
+  
+  .about-team-image {
+    background-image: url('https://via.placeholder.com/600x300?text=Our+Mission');
+  }
+  
+  /* Team Section */
+  .about-team {
+    text-align: center;
+    margin: 40px 0;
+  }
+  
+  .about-team h2 {
+    font-size: 28px;
+    color: #002F6C;
+    margin-bottom: 20px;
+  }
+  
+  .about-team p {
+    font-size: 16px;
+    margin-bottom: 40px;
+    color: #555;
+  }
+  
+  .team-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    justify-content: center;
+  }
+  
+  .team-card {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    padding: 20px;
+    text-align: center;
+    max-width: 200px;
+  }
+  
+  .team-photo {
+    height: 100px;
+    width: 100px;
+    background-size: cover;
+    background-position: center;
+    border-radius: 50%;
+    margin: 0 auto 15px;
+  }
+  
+  .team-photo-1 {
+    background-image: url('https://via.placeholder.com/100?text=Jane');
+  }
+  
+  .team-photo-2 {
+    background-image: url('https://via.placeholder.com/100?text=John');
+  }
+  
+  .team-photo-3 {
+    background-image: url('https://via.placeholder.com/100?text=Emily');
+  }
+  
+  .team-card h3 {
+    font-size: 18px;
+    margin-bottom: 5px;
+  }
+  
+  .team-card p {
+    font-size: 14px;
+    color: #555;
+  }
+  

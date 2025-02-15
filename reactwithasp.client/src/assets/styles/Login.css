@@ -1,0 +1,164 @@
+/* Style for role selection dropdown */
+.role-selector {
+  margin-bottom: 20px;
+}
+
+.role-dropdown {
+  width: 445px;
+  padding: 12px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  background-color: #fff;
+  font-size: 16px;
+  color: #737079;
+}
+
+.role-dropdown:focus {
+  border-color: #002F6C;
+  outline: none;
+}
+
+/* src/assets/styles/Login.css */
+.login-background {
+  background-color: #fff;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: 'Sofia', sans-serif;
+}
+
+.login-card {
+  background-color: white;
+  margin-top: 75px;
+  padding: 30px 40px;
+  width: 450px;
+  max-width: 900px;
+  border-radius: 8px;
+  box-shadow: 0 4px 10px rgba(19, 19, 26, 0.2);
+  text-align: center;
+  transition: transform 0.2s;
+}
+
+.login-card:hover {
+  transform: translateY(-5px); /* Slight lift on hover */
+}
+
+.login-card h2 {
+  font-size: 20px;
+  margin-bottom: 20px;
+  color: #737079;
+}
+
+.login-field {
+  margin-bottom: 20px;
+}
+
+.login-field label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #737079;
+  display: block;
+  margin-bottom: 5px;
+}
+
+.login-field input {
+  width: 420px;
+  padding: 12px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  background-color: #fff;
+  font-size: 16px;
+  color: #737079;
+  margin-bottom: 10px;
+}
+
+.login-field input:focus {
+  border-color: #002F6C;
+  outline: none;
+}
+
+.login-btn {
+  background-color: #002F6C;
+  color: rgb(247, 244, 244);
+  padding: 14px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  width: 100%;
+  font-size: 16px;
+  transition: background-color 0.3s ease;
+}
+
+.login-btn:hover {
+  background-color: #194a80;
+}
+
+.error {
+  color: red;
+  font-size: 14px;
+  margin-top: 10px;
+}
+
+.register-link {
+  margin-top: 20px;
+}
+
+.register-link a {
+  color: #002F6C;
+  text-decoration: none;
+}
+
+.register-link a:hover {
+  text-decoration: underline;
+}
+
+.account {
+  color: #737079;
+}
+
+/* Custom styling for the Snackbar that appears at the top */
+.custom-snackbar .MuiSnackbar-root {
+  top: 16px;  /* Position Snackbar just below the top of the screen */
+  left: 50%;  /* Position the Snackbar in the center horizontally */
+  transform: translateX(-50%);  /* Adjust to keep it centered */
+  width: 100vw;  /* Use 90% of the viewport width for width */
+  max-width: 800px; /* Set a reasonable max-width for large screens */
+}
+
+/* Custom alert styling */
+.custom-snackbar .MuiAlert-root {
+  background-color: #3fb343; /* Green background for success alerts */
+  color: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+/* Custom error alert styling */
+.custom-snackbar .MuiAlert-error {
+  background-color: #f44336; /* Red background for error alerts */
+}
+
+.custom-snackbar .MuiAlert-success {
+  background-color: #4CAF50; /* Green background for success alerts */
+}
+
+/* Style for shift selection dropdown */
+.shift-selector {
+  margin-bottom: 20px;
+}
+
+.shift-dropdown {
+  width: 100%;
+  padding: 12px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  background-color: #fff;
+  font-size: 16px;
+  color: #737079;
+}
+
+.shift-dropdown:focus {
+  border-color: #002F6C;
+  outline: none;
+}
