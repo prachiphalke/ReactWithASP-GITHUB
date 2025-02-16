@@ -1,0 +1,182 @@
+import React, { useState, useEffect } from 'react';
+import { toast, ToastContainer } from 'react-toastify'; // Ensure ToastContainer is imported
+import 'react-toastify/dist/ReactToastify.css'; // Import toastify CSS
+import '../assets/styles/NodalPoint.css'; // Your CSS
+
+const NodalPoint = () => {
+  const [nodalPoints, setNodalPoints] = useState([]);
+  const [newNodalPoint, setNewNodalPoint] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [nodalPointToDelete, setNodalPointToDelete] = useState(null);
+
+  // Fetch existing nodal points
+  useEffect(() => {
+    const fetchNodalPoints = async () => {
+      setLoading(true);
+      try {
+        const response = await fetch('https://localhost:7160/api/NodalPoint/get-nodal-points');
+        if (!response.ok) {
+          throw new Error('Error fetching nodal points!');
+        }
+        const data = await response.json();
+        setNodalPoints(data);
+      } catch (error) {
+        toast.error(error.message, { position: 'top-right', autoClose: 1000 });
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchNodalPoints();
+  }, []);
+
+  // Add a new nodal point
+  const handleAddNodalPoint = async () => {
+    const trimmedInput = newNodalPoint.trim();
+    const alphabetRegex = /^[A-Za-z\s]+$/; // Allows only alphabets and spaces
+  
+    if (!trimmedInput) {
+      toast.error('Please enter a valid nodal point!', { position: 'top-right', autoClose: 1000 });
+      return;
+    }
+  
+    if (!alphabetRegex.test(trimmedInput)) {
+      toast.error('Nodal point should contain only alphabets!', { position: 'top-right', autoClose: 1000 });
+      return;
+    }
+  
+    try {
+      const response = await fetch("https://localhost:7160/api/NodalPoint/add-nodal-point", {
+        method: 'POST',
+        body: JSON.stringify({ locationName: trimmedInput }),
+        headers: { 'Content-Type': 'application/json' },
+      });
+  
+      if (!response.ok) {
+        const errorMessage = await response.text();
+        throw new Error(errorMessage || 'Failed to add nodal point.');
+      }
+  
+      setNewNodalPoint('');
+  
+      // Re-fetch nodal points to update the list
+      const fetchResponse = await fetch('https://localhost:7160/api/NodalPoint/get-nodal-points');
+      if (!fetchResponse.ok) {
+        throw new Error('Error fetching updated nodal points!');
+      }
+  
+      const updatedNodalPoints = await fetchResponse.json();
+      setNodalPoints(updatedNodalPoints);
+  
+      toast.success('Nodal Point added successfully!', { position: 'top-right', autoClose: 1000 });
+    } catch (error) {
+      toast.error(error.message, { position: 'top-right', autoClose: 1000 });
+    }
+  };
+  
+
+  // Open the modal for delete confirmation
+  const openModal = (nodalPointId) => {
+    setNodalPointToDelete(nodalPointId);
+    setIsModalOpen(true);
+  };
+
+  // Close the modal
+  const closeModal = () => {
+    setIsModalOpen(false);
+    setNodalPointToDelete(null);
+  };
+
+  // Handle nodal point deletion
+  const handleDeleteNodalPoint = async () => {
+    if (!nodalPointToDelete) return;
+
+    try {
+      const response = await fetch(`https://localhost:7160/api/NodalPoint/delete-nodal-point/${nodalPointToDelete}`, {
+        method: 'DELETE',
+      });
+
+      if (response.ok) {
+        toast.success('Nodal Point deleted successfully!', { position: 'top-right', autoClose: 1000 });
+        setNodalPoints(nodalPoints.filter(point => point.id !== nodalPointToDelete)); // Remove deleted point from state
+        closeModal();
+      } else {
+        toast.error('Failed to delete nodal point', { position: 'top-right', autoClose: 1000 });
+      }
+    } catch (error) {
+      toast.error('An error occurred while deleting the nodal point', { position: 'top-right', autoClose: 1000 });
+      closeModal();
+    }
+  };
+
+  return (
+    <div className="admin-dashboard nodal-point-page">
+      <div className="user-dashboard-header">
+        <div className="navbar-left-logo">SmartRoute</div>
+        <div className="navbar-right">
+          <a href="/AdminDashboard" className="navbar-link">Dashboard</a>
+          <a href="/add-shift" className="navbar-link">Add Shifts</a>
+          <a href="/CabBooking" className="navbar-link">Cab Booking</a>
+          <a href="/" className="navbar-link">Logout</a>
+        </div>
+      </div>
+
+      <div className="dashboard-header-nodal">
+        <h3>Manage Nodal Points</h3>
+      </div>
+
+      <div className="nodal-point-container">
+        <div className="nodal-point-form">
+          <input
+            type="text"
+            value={newNodalPoint}
+            onChange={(e) => setNewNodalPoint(e.target.value)}
+            placeholder="Enter new nodal point"
+            className="nodal-point-input"
+          />
+          <button onClick={handleAddNodalPoint} className="btn-add-nodal">
+            Add 
+          </button>
+        </div>
+
+        <div className="nodal-point-list">
+          <h3 className="nodal-tag">Existing Nodal Points</h3>
+          {loading ? (
+            <p>Loading...</p>
+          ) : (
+            <ul>
+              {nodalPoints.length > 0 ? (
+                nodalPoints.map((point, index) => (
+                  <li key={index}>
+                    {point.locationName}
+                    <button onClick={() => openModal(point.id)} className="nodal-delete-btn">Delete</button>
+                  </li>
+                ))
+              ) : (
+                <li>No nodal points have been added yet.</li>
+              )}
+            </ul>
+          )}
+        </div>
+      </div>
+
+      {/* Confirmation Modal */}
+      {isModalOpen && (
+        <div className="modal-overlay">
+          <div className="modal">
+            <h4>Are you sure you want to delete this nodal point?</h4>
+            <div className="modal-actions">
+              <button className="btn-cancel" onClick={closeModal}>Cancel</button>
+              <button className="btn-delete" onClick={handleDeleteNodalPoint}>Delete</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <ToastContainer /> {/* Ensure ToastContainer is here */}
+    </div>
+  );
+};
+
+export default NodalPoint;

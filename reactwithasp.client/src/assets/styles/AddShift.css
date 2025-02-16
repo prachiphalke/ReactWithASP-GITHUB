@@ -1,0 +1,179 @@
+
+/* Add Shift Page Styling */
+.add-shift {
+  font-family: 'Arial', sans-serif;
+  margin: 20px;
+}
+
+/* Container for the Add Shift Section */
+.add-shift-container-wrapper {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 40px;
+  gap: 40px;
+}
+
+/* Add Shift Form Section */
+.add-shift-container {
+  flex: 1;
+  background-color: #fff;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  margin-right: 20px;
+}
+
+.add-shift-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+  .shift-input {
+      padding: 12px;
+      font-size: 16px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+      width: 400px;
+  }
+ 
+
+
+button.btn-add-shift {
+  padding: 10px 20px;
+  background-color: #002F6C;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+button.btn-add-shift:hover {
+  background-color: #002F6C;
+}
+
+/* Shift List Section */
+.shift-list-container {
+  flex: 2;
+  background-color: #fff;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.shift-list h4 {
+  color: #002F6C;
+  font-size: 22px;
+  margin-bottom: 12px;
+  font-weight: bold;
+}
+
+.shift-list ul {
+  list-style-type: none;
+  padding: 0;
+}
+
+.shift-list li {
+  background-color: #f9f9f9;
+  padding: 12px 20px;
+  margin-bottom: 12px;
+  border-radius: 8px;
+  font-size: 16px;
+  color: #333;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.shift-list li:hover {
+  background-color: #f0f0f0;
+}
+
+.delete-link {
+  color: #002F6C;
+  text-decoration: none;
+  font-weight: bold;
+  cursor: pointer;
+  padding: 0 10px;
+  transition: color 0.3s ease;
+}
+
+.delete-link:hover {
+  color: #002F6C;
+}
+
+/* Responsiveness */
+@media (max-width: 768px) {
+  .add-shift-container-wrapper {
+    flex-direction: column;
+  }
+
+  .add-shift-container {
+    margin-right: 0;
+    margin-bottom: 30px;
+  }
+
+  .shift-list-container {
+    width: 100%;
+    margin-bottom: 600px;
+  }
+}
+
+
+
+
+
+
+/* Modal styles */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.modal {
+  background-color: white;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  max-width: 400px;
+  width: 100%;
+  text-align: center;
+}
+
+.modal-actions {
+  margin-top: 20px;
+}
+
+.modal button {
+  padding: 10px 20px;
+  margin: 5px;
+  border: none;
+  cursor: pointer;
+  border-radius: 5px;
+}
+
+.btn-cancel {
+  background-color: #f0f0f0;
+}
+
+.btn-delete {
+  background-color: #e74c3c;
+  color: white;
+}
+
+.delete-link {
+  color: #e74c3c;
+  cursor: pointer;
+  background: none;
+  border: none;
+  font-size: 14px;
+}
