@@ -4,16 +4,16 @@ import './App.css';
 // Import components
 import Home from './Components/Home'
 import Login from './Components/Login'
-import Registration from "./Components/Registration";
-import UserDashboard from "./Components/UserDashboard";
-import AdminDashboard from "./Components/AdminDashboard";
-import CabBookingPage from "./Components/CabBookingPage";
-import Contact from "./Components/Contact";
-import About from "./Components/About";
-import CustomerSupport from "./Components/CustomerSupport";
+import Registration from './Components/Registration';
+import UserDashboard from './Components/UserDashboard';
+import AdminDashboard from './Components/AdminDashboard';
+import CabBookingPage from './Components/CabBookingPage';
+import Contact from './Components/Contact';
+import About from './Components/About';
+import CustomerSupport from './Components/CustomerSupport';
 import NodalPoint from './Components/NodalPoint';
 import ProfileUpdate from './Components/ProfileUpdate';
-import ITShiftDashboard from "./Components/ITShiftDashboard";
+import ITShiftDashboard from './Components/ITShiftDashboard';
 import AddShift from './Components/AddShift';
 
 function App() {
