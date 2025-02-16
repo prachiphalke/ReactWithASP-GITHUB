@@ -26,7 +26,7 @@ const Login = () => {
 
 
     try {
-        const response = await fetch('https://localhost:7160/api/Login/login', {
+        const response = await fetch('http://localhost:5182/api/Login/login', {
         
           method: 'POST', 
         headers: {
@@ -91,7 +91,7 @@ const Login = () => {
         <div className="navbar-left-logo">BizMove</div>
         <div className="navbar-right">
         <a href="/" className="navbar-link">Home</a>
-        <a href="/registeration" className="navbar-link">Register</a>
+        <a href="/registration" className="navbar-link">Register</a>
             <a href="/contact" className="navbar-link">Contact</a>
             <a href="/about" className="navbar-link">About Us</a>
           
@@ -114,18 +114,6 @@ const Login = () => {
               <option value="admin">Admin</option>
             </select>
           </div>
-
-        {/* Dropdown for shift selection
-        <div className="shift-selector">
-            <select 
-              value={shiftCategory} 
-              onChange={(e) => setShiftCategory(e.target.value)} 
-              className="shift-dropdown"
-            >
-              <option value="Normal">Normal Shift</option>
-              <option value="IT">IT Shift</option>
-            </select>
-          </div> */}
 
         <form onSubmit={handleSubmit}>
           <div className="login-field">
@@ -154,7 +142,7 @@ const Login = () => {
         </form>
         <p className="register-link">
           <div className="account">
-            Don't have an account? <Link to="/registeration">Register</Link>
+            Don't have an account? <Link to="/registration">Register</Link>
           </div>
         </p>
       </div>

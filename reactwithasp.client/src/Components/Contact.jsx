@@ -13,7 +13,7 @@ const Contact = () => {
         <div className="navbar-left-logo">BizMove</div>
         <div className="navbar-right">
         <a href="/" className="navbar-link">Home</a>
-        <a href="/registeration" className="navbar-link">Register</a>
+        <a href="/registration" className="navbar-link">Register</a>
         <a href="/login" className="navbar-link">Login</a>
             <a href="/about" className="navbar-link">About Us</a>
         </div>

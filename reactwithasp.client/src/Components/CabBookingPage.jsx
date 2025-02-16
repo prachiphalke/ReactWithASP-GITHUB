@@ -23,7 +23,7 @@ const CabBookingPage = () => {
 
   const fetchBookings = async () => {
     try {
-        const response = await fetch("https://localhost:7160/api/CabBooking/list");
+        const response = await fetch("http://localhost:5182/api/CabBooking/list");
       if (!response.ok) {
         throw new Error("Failed to fetch bookings");
       }
