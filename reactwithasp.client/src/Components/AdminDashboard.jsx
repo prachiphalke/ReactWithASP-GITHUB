@@ -23,7 +23,7 @@ const AdminDashboard = () => {
     } else {
       const fetchUsers = async () => {
         try {
-            const response = await fetch('https://localhost:7160/api/Admin/get-all-users');
+            const response = await fetch('http://localhost:5182/api/Admin/get-all-users');
           const data = await response.json();
           if (response.ok) {
             setApprovedUsers(data.approvedUsers || []);
@@ -47,7 +47,7 @@ const AdminDashboard = () => {
 
   const approveUser = async (userId) => {
     try {
-        const response = await fetch(`https://localhost:7160/api/Admin/approve-user/${userId}`, {
+        const response = await fetch(`http://localhost:5182/api/Admin/approve-user/${userId}`, {
         method: 'POST',
       });
 
@@ -69,7 +69,7 @@ const AdminDashboard = () => {
     }
 
     try {
-      const response = await fetch(`https://localhost:7160/api/Admin/reject-user/${userId}`, {
+        const response = await fetch(`http://localhost:5182/api/Admin/reject-user/${userId}`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

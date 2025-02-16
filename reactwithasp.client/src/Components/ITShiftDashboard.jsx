@@ -2,10 +2,17 @@ import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
-import { TimePicker } from '@mui/x-date-pickers/TimePicker';
+
+import Select from "react-select";
+import Modal from "react-modal";
+
+
+
+//import { TimePicker } from '@mui/x-date-pickers/TimePicker';
+import { TimePicker } from "@mui/x-date-pickers";
+
 import { addDays, isAfter, isSaturday, isSunday, startOfWeek, format, isSameDay } from "date-fns";
 import axios from "axios";
-import Select from "react-select";
 import { Box, Typography } from "@mui/material";
 import ReactModal from "react-modal";
 import "../assets/styles/ITShiftDashboard.css";
@@ -59,7 +66,7 @@ const ITDashboard = () => {
 
   const fetchShifts = useCallback(async () => {
     try {
-      const response = await axios.get("https://localhost:7160/api/Shifts/list/it");
+        const response = await axios.get("http://localhost:5182/api/Shifts/list/it");
       setShifts(response.data);
     } catch (error) {
       console.error("Error fetching IT shifts:", error);
@@ -132,7 +139,7 @@ const payload = {
     };
 
     try {
-      const response = await axios.post("https://localhost:7160/api/Calendar/book-cab", payload);
+        const response = await axios.post("http://localhost:5182/api/Calendar/book-cab", payload);
       if (response.data.success) {
         setIsBooked(true); // Disable the calendar for future bookings
         setShowModal(true);
@@ -192,7 +199,7 @@ const payload = {
         try {
           setIsLoading(true);
           const response = await axios.get(
-            `https://localhost:7160/api/CabBooking/listByUserId`,
+            `http://localhost:5182/api/CabBooking/listByUserId`,
             { params: { userId } }
           );
           if (response.status === 200) {

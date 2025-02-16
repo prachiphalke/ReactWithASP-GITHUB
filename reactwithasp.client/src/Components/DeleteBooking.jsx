@@ -29,7 +29,7 @@ const DeleteBooking = ({ bookingId, setBookingDetails, userId }) => {
 
     try {
       const response = await axios.delete(
-        `https://localhost:7160/api/CabBooking/delete/${bookingId}`
+        `http://localhost:5182/api/CabBooking/delete/${bookingId}`
       );
 
       if (response.status === 200) {

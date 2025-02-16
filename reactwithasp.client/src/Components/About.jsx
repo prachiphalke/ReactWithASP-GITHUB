@@ -12,7 +12,7 @@ const About = () => {
         <div className="navbar-left-logo">BizMove</div>
         <div className="navbar-right">
         <a href="/" className="navbar-link">Home</a>
-        <a href="/registeration" className="navbar-link">Register</a>
+        <a href="/registration" className="navbar-link">Register</a>
         <a href="/login" className="navbar-link">Login</a>
             <a href="/contact" className="navbar-link">Contact</a>
         </div>

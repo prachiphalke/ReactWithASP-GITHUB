@@ -84,7 +84,7 @@ const [lastBookingDate, setLastBookingDate] = useState(
       setLoading(true);
       try {
         const response = await axios.get(
-          `https://localhost:7160/api/Shifts/get-normal-shifts`
+          `http://localhost:5182/api/Shifts/get-normal-shifts`
         );
         setShifts(response.data);
       } catch (error) {
@@ -142,7 +142,7 @@ const [lastBookingDate, setLastBookingDate] = useState(
     console.log('Payload:', payload);
 try {
       const response = await axios.post(
-        "https://localhost:7160/api/CabBooking/book-date-range",
+        "http://localhost:5182/api/CabBooking/book-date-range",
         payload,
         { headers: { "Content-Type": "application/json" } }
       );
@@ -184,7 +184,7 @@ try {
     setIsLoading(true);
     try {
       const response = await axios.get(
-        `https://localhost:7160/api/CabBooking/listByUserId`,
+        `http://localhost:5182/api/CabBooking/listByUserId`,
         { params: { userId } }
       );
       if (response.status === 200) {

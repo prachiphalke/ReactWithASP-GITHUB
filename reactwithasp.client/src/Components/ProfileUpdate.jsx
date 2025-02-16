@@ -26,7 +26,7 @@ const EditProfile = () => {
 
     const fetchUserData = async () => {
       try {
-        const response = await axios.get(`https://localhost:7160/api/Users/${userId}`);
+          const response = await axios.get(`http://localhost:5182/api/Users/${userId}`);
         if (response && response.data.success) {
           setUserData(response.data.data);
         } else {
@@ -47,7 +47,7 @@ const EditProfile = () => {
   useEffect(() => {
     const fetchNodalPoints = async () => {
       try {
-        const response = await axios.get("https://localhost:7160/api/NodalPoint/get-nodal-points");
+          const response = await axios.get("http://localhost:5182/api/NodalPoint/get-nodal-points");
         setNodalPoints(response.data || []);
       } catch (error) {
         console.error("Error fetching nodal points:", error);
@@ -76,7 +76,7 @@ const EditProfile = () => {
 
     try {
       setLoading(true);
-      const response = await axios.put(`https://localhost:7160/api/Users/edit-profile`, {
+        const response = await axios.put(`http://localhost:5182/api/Users/edit-profile`, {
         id: userId,
         ...userData,
       });
