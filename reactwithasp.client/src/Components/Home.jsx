@@ -33,7 +33,7 @@ const Home = () => {
         <p>&copy; 2024 SmartRoute, Inc. | All Rights Reserved</p>
       </footer> */}
 
-<div class="footer">
+<div className="footer">
   <span>&copy; 2025 SmartRoute. All Rights Reserved.</span>
   <a href="/terms">Terms of Service</a>
   |
