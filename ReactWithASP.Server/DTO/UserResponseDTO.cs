@@ -4,7 +4,7 @@ namespace ReactWithASP.Server.DTO
 {
     public class UserResponseDTO
     {
-        public string Id { get; set; }
+        public string UserId { get; set; }  // Ensure this exists
         public string Name { get; set; }
         public string Email { get; set; }
         public string MobileNumber { get; set; }

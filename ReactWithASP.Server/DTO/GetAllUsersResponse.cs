@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using ReactWithASP.Server.Models;
+using System.Collections.Generic;
 
 namespace ReactWithASP.Server.DTO
 {
@@ -11,11 +12,13 @@ namespace ReactWithASP.Server.DTO
 
     public class UserDetails
     {
+        public string UserId { get; set; }
         public string Name { get; set; }
         public string Email { get; set; }
         public string MobileNumber { get; set; }
         public string Address { get; set; }
         public string NodalPoint { get; set; }
         public string ShiftType { get; set; }
+  
     }
 }

@@ -19,14 +19,14 @@
 }
 
 /* src/assets/styles/Login.css */
-.login-background {
+/* .login-background {
   background-color: #fff;
   height: 100vh;
   display: flex;
   justify-content: center;
   align-items: center;
   font-family: 'Sofia', sans-serif;
-}
+} */
 
 .login-card {
   background-color: white;
@@ -38,6 +38,7 @@
   box-shadow: 0 4px 10px rgba(19, 19, 26, 0.2);
   text-align: center;
   transition: transform 0.2s;
+  padding-top: 15px;
 }
 
 .login-card:hover {

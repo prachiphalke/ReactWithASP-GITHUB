@@ -64,7 +64,7 @@ namespace ReactWithASP.Server.Controllers
 
             var userResponse = new UserResponseDTO
             {
-                Id = userStatus.Id,
+                UserId = userStatus.UserId,
                 Name = userStatus.Name,
                 Email = userStatus.Email,
                 MobileNumber = userStatus.MobileNumber,
