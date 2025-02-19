@@ -120,6 +120,7 @@ const CabBookingPage = () => {
         <div className="navbar-left">BizMove</div>
         <div className="navbar-right">
           <a href="/AdminDashboard" className="navbar-link">Dashboard</a>
+          <a href="/add-shift" className="navbar-link">Add Shift</a>
           <a href="/nodal-point" className="navbar-link">Nodal Point</a>
           <span className="navbar-link" onClick={handleLogout} role="button" tabIndex="0">
             Logout

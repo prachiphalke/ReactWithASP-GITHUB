@@ -1,13 +1,6 @@
 /* src/assets/styles/Home.css */
 
 /* Global Container for the App */
-.app-container {
-  background-color: #fff; 
-  min-height: 100vh;
-  font-family: 'Poppins', sans-serif; 
-  margin: 0;
-  padding: 0;
-}
 
 /* Navbar Styling */
 .navbar {
@@ -63,65 +56,97 @@
 }
 
 /* Hero Section Styling */
+/* Updated Home.css for Better UI */
+
+/* Global Container */
+
+/* Hero Section Styling */
+
+/* .home-background {
+  position: fixed; 
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh; 
+  background-image: url('../images/home-background.jpg'); 
+  background-size: cover; 
+  background-position: center;
+  background-repeat: no-repeat;
+  z-index: -1; 
+} */
+
 .hero-section {
-  padding: 120px 30px 100px;
-  text-align: center;
-  height: 50vh; /* Hero section takes up most of the screen height */
-  background: linear-gradient(45deg, #004a7c, #0268a3);
-  color: rgb(98, 101, 104);
+  width: 800px;
+  min-height: 300px; /* Adjusted for better visibility */
   display: flex;
   flex-direction: column;
-  justify-content: center;
   align-items: center;
-  background-image: url('https://your-hero-image-link.com'); /* You can change this to your preferred image */
-  background-size: cover;
-  background-position: center;
-  box-shadow: inset 0 0 15px rgba(36, 11, 11, 0.2); /* Slight inner shadow for depth */
-  padding-bottom: 195px;
+  justify-content: center;
+  color: #fff;
+  text-align: center;
+  margin-top: 30px;
+  padding: 50px 20px;
+  background: #ffffff; /* White background for contrast */
+  border-radius: 12px; /* Smooth rounded edges */
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15), 
+              0 4px 8px rgba(0, 0, 0, 0.10); /* 3D popped effect */
+  max-width: 80%;
+  margin-left: auto;
+  margin-right: auto;
+  transition: transform 0.3s ease-in-out;
 }
 
-/* Main title in Hero */
+.hero-section:hover {
+  transform: translateY(-5px); /* Slight lift effect on hover */
+}
+
+
+.hero-card {
+  background: white;
+  padding: 40px;
+  border-radius: 15px;
+  box-shadow: 0px 10px 30px rgba(0, 0, 0, 0.2);
+  text-align: center;
+  max-width: 500px;
+  width: 90%;
+  transform: translateY(-20px);
+}
+
 .hero-title {
-  font-size: 48px;
+  font-size: 36px;
   font-weight: bold;
-  margin-bottom: 20px;
-  letter-spacing: 2px;
+  margin-bottom: 10px;
+  color: #002F6C;
 }
 
-/* Subtitle in Hero */
 .hero-description {
-  font-size: 22px;
-  font-weight: 400;
+  font-size: 20px;
   max-width: 700px;
-  margin: 0 auto;
-  margin-bottom: 40px;
-  line-height: 1.6;
+  margin-bottom: 30px;
+  line-height: 1.5;
+  color: #333;
 }
 
-/* Call to Action Buttons */
 .cta-buttons {
   display: flex;
-  gap: 20px;
+  gap: 15px;
   justify-content: center;
 }
 
 .cta-btn {
-  padding: 14px 32px;
+  padding: 12px 25px;
   font-size: 18px;
   font-weight: 600;
   background-color: #002F6C;
-  color: rgb(250, 246, 246);
-  border-radius: 50px;
+  color: #fff;
+  border-radius: 30px;
   text-decoration: none;
-  text-align: center;
-  transition: all 0.3s ease;
-  border: 1px solid #002F6C;
+  transition: 0.3s;
+  box-shadow: 0px 5px 15px rgba(0, 0, 0, 0.15);
 }
 
 .cta-btn:hover {
   background-color: #ED8B00;
-  border:#ED8B00;
-  transform: scale(1.05);
 }
 
 .cta-secondary {
@@ -134,27 +159,21 @@
 }
 
 /* Footer Styling */
-/* .footer {
-  text-align: center;
-  padding: 20px;
-  background-color: #f8f8fc;
-  color: #002F6C;
-  font-size: 14px;
-  margin-top: 1px;
-  height:5px
-} */
-
 .footer {
+  width: 100%;
   display: flex;
   justify-content: center;
   align-items: center;
   padding: 15px 0;
-  background-color: #fff; /* Softer background */
-  color: #002f6c; /* Professional and accessible text color */
+  background-color: #fff;
+  color: #002F6C;
   font-size: 14px;
-  font-family: 'Arial', sans-serif; /* Clean and professional font */
-  border-top: 2px solid #007bff; /* Optional: adds a touch of style */
-  margin-top: 0.1px;
+  font-family: 'Arial', sans-serif;
+  border-top: 2px solid #007bff;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
 }
 
 .footer a {

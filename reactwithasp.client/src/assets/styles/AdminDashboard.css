@@ -45,7 +45,7 @@
 
 .dashboard-header-admin-1 {
   font-size: 30px;
-  margin-top: 90px; /* Adjust this value as per your fixed header height */
+  margin-top: 70px; /* Adjust this value as per your fixed header height */
   padding: 20px;
   display: flex;
   justify-content: space-between; /* Space between header title and search form */
@@ -53,6 +53,7 @@
   margin-left:450px;
   background-color: #fff;
   margin-left: 0px;
+  width: 1200px;
 }
 
 .header-actions-admin {
@@ -81,14 +82,15 @@
 
 .btn-search-admin {
   padding: 6px 12px;
-  border: 1px solid #ddd;
+  border: 1px solid #034c96;
   border-radius: 25px;
-  background-color: #002F6C;
+  background-color: #faf9f9;
   color: white;
   cursor: pointer;
   height: 47px; /* Match the height of input */
-  width:120px;
+  width:50px;
   margin-right:-30px;
+  margin-top: 11px;
 }
 
 .btn-search-admin:hover {
@@ -100,9 +102,22 @@
 
 /* Styling for User List Tables */
 
-.user-list {
-  margin-top: -23px;
+td:nth-child(4) {
+  display: flex;
+  gap: 12px;
+  margin-top: 22px;
+  align-items: center;
+  padding-top: 1px;
+  margin-bottom: 10px;
 }
+
+
+/* Center user list table and make it responsive */
+.user-list {
+  margin: 0 auto 20px auto; /* Center the table */
+}
+
+
 
 table {
   width: 100%;
@@ -116,7 +131,8 @@ table {
 th,
 td {
   padding: 12px 20px;
-  text-align: left;
+  /* text-align: left; */
+  text-align: center; /* Center text in both th and td */
   border-bottom: 1px solid #f2f2f2;
 }
 th {
@@ -129,6 +145,14 @@ th {
 td {
   font-size: 14px;
   color: #495057;
+}
+
+/* Action buttons */
+td:nth-child(7) { /* Assuming it's the "Actions" column */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
 }
 
 td:nth-child(4) {
@@ -151,7 +175,7 @@ button {
   border: none;
   border-radius: 30px;
   width: 110px;
-  display: inline;
+  display: inline-block;
 }
 
 .approve-btn:hover {
@@ -165,7 +189,7 @@ button {
   border: none;
   border-radius: 30px;
   width: 110px;
-  display: inline;
+  display: inline-block;
 }
 
 .reject-btn:hover {
@@ -190,12 +214,69 @@ button {
   padding-left: 390px;
 }
 
-/* Responsive Design */
 
+/* Centering and styling Rejection Form */
+.reject-reason-form {
+  width: 60%; /* Limit width */
+  margin: 20px auto;
+  text-align: center; /* Center the text */
+}
+
+.reject-textfield {
+  width: 100%; /* Ensure the textfield is wide */
+  margin-bottom: 15px;
+}
+
+.reject-submit-btn {
+  width: 100%;
+}
+
+/* Error Message styling */
+.error-message {
+  background-color: #f8d7da;
+  color: #721c24;
+  font-weight: bold;
+  padding: 15px;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  font-size: 16px;
+  margin-top: 20px;
+  width: 60%; /* Center the error message */
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.tabs-container {
+  height: 100%;
+  overflow-y: auto;
+}
+
+.tab-content {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+
+
+
+
+
+
+/* Responsive Design */
 @media (max-width: 768px) {
   .admin-dashboard {
-    padding: 20px;
+    /* padding: 20px; */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding-top: 10px; /* Adjust for header offset */
   }
+
 
   .header-actions-admin {
     flex-direction: column;
@@ -204,14 +285,23 @@ button {
   }
 
   .search-form-admin input {
-    width: 240px;
+    width: 100%;
   }
 
   table {
-    font-size: 13px;
+    font-size: 12px;
   }
 
   th, td {
-    padding: 10px 15px;
+    /* padding: 10px 15px; */
+    padding: 8px 12px;
+  }
+
+  .user-list {
+    width: 95%; /* Make the table take more space on small screens */
+  }
+
+  .reject-reason-form {
+    width: 90%; /* Allow more space for rejection form */
   }
 }

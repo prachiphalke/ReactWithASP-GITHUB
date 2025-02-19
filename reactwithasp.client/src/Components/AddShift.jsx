@@ -4,6 +4,7 @@ import 'react-toastify/dist/ReactToastify.css';
 //import { TimePicker } from "@mui/x-date-pickers";
 //import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 //import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
+import TextField from "@mui/material/TextField"; // Import TextField
 
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
@@ -27,8 +28,13 @@ const AddShift = () => {
     const [shiftToDelete, setShiftToDelete] = useState(null);
 
     useEffect(() => {
+        console.log('AddShift rendered');
         fetchShifts();
     }, []);
+
+    // useEffect(() => {
+    //     fetchShifts();
+    // }, []);
 
     const fetchShifts = async () => {
         try {
@@ -60,9 +66,11 @@ const AddShift = () => {
         const newShift = {
             shiftType,
             startTime: dayjs(startTime).format('YYYY-MM-DDTHH:mm:ss'),
-            endTime: dayjs(endTime).format('YYYY-MM-DDTHH:mm:ss')
+            endTime: dayjs(endTime).format('YYYY-MM-DDTHH:mm:ss'),
+            
         };
 
+        
         try {
             const response = await fetch('http://localhost:5182/api/Shifts/add-shift', {
                 method: 'POST',
@@ -98,9 +106,14 @@ const AddShift = () => {
         if (!shiftToDelete) return;
 
         try {
-            const response = await fetch(`http://localhost:5182/api/Shifts/delete/${shiftToDelete}`, {
+            const response = await fetch(`http://localhost:5182/api/Shifts/delete-shift/${shiftToDelete}`, {
                 method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json',  // Ensure correct content type
+                    'Accept': 'application/json',         // Accept JSON response
+                },
             });
+            
 
             if (response.ok) {
                 toast.success('Shift deleted successfully!', { position: 'top-right', autoClose: 1000 });
@@ -137,14 +150,25 @@ const AddShift = () => {
                     <div className="form-group">
                         <label>Start Time:</label>
                         <LocalizationProvider dateAdapter={AdapterDayjs}>
-                            <TimePicker value={startTime} onChange={setStartTime} required />
+                            <TimePicker 
+                            value={startTime} 
+                            onChange={setStartTime} 
+                            renderInput={(params) => <TextField {...params} />} // Add this
+                            ampm={false}
+                            required 
+                        />
                         </LocalizationProvider>
                     </div>
 
                     <div className="form-group">
                         <label>End Time:</label>
                         <LocalizationProvider dateAdapter={AdapterDayjs}>
-                            <TimePicker value={endTime} onChange={setEndTime} required />
+                            <TimePicker 
+                            value={endTime} 
+                            onChange={setEndTime} 
+                            renderInput={(params) => <TextField {...params} />} // Add this
+                            ampm={false}
+                            required />
                         </LocalizationProvider>
                     </div>
 
