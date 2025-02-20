@@ -73,6 +73,7 @@ select#nodalPoint {
   padding: 8px 40px;
   width: 570px;
   max-width: 1000px;
+  margin-top: 10px;
 }
 
 .registration-title {
@@ -93,6 +94,8 @@ select#nodalPoint {
   font-size: 13px;
   font-weight: 500;
   color: #737079;
+  margin-right: 200px;
+  margin-top: 10px;
 }
 
 .registration-form .form-group input {
@@ -190,4 +193,19 @@ select#nodalPoint {
 /* Add space below the 'Create an Account' section */
 .create-account-section {
   margin-bottom: 40px; /* Adjust this value for the desired space */
+}
+
+.form-group label {
+  margin-top: 20px;
+  font-size: 1.1rem;
+  margin-bottom: 5px;
+  color: #444;
+  font-weight: 10px;
+  font-size: 16px;
+  margin-left: -260px;
+  margin-bottom: 20px;
+  font-weight: bold;
+  margin-bottom: 20px;
+  margin-right: 152px;
+    
 }

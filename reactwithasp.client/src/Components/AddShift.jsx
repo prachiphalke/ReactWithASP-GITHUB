@@ -1,20 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
-//import { TimePicker } from "@mui/x-date-pickers";
-//import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
-//import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
-import TextField from "@mui/material/TextField"; // Import TextField
-
-import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
-import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
-import { TimePicker } from "@mui/x-date-pickers/TimePicker";
-
-
-import '../assets/styles/AddShift.css';
+import { TimePicker } from "@mui/x-date-pickers";
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
+import TextField from '@mui/material/TextField';  // Added TextField import
 import dayjs from 'dayjs';
-import 'dayjs/locale/en';
 import customParseFormat from 'dayjs/plugin/customParseFormat';
+import Header from "../Components/Header";
+import '../assets/styles/AddShift.css';
 
 dayjs.extend(customParseFormat);
 
@@ -28,13 +22,8 @@ const AddShift = () => {
     const [shiftToDelete, setShiftToDelete] = useState(null);
 
     useEffect(() => {
-        console.log('AddShift rendered');
         fetchShifts();
     }, []);
-
-    // useEffect(() => {
-    //     fetchShifts();
-    // }, []);
 
     const fetchShifts = async () => {
         try {
@@ -49,28 +38,26 @@ const AddShift = () => {
                 setNormalShifts(normalData);
                 setItShifts(itData);
             } else {
-                toast.error('Failed to load shifts', { position: 'top-right', autoClose: 1000 });
+                toast.error('Failed to load shifts');
             }
         } catch (error) {
-            toast.error('An error occurred while fetching shifts', { position: 'top-right', autoClose: 1000 });
+            toast.error('Error fetching shifts');
         }
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         if (!shiftType || !startTime || !endTime) {
-            toast.error('All fields are required', { position: 'top-right', autoClose: 1000 });
+            toast.error('All fields are required');
             return;
         }
 
         const newShift = {
             shiftType,
             startTime: dayjs(startTime).format('YYYY-MM-DDTHH:mm:ss'),
-            endTime: dayjs(endTime).format('YYYY-MM-DDTHH:mm:ss'),
-            
+            endTime: dayjs(endTime).format('YYYY-MM-DDTHH:mm:ss')
         };
 
-        
         try {
             const response = await fetch('http://localhost:5182/api/Shifts/add-shift', {
                 method: 'POST',
@@ -79,132 +66,115 @@ const AddShift = () => {
             });
 
             if (response.ok) {
-                toast.success('Shift added successfully!', { position: 'top-right', autoClose: 1000 });
+                toast.success('Shift added successfully!');
                 setShiftType('');
                 setStartTime(null);
                 setEndTime(null);
                 fetchShifts();
             } else {
-                toast.error('Failed to add shift', { position: 'top-right', autoClose: 1000 });
+                toast.error('Failed to add shift');
             }
         } catch (error) {
-            toast.error('An error occurred while adding the shift', { position: 'top-right', autoClose: 1000 });
+            toast.error('Error adding shift');
         }
     };
 
-    const openModal = (shiftId) => {
-        setShiftToDelete(shiftId);
-        setIsModalOpen(true);
-    };
-
-    const closeModal = () => {
-        setIsModalOpen(false);
-        setShiftToDelete(null);
-    };
-
-    const handleDeleteShift = async () => {
-        if (!shiftToDelete) return;
-
+    const handleDeleteShift = async (id) => {
         try {
-            const response = await fetch(`http://localhost:5182/api/Shifts/delete-shift/${shiftToDelete}`, {
+            const response = await fetch(`http://localhost:5182/api/Shifts/delete-shift/${id}`, {
                 method: 'DELETE',
                 headers: {
-                    'Content-Type': 'application/json',  // Ensure correct content type
-                    'Accept': 'application/json',         // Accept JSON response
+                    'Accept': '*/*',
                 },
             });
-            
 
             if (response.ok) {
-                toast.success('Shift deleted successfully!', { position: 'top-right', autoClose: 1000 });
-                fetchShifts();
-                closeModal();
+                toast.success('Shift deleted successfully');
+                fetchShifts(); // Re-fetch the shifts after deletion
             } else {
-                toast.error('Failed to delete shift', { position: 'top-right', autoClose: 1000 });
+                toast.error('Failed to delete shift');
             }
         } catch (error) {
-            toast.error('An error occurred while deleting the shift', { position: 'top-right', autoClose: 1000 });
-            closeModal();
+            toast.error('Error deleting shift');
         }
     };
 
-    const formatTimeToAMPM = (time) => dayjs(time).format('hh:mm A');
-
     return (
-        <div className="add-shift">
-            <div className="dashboard-header-nodal">
-                <h3>Add New Shift</h3>
-            </div>
-
-            <div className="add-shift-container">
-                <form onSubmit={handleSubmit} className="add-shift-form">
-                    <div className="form-group">
+        <div className="add-shift-page">
+            <Header />
+            <h2 className="add-shift-heading">Add Shifts</h2> {/* Added Heading */}
+            <div className="add-shift-container-wrapper">
+                <div className="add-shift-container">
+                    <h3>Add New Shift</h3>
+                    <form onSubmit={handleSubmit} className="add-shift-form">
                         <label>Shift Type:</label>
-                        <select value={shiftType} onChange={(e) => setShiftType(e.target.value)} required className="shift-input">
+                        <select value={shiftType} onChange={(e) => setShiftType(e.target.value)} required>
                             <option value="">Select Shift Type</option>
                             <option value="Normal">Normal Shift</option>
                             <option value="IT">IT Shift</option>
                         </select>
-                    </div>
 
-                    <div className="form-group">
-                        <label>Start Time:</label>
-                        <LocalizationProvider dateAdapter={AdapterDayjs}>
-                            <TimePicker 
-                            value={startTime} 
-                            onChange={setStartTime} 
-                            renderInput={(params) => <TextField {...params} />} // Add this
-                            ampm={false}
-                            required 
-                        />
-                        </LocalizationProvider>
-                    </div>
-
-                    <div className="form-group">
-                        <label>End Time:</label>
-                        <LocalizationProvider dateAdapter={AdapterDayjs}>
-                            <TimePicker 
-                            value={endTime} 
-                            onChange={setEndTime} 
-                            renderInput={(params) => <TextField {...params} />} // Add this
-                            ampm={false}
-                            required />
-                        </LocalizationProvider>
-                    </div>
-
-                    <button type="submit" className="btn-add-shift">Add</button>
-                </form>
-            </div>
-
-            <div className="shift-list-container">
-                {[{ title: 'Normal Shifts', shifts: normalShifts }, { title: 'IT Shifts', shifts: itShifts }].map(({ title, shifts }) => (
-                    <div key={title} className="shift-column">
-                        <h4>{title}</h4>
-                        {shifts.length === 0 ? <p>No {title} available</p> : (
-                            <ul>
-                                {shifts.map(({ id, startTime, endTime }) => (
-                                    <li key={id}>
-                                        <span>{formatTimeToAMPM(startTime)} - {formatTimeToAMPM(endTime)}</span>
-                                        <button className="delete-link" onClick={() => openModal(id)}>Delete</button>
-                                    </li>
-                                ))}
-                            </ul>
-                        )}
-                    </div>
-                ))}
-            </div>
-
-            {isModalOpen && (
-                <div className="modal-overlay">
-                    <div className="modal">
-                        <h4>Are you sure you want to delete this shift?</h4>
-                        <div className="modal-actions">
-                            <button className="btn-cancel-shift" onClick={closeModal}>Cancel</button>
-                            <button className="btn-delete" onClick={handleDeleteShift}>Delete</button>
+                        <div className="form-group">
+                            <label>Start Time:</label>
+                            <LocalizationProvider dateAdapter={AdapterDayjs}>
+                                <TimePicker 
+                                    value={startTime} 
+                                    onChange={setStartTime} 
+                                    renderInput={(params) => <TextField {...params} />} // Add this
+                                    ampm={false}
+                                    required 
+                                />
+                            </LocalizationProvider>
                         </div>
+
+                        <div className="form-group">
+                            <label>End Time:</label>
+                            <LocalizationProvider dateAdapter={AdapterDayjs}>
+                                <TimePicker 
+                                    value={endTime} 
+                                    onChange={setEndTime} 
+                                    renderInput={(params) => <TextField {...params} />} // Add this
+                                    ampm={false}
+                                    required 
+                                />
+                            </LocalizationProvider>
+                        </div>
+
+                        <button type="submit">Add Shift</button>
+                    </form>
+                </div>
+                <div className="shift-list-container">
+                    <h3>Available Shifts</h3>
+                    <div className="shift-column">
+                        <h4>Normal Shifts</h4>
+                        <ul>
+                            {normalShifts.map(({ id, startTime, endTime }) => (
+                                <li key={id}>
+                                    <div className="shift-details">
+                                        <span>{dayjs(startTime).format('hh:mm A')}</span> - 
+                                        <span>{dayjs(endTime).format('hh:mm A')}</span>
+                                    </div>
+                                    <button onClick={() => handleDeleteShift(id)} className="delete-link">Delete</button>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                    <div className="shift-column">
+                        <h4>IT Shifts</h4>
+                        <ul>
+                            {itShifts.map(({ id, startTime, endTime }) => (
+                                <li key={id}>
+                                    <div className="shift-details">
+                                        <span>{dayjs(startTime).format('hh:mm A')}</span> - 
+                                        <span>{dayjs(endTime).format('hh:mm A')}</span>
+                                    </div>
+                                    <button onClick={() => handleDeleteShift(id)} className="delete-link">Delete</button>
+                                </li>
+                            ))}
+                        </ul>
                     </div>
                 </div>
-            )}
+            </div>
         </div>
     );
 };
