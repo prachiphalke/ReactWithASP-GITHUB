@@ -46,10 +46,14 @@ const AdminDashboard = () => {
   };
 
   const approveUser = async (userId) => {
-    try {
-        const response = await fetch(`http://localhost:5182/api/Admin/approve-user/${userId}`, {
-        method: 'POST',
-      });
+      try {
+          const response = await fetch(`http://localhost:5182/api/Admin/approve-user`, {
+              method: 'POST',
+              headers: {
+                  'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({ userId: userId }),
+          });
 
       if (response.ok) {
         toast.success('User approved successfully!', { position: 'top-right', autoClose: 1000 });
@@ -95,7 +99,7 @@ const AdminDashboard = () => {
       setPendingUsers((prev) => prev.filter((user) => user.id !== userId));
       const userToMove = pendingUsers.find((user) => user.id === userId);
       if (userToMove) {
-        setApprovedUsers((prev) => [...prev, userToMove]);
+          setApprovedUsers((prev) => [...prev, { ...userToMove, status: 'Approved' }]);
       }
     } else if (action === 'reject') {
       setPendingUsers((prev) => prev.filter((user) => user.id !== userId));
@@ -164,8 +168,8 @@ const AdminDashboard = () => {
         <tbody>
           {users.length > 0 ? (
             users.map((user) => {
-              const shiftName =
-                user.shift || (user.shiftType === 0 ? 'Normal' : user.shiftType === 1 ? 'IT' : 'N/A');
+                const shiftName =
+                    user.shift || (user.shiftType === 0 ? 'Normal' : user.shiftType === 1 ? 'IT' : 'Normal');
               return (
                 <tr key={user.id}>
                   <td>{user.name}</td>
