@@ -1,7 +1,6 @@
 ﻿using ReactWithASP.Server.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using ReactWithASP.Server.Models;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;

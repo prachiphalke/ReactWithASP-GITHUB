@@ -12,7 +12,7 @@ namespace ReactWithASP.Server.DTO
 
     public class UserDetails
     {
-        public string UserId { get; set; }
+        public string Id { get; set; }  // Add UserId
         public string Name { get; set; }
         public string Email { get; set; }
         public string MobileNumber { get; set; }

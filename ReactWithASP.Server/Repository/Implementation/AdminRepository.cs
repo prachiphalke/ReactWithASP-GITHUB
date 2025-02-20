@@ -109,6 +109,7 @@ namespace ReactWithASP.Server.Repository.Implementation
                 .Where(u => !u.IsApproved && !u.IsRejected)
                 .Select(u => new UserDetails
                 {
+                    Id = u.Id,  // Add UserId
                     Name = u.Name,
                     Email = u.Email,
                     MobileNumber = u.MobileNumber,
@@ -122,6 +123,7 @@ namespace ReactWithASP.Server.Repository.Implementation
                 .Where(u => u.IsApproved)
                 .Select(u => new UserDetails
                 {
+                    Id = u.Id,  // Add UserId
                     Name = u.Name,
                     Email = u.Email,
                     MobileNumber = u.MobileNumber,
@@ -135,6 +137,7 @@ namespace ReactWithASP.Server.Repository.Implementation
                 .Where(u => u.IsRejected)
                 .Select(u => new UserDetails
                 {
+                    Id = u.Id,  // Add UserId
                     Name = u.Name,
                     Email = u.Email,
                     MobileNumber = u.MobileNumber,

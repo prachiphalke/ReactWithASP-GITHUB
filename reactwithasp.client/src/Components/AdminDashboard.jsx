@@ -46,39 +46,28 @@ const AdminDashboard = () => {
     setValue(newValue);
   };
 
-  const approveUser = async (userId) => {
-    console.log("Approving user:", userId); // Debugging log
+ const approveUser = async (userId) => {
+     try {
+         const response = await fetch(`http://localhost:5182/api/Admin/approve-user`, {
+             method: 'POST',
+             headers: {
+                 'Content-Type': 'application/json',
+             },
+             body: JSON.stringify({ userId: userId }),
+         });
 
-    if (!userId) {
-       console.error("User ID is missing:", userId);
-      toast.error("User ID is missing!", { position: 'top-right' });
-      return;
-    }
+     if (response.ok) {
+       toast.success('User approved successfully!', { position: 'top-right', autoClose: 1000 });
+       updateUserLists(userId, 'approve');
+     } else {
+       handleError('Failed to approve the user.');
+     }
+   } catch (error) {
+     handleError('An error occurred while approving the user.');
+   }
+ };
 
-    try {
-      console.log("Sending approval request for user ID:", userId); // Debugging log
-      const response = await fetch(`http://localhost:5182/api/Admin/approve-user`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ userId }), // Sending userId in the request body
-      });
-
-      const responseText = await response.text(); // Read the response as text
-      console.log("API Response:", responseText);
-
-
-      if (response.ok) {
-        toast.success('User approved successfully!', { position: 'top-right', autoClose: 1000 });
-        updateUserLists(userId, 'approve');
-      } else {
-        handleError(responseText || 'Failed to approve the user.');
-      }
-    } catch (error) {
-      handleError('An error occurred while approving the user.');
-    }
-  };
+  
 
   const rejectUser = async (userId) => {
     if (!rejectionReason.trim()) {
@@ -113,7 +102,7 @@ const AdminDashboard = () => {
       setPendingUsers((prev) => prev.filter((user) => user.id !== userId));
       const userToMove = pendingUsers.find((user) => user.id === userId);
       if (userToMove) {
-        setApprovedUsers((prev) => [...prev, userToMove]);
+          setApprovedUsers((prev) => [...prev, { ...userToMove, status: 'Approved' }]);
       }
     } else if (action === 'reject') {
       setPendingUsers((prev) => prev.filter((user) => user.id !== userId));
@@ -182,13 +171,8 @@ const AdminDashboard = () => {
         <tbody>
           {users.length > 0 ? (
             users.map((user) => {
-              // const shiftName =
-              //   user.shift || (user.shiftType === 0 ? 'Normal' : user.shiftType === 1 ? 'IT' : 'N/A');
-
-              const shiftName =
-                user.shift || (user.shiftType === 0 ? 'Normal' : user.shiftType === 1 ? 'IT' : 'Normal');
-
-
+  const shiftName =
+      user.shift || (user.shiftType === 0 ? 'Normal' : user.shiftType === 1 ? 'IT' : 'Normal');
               return (
                 <tr key={user.id || user.email}>
                   <td>{user.name}</td>
