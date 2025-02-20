@@ -6,6 +6,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using ReactWithASP.Server.Data;
 using ReactWithASP.Server.Repository.Interface;
+using ReactWithASP.Server.DTO;
 
 
 namespace ReactWithASP.Server.Repository.Implementation
@@ -50,5 +51,22 @@ namespace ReactWithASP.Server.Repository.Implementation
         {
             await _context.SaveChangesAsync();
         }
+
+        public async Task<List<UserResponseDTO>> GetAllUsers()
+        {
+            return await _context.Users
+                .Select(u => new UserResponseDTO
+                {
+                    UserId = u.Id,  // <-- Ensure this maps IdentityUser.Id
+                    Name = u.Name,
+                    Email = u.Email,
+                    MobileNumber = u.MobileNumber,
+                    Address = u.Address,
+                    NodalPoint = u.NodalPoint,
+                    ShiftType = u.ShiftType
+                })
+                .ToListAsync();
+        }
+
     }
 }

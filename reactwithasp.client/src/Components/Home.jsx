@@ -20,7 +20,7 @@ const Home = () => {
       <div className="hero-section">
         <h1 className="hero-title">EVERSANA BizMove</h1>
         <p className="hero-description">
-        Your Journey, Our Priority.
+          Your Journey, Our Priority.
         </p>
         <div className="cta-buttons">
           <a href="/login" className="cta-btn">Book a Cab</a>
@@ -28,17 +28,12 @@ const Home = () => {
         </div>
       </div>
 
-      {/* Footer (optional) */}
-      {/* <footer className="footer">
-        <p>&copy; 2024 SmartRoute, Inc. | All Rights Reserved</p>
-      </footer> */}
-
-<div className="footer">
-  <span>&copy; 2025 SmartRoute. All Rights Reserved.</span>
-  <a href="/terms">Terms of Service</a>
-  |
-  <a href="/privacy">Privacy Policy</a>
-</div>
+      <div className="footer">
+        <span>&copy; 2025 SmartRoute. All Rights Reserved.</span>
+        <a href="/terms">Terms of Service</a>
+        |
+        <a href="/privacy">Privacy Policy</a>
+      </div>
 
     </div>
   );

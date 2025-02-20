@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using ReactWithASP.Server.Models;
+using System.Collections.Generic;
 
 namespace ReactWithASP.Server.DTO
 {
@@ -18,5 +19,6 @@ namespace ReactWithASP.Server.DTO
         public string Address { get; set; }
         public string NodalPoint { get; set; }
         public string ShiftType { get; set; }
+  
     }
 }

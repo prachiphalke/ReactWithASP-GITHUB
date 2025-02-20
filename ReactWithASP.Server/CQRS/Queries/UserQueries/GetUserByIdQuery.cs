@@ -24,7 +24,7 @@ namespace ReactWithASP.Server.CQRS.Queries.UserQueries
 
             return new UserResponseDTO
             {
-                Id = user.Id,
+                UserId = user.Id,
                 Name = user.Name,
                 Email = user.Email,
                 MobileNumber = user.MobileNumber,

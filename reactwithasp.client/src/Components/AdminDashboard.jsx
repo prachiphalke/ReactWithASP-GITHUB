@@ -23,8 +23,9 @@ const AdminDashboard = () => {
     } else {
       const fetchUsers = async () => {
         try {
-            const response = await fetch('http://localhost:5182/api/Admin/get-all-users');
+          const response = await fetch('http://localhost:5182/api/Admin/get-all-users');
           const data = await response.json();
+          console.log('Fetched users:', data); // Debugging
           if (response.ok) {
             setApprovedUsers(data.approvedUsers || []);
             setPendingUsers(data.pendingUsers || []);
@@ -45,26 +46,28 @@ const AdminDashboard = () => {
     setValue(newValue);
   };
 
-  const approveUser = async (userId) => {
-      try {
-          const response = await fetch(`http://localhost:5182/api/Admin/approve-user`, {
-              method: 'POST',
-              headers: {
-                  'Content-Type': 'application/json',
-              },
-              body: JSON.stringify({ userId: userId }),
-          });
+ const approveUser = async (userId) => {
+     try {
+         const response = await fetch(`http://localhost:5182/api/Admin/approve-user`, {
+             method: 'POST',
+             headers: {
+                 'Content-Type': 'application/json',
+             },
+             body: JSON.stringify({ userId: userId }),
+         });
 
-      if (response.ok) {
-        toast.success('User approved successfully!', { position: 'top-right', autoClose: 1000 });
-        updateUserLists(userId, 'approve');
-      } else {
-        handleError('Failed to approve the user.');
-      }
-    } catch (error) {
-      handleError('An error occurred while approving the user.');
-    }
-  };
+     if (response.ok) {
+       toast.success('User approved successfully!', { position: 'top-right', autoClose: 1000 });
+       updateUserLists(userId, 'approve');
+     } else {
+       handleError('Failed to approve the user.');
+     }
+   } catch (error) {
+     handleError('An error occurred while approving the user.');
+   }
+ };
+
+  
 
   const rejectUser = async (userId) => {
     if (!rejectionReason.trim()) {
@@ -73,7 +76,7 @@ const AdminDashboard = () => {
     }
 
     try {
-        const response = await fetch(`http://localhost:5182/api/Admin/reject-user/${userId}`, {
+      const response = await fetch(`http://localhost:5182/api/Admin/reject-user/${userId}`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -168,10 +171,10 @@ const AdminDashboard = () => {
         <tbody>
           {users.length > 0 ? (
             users.map((user) => {
-                const shiftName =
-                    user.shift || (user.shiftType === 0 ? 'Normal' : user.shiftType === 1 ? 'IT' : 'Normal');
+  const shiftName =
+      user.shift || (user.shiftType === 0 ? 'Normal' : user.shiftType === 1 ? 'IT' : 'Normal');
               return (
-                <tr key={user.id}>
+                <tr key={user.id || user.email}>
                   <td>{user.name}</td>
                   <td>{user.email}</td>
                   <td>{user.mobileNumber}</td>
@@ -180,9 +183,8 @@ const AdminDashboard = () => {
                   <td>{shiftName}</td>
                   {approveAction && rejectAction && (
                     <td>
-                      <button onClick={() => approveAction(user.id)} className="approve-btn">
-                        Approve
-                      </button>
+                      <button onClick={() => approveUser(user.id)} className='approve-btn'>Approve</button>
+
                       <button onClick={() => {
                         setUserIdToReject(user.id);
                         setRejectionReason(''); // Clear the previous rejection reason
@@ -227,7 +229,7 @@ const AdminDashboard = () => {
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
-            <button type="submit" className="btn-search-admin">Search</button>
+            <button type="submit" className="btn-search-admin">🔍</button>
           </form>
         </div>
       </header>
@@ -260,7 +262,7 @@ const AdminDashboard = () => {
         </div>
       )}
 
-      <Box sx={{ width: '100%' }}>
+      <Box sx={{ width: '1250px' }}>
         <Tabs value={value} onChange={handleChange} aria-label="User Status Tabs">
           <Tab label="Pending Users" />
           <Tab label="Approved Users" />
