@@ -61,6 +61,7 @@
   color: #737079;
   display: block;
   margin-bottom: 5px;
+  margin-left: -380px;
 }
 
 .login-field input {
@@ -163,3 +164,5 @@
   border-color: #002F6C;
   outline: none;
 }
+
+
