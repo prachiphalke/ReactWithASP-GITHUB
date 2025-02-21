@@ -219,7 +219,7 @@ return (
                 required
               />
             </div>
-<div className="form-group">
+            <div className="form-group">
               <label htmlFor="address">Address</label>
               <input
                 type="text"
@@ -278,7 +278,7 @@ return (
                 required
               />
             </div>
-<div className="form-group">
+            <div className="form-group">
               <label htmlFor="confirmPassword">Confirm Password</label>
               <input
                 type="password"
