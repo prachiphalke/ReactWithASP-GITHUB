@@ -85,7 +85,8 @@ const [lastBookingDate, setLastBookingDate] = useState(
       try {
         const response = await axios.get(
           `http://localhost:5182/api/Shifts/get-normal-shifts`
-        );
+          );
+        console.log("Fetched shifts:", response.data); // Debugging log
         setShifts(response.data);
       } catch (error) {
         console.error("Error fetching shifts:", error);
@@ -98,6 +99,9 @@ const [lastBookingDate, setLastBookingDate] = useState(
     };
     fetchShifts();
   }, [shiftType]);
+
+
+
   // Ensure `handleShiftSelect` is declared outside of useEffect
   const handleShiftSelect = (shift) => {
     setSelectedShift(shift);
@@ -297,24 +301,42 @@ return (
         {/* Shift Section - Only Normal Shifts */}
         <Box mb={4}>
           <div className="shift-dropdown-container">
-            <h3 className="shift-heading">Select Your Shift:</h3>
-            <select
-              className="shift-dropdown"
-              value={selectedShift?.id || ""}
-              onChange={(e) => {
-                const shift = shifts.find((shift) => shift.id === parseInt(e.target.value, 10));
-                handleShiftSelect(shift);
-              }}
-            >
-<option value="" disabled>
-                Choose a shift
-              </option>
-              {shifts.map((shift) => (
-                <option key={shift.id} value={shift.id}>
-                  {shift.shiftTime}
-                </option>
-              ))}
-            </select>
+
+
+                    <h3 className="shift-heading">Select Your Shift:</h3>
+                    <select
+                        className="shift-dropdown"
+                        value={selectedShift?.id || ""}
+                        onChange={(e) => {
+                            const shift = shifts.find((shift) => shift.id === Number(e.target.value));
+                            setSelectedShift(shift);
+                            console.log("Selected shift:", shift);
+                        }}
+                    >
+                        <option value="" disabled>Choose a shift</option>
+                        {shifts.length > 0 ? (
+                            shifts.map((shift) => {
+                                const formatTime = (dateTime) => {
+                                    return new Date(dateTime).toLocaleTimeString("en-US", {
+                                        hour: "2-digit",
+                                        minute: "2-digit",
+                                        hour12: true,
+                                    });
+                                };
+
+                                return (
+                                    <option key={shift.id} value={shift.id}>
+                                        {formatTime(shift.startTime)} - {formatTime(shift.endTime)}
+                                    </option>
+                                );
+                            })
+                        ) : (
+                            <option disabled>No shifts available</option>
+                        )}
+                    </select>
+
+
+
           </div>
         </Box>
         <button
