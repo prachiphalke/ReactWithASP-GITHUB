@@ -7,7 +7,6 @@ import Select from "react-select";
 import Modal from "react-modal";
 
 
-
 //import { TimePicker } from '@mui/x-date-pickers/TimePicker';
 import { TimePicker } from "@mui/x-date-pickers";
 
@@ -66,8 +65,9 @@ const ITDashboard = () => {
 
   const fetchShifts = useCallback(async () => {
     try {
-        const response = await axios.get("http://localhost:5182/api/Shifts/list/it");
-      setShifts(response.data);
+        const response = await axios.get("http://localhost:5182/api/Shifts/get-it-shifts");
+        console.log("Fetched Shifts:", response.data); // Debugging: Check the fetched shifts in the console
+        setShifts(response.data);
     } catch (error) {
       console.error("Error fetching IT shifts:", error);
     }
@@ -236,7 +236,7 @@ return (
         <h3 className="user-name">Welcome, {userName}!</h3>
 
 
-        <ReactSelect
+        <Select
           options={[{ value: "single-day", label: "Single Day" }, { value: "weekly", label: "Weekly (Mon - Fri)" }]}
           onChange={handleBookingTypeChange}
           placeholder="Select Booking Type"
@@ -262,15 +262,28 @@ return (
 
         <h1 className="shift-tag-IT">select shift</h1>
         <select className="drop-shift" onChange={(e) => handleShiftSelect(shifts.find((s) => s.id === parseInt(e.target.value)))}>
-          <option value="" className="shift-tg">Select Shift</option>
-          {shifts.map((shift) => (
-            <option key={shift.id} value={shift.id}>{shift.shiftTime}</option>
-          ))}
+                    {shifts.length > 0 ? (
+                        shifts.map((shift) => {
+                            const formatTime = (time) => {
+                                const date = new Date(time);
+                                return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: true });
+                            };
+
+                            return (
+                                <option key={shift.id} value={shift.id}>
+                                    {formatTime(shift.startTime)} - {formatTime(shift.endTime)}
+                                </option>
+                            );
+                        })
+                    ) : (
+                        <option>No Shifts Available</option>
+                    )}
+               
         </select>
 
         <Box>
           <Typography>Select Leave Day(s):</Typography>
-          <ReactSelect
+          <Select
             isMulti
             options={[
               { value: "Monday", label: "Monday" },
