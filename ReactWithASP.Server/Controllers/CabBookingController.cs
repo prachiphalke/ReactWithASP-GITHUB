@@ -46,12 +46,46 @@ namespace ReactWithASP.Server.Controllers
             return Ok(availability);
         }
 
+        //[HttpGet("list")]
+        //public async Task<IActionResult> GetBookings()
+        //{
+        //    var bookings = await _repository.GetAllBookingsAsync();
+        //    return Ok(bookings);
+        //}
+
+
         [HttpGet("list")]
         public async Task<IActionResult> GetBookings()
         {
+            // Retrieve the full CabBooking model, not the DTO
             var bookings = await _repository.GetAllBookingsAsync();
-            return Ok(bookings);
+
+            // Select the necessary properties from CabBooking
+            var bookingData = bookings.Select(b => new
+            {
+                b.UserId,
+                b.UserName,  // UserName is now part of CabBookingResponseDTO
+                b.Address,  // Include Address
+                b.MobileNumber,  // Include MobileNumber
+                b.BookingId,  // Include BookingId
+                b.BookingDates,  // BookingDates are already formatted in the DTO
+                b.ShiftId,
+                b.ShiftTime,
+                b.StartDate,
+                b.EndDate,
+                b.LeaveDay,
+                b.ShiftType,
+                b.Status
+            }).ToList();
+
+            return Ok(bookingData);
         }
+
+
+
+
+
+
 
         [HttpGet("listByUserId")]
         public async Task<IActionResult> GetBookingsByUserId([FromQuery] string userId)

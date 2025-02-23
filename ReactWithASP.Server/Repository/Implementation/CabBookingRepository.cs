@@ -191,18 +191,77 @@ namespace ReactWithASP.Server.Repository.Implementation
         }
 
         // Retrieve all bookings.
-        public async Task<IEnumerable<CabBooking>> GetAllBookingsAsync()
+        //public async Task<IEnumerable<CabBooking>> GetAllBookingsAsync()
+        //{
+        //    return await _context.CabBookings.ToListAsync();
+        //}
+
+        //// Get bookings for a specific user ID.
+        //public async Task<IEnumerable<CabBooking>> GetBookingsByUserIdAsync(string userId)
+        //{
+        //    return await _context.CabBookings
+        //        .Where(cb => cb.UserId == userId)
+        //        .ToListAsync();
+        //}
+
+
+
+
+
+        // Retrieve all bookings with UserName
+        public async Task<IEnumerable<CabBookingResponseDTO>> GetAllBookingsAsync()
         {
-            return await _context.CabBookings.ToListAsync();
+            var bookings = await _context.CabBookings
+                .Include(cb => cb.User)  // Include the User navigation property
+                .Include(cb => cb.Shift)
+                .ToListAsync();
+
+            return bookings.Select(cb => new CabBookingResponseDTO
+            {
+                Success = true,
+                UserId = cb.UserId,
+                UserName = cb.User.Name,  // Add UserName to the response DTO
+                Address = cb.User.Address,  // Get Address from User entity
+                MobileNumber = cb.User.MobileNumber,  // Get MobileNumber from User entity
+                BookingId = cb.Id.ToString(),  // Convert BookingId (integer) to string
+                BookingDates = new List<string> { cb.BookingDate.ToString("yyyy-MM-dd") },
+                ShiftId = cb.ShiftId,
+                ShiftTime = cb.Shift.ShiftTime,
+                StartDate = cb.StartDate,
+                EndDate = cb.EndDate,
+                LeaveDay = cb.LeaveDay,
+                ShiftType = cb.ShiftType,
+                Status = cb.Status
+            }).ToList();
         }
 
-        // Get bookings for a specific user ID.
-        public async Task<IEnumerable<CabBooking>> GetBookingsByUserIdAsync(string userId)
+        public async Task<IEnumerable<CabBookingResponseDTO>> GetBookingsByUserIdAsync(string userId)
         {
-            return await _context.CabBookings
+            var bookings = await _context.CabBookings
                 .Where(cb => cb.UserId == userId)
+                .Include(cb => cb.User)  // Include the User navigation property
+                .Include(cb => cb.Shift)
                 .ToListAsync();
+
+            return bookings.Select(cb => new CabBookingResponseDTO
+            {
+                Success = true,
+                UserId = cb.UserId,
+                UserName = cb.User.Name,  // Add UserName to the response DTO
+                Address = cb.User.Address,  // Get Address from User entity
+                MobileNumber = cb.User.MobileNumber,  // Get MobileNumber from User entity
+                BookingId = cb.Id.ToString(),  // Convert BookingId (integer) to string
+                BookingDates = new List<string> { cb.BookingDate.ToString("yyyy-MM-dd") },
+                ShiftId = cb.ShiftId,
+                ShiftTime = cb.Shift.ShiftTime,
+                StartDate = cb.StartDate,
+                EndDate = cb.EndDate,
+                LeaveDay = cb.LeaveDay,
+                ShiftType = cb.ShiftType,
+                Status = cb.Status
+            }).ToList();
         }
+
 
         // Get the booking status for a specific booking.
         public async Task<CabBookingResponseDTO> GetBookingStatusAsync(int bookingId)

@@ -201,7 +201,7 @@ const CabBookingPage = () => {
                 {filteredBookings.length > 0 ? (
                   filteredBookings.map((booking) => (
                     <tr key={booking.id}>
-                      <td>{booking.id}</td>
+                     <td>{booking.bookingId}</td>
                       <td>
                         {booking.startDate ? formatDate(booking.startDate) : "N/A"} -
                         {booking.endDate ? formatDate(booking.endDate) : "N/A"}
