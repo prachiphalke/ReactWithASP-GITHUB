@@ -105,7 +105,8 @@ const UserDashboard = () => {
   // Ensure `handleShiftSelect` is declared outside of useEffect
   const handleShiftSelect = (shift) => {
     setSelectedShift(shift);
-    console.log('selected shift:', shift);
+    console.log("Selected Shift:", selectedShift);
+
   };
   useEffect(() => {
     if (lastBookingDate && today >= nextWeekStart) {
@@ -156,9 +157,10 @@ const UserDashboard = () => {
         setBookingDetails({
           startDate: format(startDate, "yyyy-MM-dd"),
           endDate: format(endDate, "yyyy-MM-dd"),
-          shift: selectedShift.shiftTime,
+          shift: selectedShift ? selectedShift.shiftTime : "N/A",  // Ensure shift is not empty
           leaveDay: leaveDay ? leaveDay.join(', ') : "No leave selected",
         });
+        
         setLastBookingDate(new Date());
         localStorage.setItem(`lastBookingDate-${userId}`, new Date().toISOString());
         setConfirmationMessage(response.data.message);
