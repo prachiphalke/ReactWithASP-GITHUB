@@ -44,16 +44,10 @@
   color: #002F6C;
 }
 
-/* src/assets/styles/Registration.css */
-select#nodalPoint {
-  font-size: 12px;
-  color: gray;
-  width: 570px;;
+.form-group {
+line-height: 0.2px;
 }
 
-.form-group {
-  line-height: 0.2px;
-}
 
 .registration-container {
   display: flex;
@@ -115,7 +109,7 @@ select#nodalPoint {
 
 /* New Shift Type section */
 .registration-form .form-group select {
-  width: 544px;
+  width: 569px;
   padding: 12px;
   font-size: 12px;
   border: 1px solid #cccccc;
@@ -200,12 +194,50 @@ select#nodalPoint {
   font-size: 1.1rem;
   margin-bottom: 5px;
   color: #444;
-  font-weight: 10px;
   font-size: 16px;
   margin-left: -260px;
   margin-bottom: 20px;
   font-weight: bold;
   margin-bottom: 20px;
-  margin-right: 152px;
-    
+  margin-right: 200px;
 }
+
+.form-group select, .form-group textarea {
+    width: 100%;
+    padding: 12px;
+    font-size: 13px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    margin-top: 5px;
+    transition: border-color 0.3sease;
+    padding-left: 1px;
+    color: gray;
+}
+
+.form-group label {
+    margin-bottom: 5px;
+    font-size: 13px;
+    color: gray;
+}
+
+.full-name {
+ margin-right:40px
+}
+
+.reg-address{
+    margin-right:20px;
+}
+
+.reg-mob{
+    margin-right:15px;
+}
+.reg-add-lab{
+    margin-right:55px;
+}
+.reg-custom-nodal{
+  margin-right:-45px;
+}
+.reg-pass{
+    margin-right:45px;
+}
+

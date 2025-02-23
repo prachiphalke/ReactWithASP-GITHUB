@@ -89,7 +89,7 @@
 
 
  .heading2-tagg{
-   margin-right: 200px;
+   margin-right: 400px;
    font-size: 35px;
    display: inline;
    margin-top: 10px;
@@ -201,8 +201,8 @@
   line-height: 1.6;
   letter-spacing: 0.0075em;
   margin-bottom: -20px;
-  /* text-align: center; */
   margin-top: -10px;
+  margin-right:245px;
 }
 
 .custom-select {
@@ -687,4 +687,37 @@
 
 .delete-booking-btn:hover {
   background-color: #c0392b;
+}
+
+.dashboard-container{
+  width: 900px;
+}
+
+.choose-tag{
+  color:gray;
+  margin-right:400px;
+}
+.from-tag-user{
+ padding-left:130px;
+ color:gray;
+ padding-bottom: 10px;
+}
+.to-tag-user{
+  margin-left:3px;
+  padding-right:150px;
+  color: gray;
+  padding-bottom: 10px;
+}
+
+.user-leave-tag{
+  margin-right:720px;
+  margin-bottom: 2px;
+  font-size: 18px;
+  color: #0056b3;
+  font-weight: 100;
+  font-family: 'Arial', sans-serif; /* This could be different in your case */
+}
+
+.leave-drop-set{
+  width:400px;
 }

@@ -117,7 +117,7 @@ const Login = () => {
 
         <form onSubmit={handleSubmit}>
           <div className="login-field">
-            <label>Email</label>
+            <label className="login-email">Email</label>
             <input
               type="email"
               value={email}

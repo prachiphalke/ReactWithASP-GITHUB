@@ -181,7 +181,7 @@ return (
           </div>
 
           <form onSubmit={handleSubmit} className="registration-form">
-            <div className="form-group">
+            <div className="form-group full-name">
               <label htmlFor="name">Full Name</label>
               <input
                 type="text"
@@ -194,7 +194,7 @@ return (
               />
             </div>
 
-            <div className="form-group">
+            <div className="form-group reg-address">
               <label htmlFor="email">Email Address</label>
               <input
                 type="email"
@@ -207,7 +207,7 @@ return (
               />
             </div>
 
-            <div className="form-group">
+            <div className="form-group reg-mob">
               <label htmlFor="mobileNumber">Mobile Number</label>
               <input
                 type="text"
@@ -219,7 +219,7 @@ return (
                 required
               />
             </div>
-            <div className="form-group">
+            <div className="form-group reg-add-lab">
               <label htmlFor="address">Address</label>
               <input
                 type="text"
@@ -235,13 +235,13 @@ return (
             <div className="form-group">
               <label htmlFor="nodalPoint">Select Nodal Point</label>
               <select
-                id="nodalPoint"
+                className="nodalPoint"
                 name="nodalPoint"
                 value={formData.nodalPoint}
                 onChange={handleChange}
                 required
               >
-                <option value="" disabled>Select your nodal point</option>
+                <option value="" disabled className='reg-nodal-drop'>Select your nodal point</option>
                 {nodalPoints.map((point) => (
                   <option key={point.id} value={point.locationName}>
                     {point.locationName}
@@ -252,8 +252,8 @@ return (
             </div>
 
             {formData.nodalPoint === 'Other' && (
-              <div className="form-group">
-                <label htmlFor="customNodalPoint">Enter Custom Nodal Point</label>
+                        <div className="form-group reg-custom-nodal">
+                <label htmlFor="customNodalPoint" >Enter Custom Nodal Point</label>
                 <input
                   type="text"
                   id="customNodalPoint"
@@ -266,7 +266,7 @@ return (
               </div>
             )}
 
-            <div className="form-group">
+            <div className="form-group reg-pass">
               <label htmlFor="password">Password</label>
               <input
                 type="password"

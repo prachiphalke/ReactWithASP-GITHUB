@@ -131,7 +131,7 @@ const EditProfile = () => {
           {loading && <p>Loading...</p>}
           {message && <p className={`message ${message.includes("successfully") ? "success" : "error"}`}>{message}</p>}
           <form onSubmit={handleSubmit} className="edit-profile-form">
-            <div className="form-group">
+            <div className="form-group NameUpdate">
               <label htmlFor="name">Name:</label>
               <input
                 type="text"
@@ -140,9 +140,10 @@ const EditProfile = () => {
                 value={userData.name || ""}
                 onChange={handleChange}
                 required
+                className="name-update-profile"
               />
             </div>
-            <div className="form-group">
+            <div className="form-group mob-num-update">
               <label htmlFor="mobileNumber">Mobile Number:</label>
               <input
                 type="tel"
@@ -151,9 +152,10 @@ const EditProfile = () => {
                 value={userData.mobileNumber || ""}
                 onChange={handleChange}
                 required
+                className="add-edit-prof"
               />
             </div>
-            <div className="form-group">
+            <div className="form-group add-update-profile">
               <label htmlFor="address">Address:</label>
               <textarea
                 id="address"
@@ -163,7 +165,7 @@ const EditProfile = () => {
                 required
               />
             </div>
-            <div className="form-group">
+            <div className="form-group nodal-update-profile">
               <label htmlFor="nodalPoint">Nodal Point:</label>
               <select
                 id="nodalPoint"
@@ -184,7 +186,7 @@ const EditProfile = () => {
             </div>
 
             <button type="submit" className="update-btn">
-              Update Profile
+              Update
             </button>
           </form>
         </div>

@@ -68,7 +68,7 @@ const UserDashboard = () => {
     const savedBookingConfirmed = localStorage.getItem(`bookingConfirmed-${userId}`);
     setBookingConfirmed(savedBookingConfirmed ? JSON.parse(savedBookingConfirmed) : false);
   }, [userId]);
-const [lastBookingDate, setLastBookingDate] = useState(
+  const [lastBookingDate, setLastBookingDate] = useState(
     localStorage.getItem(`lastBookingDate-${userId}`)
       ? new Date(localStorage.getItem(`lastBookingDate-${userId}`))
       : null
@@ -85,7 +85,7 @@ const [lastBookingDate, setLastBookingDate] = useState(
       try {
         const response = await axios.get(
           `http://localhost:5182/api/Shifts/get-normal-shifts`
-          );
+        );
         console.log("Fetched shifts:", response.data); // Debugging log
         setShifts(response.data);
       } catch (error) {
@@ -144,13 +144,12 @@ const [lastBookingDate, setLastBookingDate] = useState(
       leaveDay: formattedLeaveDay,
     };
     console.log('Payload:', payload);
-try {
+    try {
       const response = await axios.post(
         "http://localhost:5182/api/CabBooking/book-date-range",
         payload,
         { headers: { "Content-Type": "application/json" } }
       );
-
 
       // Update booking details state
       if (response.data.success) {
@@ -190,13 +189,21 @@ try {
       const response = await axios.get(
         `http://localhost:5182/api/CabBooking/listByUserId`,
         { params: { userId } }
+
       );
-      if (response.status === 200) {
-         // Sort bookings by the latest one first
-         const sortedBookings = response.data.sort((a, b) => new Date(b.date) - new Date(a.date)); // Assuming 'date' is a timestamp
-         setBookings(sortedBookings);
+      if (response.status === 200 && response.data.length > 0) {
+
+        // Remove duplicate bookings using `id`
+        const uniqueBookings = Array.from(new Map(response.data.map(b => [b.id, b])).values());
+
+        // Sort bookings by latest date first
+        const sortedBookings = uniqueBookings.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+        setBookings([sortedBookings[0]]); // Set only the latest booking in state
+        setBookingDetails(sortedBookings[0]); // Ensure only the latest booking is shown
       } else {
-        toast.error("Failed to fetch bookings.");
+        toast.error("No bookings found.");
+      setBookingDetails(null); // Clear details if no bookings exist
       }
     } catch (error) {
       console.error("Error fetching bookings:", error);
@@ -209,7 +216,9 @@ try {
   useEffect(() => {
     fetchBookings();
   }, [userId]);
-return (
+
+  
+  return (
     <div>
       <div className="user-dashboard-header">
         <div className="navbar-left-logo" onClick={() => navigate("/")}>BizMove</div>
@@ -231,10 +240,10 @@ return (
 
 
 
-        <h3>Choose Start & End Dates From the Dropdown Calendar</h3>
+        <h3 className="choose-tag">Choose Start & End Dates From the Dropdown Calendar</h3>
         <div style={{ display: "flex", gap: "20px" }}>
           <div className="calendar-picker">
-            <label htmlFor="start-date" style={{ display: "block", fontWeight: "bold" }}>From</label>
+            <label htmlFor="start-date" style={{ display: "block", fontWeight: "bold" }} className="from-tag-user">From</label>
             <DatePicker
               selected={startDate || nextMonday}
               onChange={(date) => setStartDate(date)}
@@ -258,7 +267,7 @@ return (
           </div>
 
           <div className="date-picker">
-            <label htmlFor="end-date" style={{ display: "block", fontWeight: "bold" }}>To</label>
+            <label htmlFor="end-date" style={{ display: "block", fontWeight: "bold" }} className="to-tag-user">To</label>
             <DatePicker
               selected={endDate}
               onChange={(date) => setEndDate(date)}
@@ -281,7 +290,7 @@ return (
         </div>
         {/* Leave Selection */}
         <Box mb={4}>
-          <Typography variant="h6">Select Leave Day(s)</Typography>
+          <Typography variant="h6"><h6 className="user-leave-tag">Select Leave Day(s)</h6></Typography>
           <ReactSelect
             isMulti
             options={[
@@ -294,6 +303,7 @@ return (
             value={leaveDay ? leaveDay.map(day => ({ value: day, label: day })) : []}
             onChange={(selected) => setLeaveDay(selected ? selected.map(day => day.value) : [])}
             placeholder="Select one or more leave days"
+            className="leave-drop-set"
           />
         </Box>
 
@@ -303,37 +313,37 @@ return (
           <div className="shift-dropdown-container">
 
 
-                    <h3 className="shift-heading">Select Your Shift:</h3>
-                    <select
-                        className="shift-dropdown"
-                        value={selectedShift?.id || ""}
-                        onChange={(e) => {
-                            const shift = shifts.find((shift) => shift.id === Number(e.target.value));
-                            setSelectedShift(shift);
-                            console.log("Selected shift:", shift);
-                        }}
-                    >
-                        <option value="" disabled>Choose a shift</option>
-                        {shifts.length > 0 ? (
-                            shifts.map((shift) => {
-                                const formatTime = (dateTime) => {
-                                    return new Date(dateTime).toLocaleTimeString("en-US", {
-                                        hour: "2-digit",
-                                        minute: "2-digit",
-                                        hour12: true,
-                                    });
-                                };
+            <h3 className="shift-heading">Select Your Shift:</h3>
+            <select
+              className="shift-dropdown"
+              value={selectedShift?.id || ""}
+              onChange={(e) => {
+                const shift = shifts.find((shift) => shift.id === Number(e.target.value));
+                setSelectedShift(shift);
+                console.log("Selected shift:", shift);
+              }}
+            >
+              <option value="" disabled>Choose a shift</option>
+              {shifts.length > 0 ? (
+                shifts.map((shift) => {
+                  const formatTime = (dateTime) => {
+                    return new Date(dateTime).toLocaleTimeString("en-US", {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                      hour12: true,
+                    });
+                  };
 
-                                return (
-                                    <option key={shift.id} value={shift.id}>
-                                        {formatTime(shift.startTime)} - {formatTime(shift.endTime)}
-                                    </option>
-                                );
-                            })
-                        ) : (
-                            <option disabled>No shifts available</option>
-                        )}
-                    </select>
+                  return (
+                    <option key={shift.id} value={shift.id}>
+                      {formatTime(shift.startTime)} - {formatTime(shift.endTime)}
+                    </option>
+                  );
+                })
+              ) : (
+                <option disabled>No shifts available</option>
+              )}
+            </select>
 
 
 
@@ -409,7 +419,7 @@ return (
           <ToastContainer />
 
         </div>
-<div className="main">
+        <div className="main">
           {/* Simple banner with Criteria Note */}
           <div className="bg-blue-600 text-white p-4 mb-6 text-center rounded">
             <strong><mark>Important Booking Criteria</mark></strong>
