@@ -134,7 +134,6 @@ const ITDashboard = () => {
     }
   
     try {
-      // **📌 Check if the user already has a booking for the selected dates**
       const existingBookings = await axios.get(
         `http://localhost:5182/api/CabBooking/listByUserId`,
         { params: { userId } }
@@ -148,10 +147,9 @@ const ITDashboard = () => {
   
       if (hasExistingBooking) {
         toast.error("You have already booked a cab for this date range.");
-        return; // Stop further execution
+        return;
       }
   
-      // ✅ **Proceed with booking only if no existing booking found**
       const payload = {
         userId,
         shiftId: selectedShift.id,
@@ -169,8 +167,16 @@ const ITDashboard = () => {
       );
   
       if (response.data.success) {
-        setIsBooked(true); 
+        setIsBooked(true);
         setShowModal(true);
+        setConfirmationDetails({
+          userName,
+          startDate: format(startDate, "yyyy-MM-dd"),
+          endDate: format(endDate, "yyyy-MM-dd"),
+          shift: `${format(new Date(selectedShift.startTime), "hh:mm a")} - ${format(new Date(selectedShift.endTime), "hh:mm a")}`,
+          leaveDay: leaveDay?.join(", ") || "No leave selected",
+        });
+  
         toast.success("Booking successful!");
       } else {
         toast.error(response.data.message || "Booking failed. Please try again.");
@@ -180,6 +186,7 @@ const ITDashboard = () => {
       toast.error("Booking failed. Please try again.");
     }
   };
+  
   
   
 
@@ -269,10 +276,6 @@ return (
   onChange={handleBookingTypeChange}
   placeholder="Select Booking Type"
 />
-          options={[{ value: "single-day", label: "Single Day" }, { value: "weekly", label: "Weekly (Mon - Fri)" }]}
-          onChange={handleBookingTypeChange}
-          placeholder="Select Booking Type"
-        />
 
         <div style={{ display: "flex", gap: "10px" }}>
           <DatePicker
@@ -302,29 +305,6 @@ return (
     </option>
   ))}
 </select>
-
-
-
-        <select className="drop-shift" onChange={(e) => handleShiftSelect(shifts.find((s) => s.id === parseInt(e.target.value)))}>
-                    {shifts.length > 0 ? (
-                        shifts.map((shift) => {
-                            const formatTime = (time) => {
-                                const date = new Date(time);
-                                return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: true });
-                            };
-
-                            return (
-                                <option key={shift.id} value={shift.id}>
-                                    {formatTime(shift.startTime)} - {formatTime(shift.endTime)}
-                                </option>
-                            );
-                        })
-                    ) : (
-                        <option>No Shifts Available</option>
-                    )}
-               
-        </select>
-
 
         <Box>
           <Typography>Select Leave Day(s):</Typography>
