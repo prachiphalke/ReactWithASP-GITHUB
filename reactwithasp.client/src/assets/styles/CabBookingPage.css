@@ -76,7 +76,7 @@
 }
 
 
-.text-field-search{
+.text-field-search-admin{
   align-items: center;
   margin-top: 10px;
   height:24px;
@@ -100,7 +100,7 @@
   margin-right: 39px;
 }
 
-.search-btn-cab{
+.search-btn-cab-admin{
   font-size: 17px;
   border: none;
   cursor: pointer;
@@ -108,8 +108,10 @@
   transition: background-color 0.3s ease, transform 0.2s ease;
   display: flex;
   height:45px;
-  background-color: #002F6C;
+  background-color: #d8e5f7;
   margin-bottom: 30px;
+  color:#fff;
+  margin-right:70px;
 }
 
 
@@ -243,7 +245,7 @@
 
 
 button.export-btn.btn.btn-primary {
-  background-color: #002F6C;
+  background-color: #c5dcfa;
   width: 200px;
   margin-top: 20px;
   border-radius: 20px;

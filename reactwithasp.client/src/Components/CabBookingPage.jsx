@@ -21,23 +21,47 @@ const CabBookingPage = () => {
     return name.replace(/[:\\/?*[\]]/g, "_"); // Replace invalid characters with "_"
   };
 
+
+  const fetchUserName = async (userId) => {
+    try {
+      const response = await fetch(`http://localhost:5182/api/users/${userId}`); // Modify API endpoint as needed
+      if (!response.ok) {
+        throw new Error("Failed to fetch user data");
+      }
+      const userData = await response.json();
+      return userData.name || "Unknown";
+    } catch (error) {
+      console.error("Error fetching user name:", error);
+      return "Unknown";
+    }
+  };
+  
+
+
+
   const fetchBookings = async () => {
     try {
-        const response = await fetch("http://localhost:5182/api/CabBooking/list");
+      const response = await fetch("http://localhost:5182/api/CabBooking/list");
       if (!response.ok) {
         throw new Error("Failed to fetch bookings");
       }
       const data = await response.json();
-
+  
+      console.log("Fetched bookings:", data); // Debugging log
+  
       data.sort((a, b) => b.id - a.id);
-
-      // Add default values if data is missing
-      data.forEach((booking) => {
+  
+      // Add user name and other defaults if needed
+      for (let booking of data) {
+        // Fetch username from your data or using fetchUserName
+        booking.user = booking.userName || await fetchUserName(booking.userId) || "Unknown"; // Fetch if userName is missing
+  
         booking.leaveDay = booking.leaveDay || "No leave request";
-        booking.shiftType = booking.shift.shiftType || "Normal Shift";
-        booking.shiftTime = booking.shift.shiftTime || "Not specified";
-      });
-
+        // Ensure the shiftType is displayed correctly
+        booking.shiftType = booking.shiftType === 1 ? "IT Shift" : "Normal Shift";
+        booking.shiftTime = booking.shiftTime || "Not specified";
+      }
+  
       setBookings(data);
       setFilteredBookings(data);
       setLoading(false);
@@ -46,22 +70,29 @@ const CabBookingPage = () => {
       setLoading(false);
     }
   };
+  
 
   useEffect(() => {
     const storedLeave = localStorage.getItem("leaveRequest");
     if (storedLeave) {
       setLeaveRequest(JSON.parse(storedLeave));
     }
-  }, [setLeaveRequest]);
+  }, []); // No dependencies needed
 
   useEffect(() => {
     fetchBookings();
   }, []);
 
   useEffect(() => {
+    console.log("Updated bookings:", bookings); // Debugging log
+  }, [bookings]);
+
+  useEffect(() => {
     const results = bookings.filter((booking) =>
-      booking.user.toLowerCase().includes(searchTerm.toLowerCase())
+      (booking.user && booking.user.toLowerCase().includes(searchTerm.toLowerCase())) ||
+      (booking.userId && booking.userId.includes(searchTerm)) // Allow searching by userId
     );
+
     setFilteredBookings(results);
   }, [searchTerm, bookings]);
 
@@ -132,14 +163,14 @@ const CabBookingPage = () => {
         <h1 className="page-title-cab">Cab Booking Management</h1>
         <form onSubmit={handleSearch} className="search-form-cab">
           <input
-            className="text-field-search"
+            className="text-field-search-admin"
             type="text"
             placeholder="Search by user"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
-          <button type="submit" className="search-btn-cab">
-            Search
+          <button type="submit" className="search-btn-cab-admin">
+            🔍
           </button>
         </form>
       </header>
@@ -167,23 +198,31 @@ const CabBookingPage = () => {
                 </tr>
               </thead>
               <tbody>
-                {filteredBookings.map((booking) => (
-                  <tr key={booking.id}>
-                    <td>{booking.id}</td>
-                    <td>
-                      {formatDate(booking.startDate)} - {formatDate(booking.endDate)}
-                    </td>
-                    <td>{booking.shiftType}</td>
-                    <td>{booking.user}</td>
-                    <td>{booking.address || "Not provided"}</td>
-                    <td>{booking.mobileNumber || "Not provided"}</td>
-                    <td className={`status ${booking.status.toLowerCase()}`}>{booking.status}</td>
-                    <td>{booking.leaveDay || "No leave request"}</td>
-                    <td>{booking.shiftType}</td>
-                    <td>{booking.shiftTime || "Not specified"}</td>
+                {filteredBookings.length > 0 ? (
+                  filteredBookings.map((booking) => (
+                    <tr key={booking.id}>
+                      <td>{booking.id}</td>
+                      <td>
+                        {booking.startDate ? formatDate(booking.startDate) : "N/A"} -
+                        {booking.endDate ? formatDate(booking.endDate) : "N/A"}
+                      </td>
+                      <td>{booking.shiftType}</td>
+                      <td>{booking.user}</td> {/* Will display the user name here */}
+                      <td>{booking.address || "Not provided"}</td>
+                      <td>{booking.mobileNumber || "Not provided"}</td>
+                      <td className={`status ${booking.status.toLowerCase()}`}>{booking.status}</td>
+                      <td>{booking.leaveDay || "No leave request"}</td>
+                      <td>{booking.shiftType}</td>
+                      <td>{booking.shiftTime !== "Not specified" ? booking.shiftTime : "N/A"}</td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan="10">No bookings available</td>
                   </tr>
-                ))}
+                )}
               </tbody>
+
             </table>
           </div>
         )}

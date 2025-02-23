@@ -68,15 +68,15 @@
   }
   
   .about-mission-image {
-    background-image: url('https://via.placeholder.com/600x300?text=Our+Story');
+    background-image: url('../images/OURMISSION.jpg');
   }
   
   .about-vision-image {
-    background-image: url('https://via.placeholder.com/600x300?text=Our+Vision');
+    background-image: url('../images/OurVision_2.jpg');
   }
   
   .about-team-image {
-    background-image: url('https://via.placeholder.com/600x300?text=Our+Mission');
+    background-image: url('../images/OurMission_2.jpg');
   }
   
   /* Team Section */
@@ -123,15 +123,15 @@
   }
   
   .team-photo-1 {
-    background-image: url('https://via.placeholder.com/100?text=Jane');
+    background-image: url('../images/Jane_Doe_1.jpg');
   }
   
   .team-photo-2 {
-    background-image: url('https://via.placeholder.com/100?text=John');
+    background-image: url('../images/John_smith_2.jpg');
   }
   
   .team-photo-3 {
-    background-image: url('https://via.placeholder.com/100?text=Emily');
+    background-image: url('../images/Emily_white_3.jpg');
   }
   
   .team-card h3 {

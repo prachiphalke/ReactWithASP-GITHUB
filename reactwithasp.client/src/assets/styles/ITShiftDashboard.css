@@ -318,7 +318,10 @@ button:disabled {
     font-weight: 400;
     font-size: 1rem;
     line-height: 1.6;
-}
+    margin-right:820px;
+    margin-top:40px;
+
+  }
 
 .book-confirm-btn{
   width:200px;
@@ -326,4 +329,15 @@ button:disabled {
 .drop-shift{
   width:300px;
   color: #7a7a7a;
+  margin-right:700px;
+}
+.IT-Leave-tag{
+  margin-right:760px;
+  font-size:14px;
+  font-weight: 100;
+  margin-bottom: 10px;
+}
+
+.IT-sel-booking-type{
+  width:400px;
 }

@@ -272,10 +272,11 @@ return (
 
 
         <Select
-  options={[{ value: "single-day", label: "Single Day" }, { value: "weekly", label: "Weekly (Mon - Fri)" }]}
-  onChange={handleBookingTypeChange}
-  placeholder="Select Booking Type"
-/>
+          options={[{ value: "single-day", label: "Single Day" }, { value: "weekly", label: "Weekly (Mon - Fri)" }]}
+          onChange={handleBookingTypeChange}
+          placeholder="Select Booking Type"
+          className="IT-sel-booking-type"
+        />
 
         <div style={{ display: "flex", gap: "10px" }}>
           <DatePicker
@@ -307,7 +308,7 @@ return (
 </select>
 
         <Box>
-          <Typography>Select Leave Day(s):</Typography>
+          <Typography><h6 className="IT-Leave-tag">Select Leave Day(s):</h6></Typography>
           <Select
             isMulti
             options={[
@@ -318,6 +319,7 @@ return (
               { value: "Friday", label: "Friday" },
             ]}
             onChange={(selected) => setLeaveDay(selected.map((day) => day.value))}
+            className="leave-drop-set"
           />
         </Box>
 
