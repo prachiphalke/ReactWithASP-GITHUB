@@ -46,229 +46,187 @@
 }
 
 
-
-
-
-/*custom css*/
-
 /* CabBookingPage CSS */
+/* Global Styles */
+
+/* Main Container */
 .cab-booking-page {
-  padding: 40px;
-  font-family: 'Arial', sans-serif;
+  margin-top: 80px;
+  padding: 40px 30px;
   max-width: 1200px;
-  margin: 0 auto;
-  border-radius: 10px;
+  margin: auto;
   background-color: #fff;
-  margin-top: 90px;
-  padding-top:0px;
-  padding-right:20px;
-  padding-top:1px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
 
 .cab-header {
-  margin-top: 50px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 25px;
-  background-color: #002f6c42
-
+  margin-bottom: 30px;
+  background-color: #002f6c;
+  padding: 20px 30px;
+  border-radius: 8px;
+  color: #fff;
 }
 
-
-.text-field-search-admin{
-  align-items: center;
-  margin-top: 10px;
-  height:24px;
-  width: 200px;
-  display: flex;
-  border-radius: 20px;
-  border: 1px solid rgb(158, 158, 158);
-  padding-left: 10px;
-  margin-bottom: 30px;
+.page-title-cab {
+  font-size: 28px;
+  font-weight: 600;
+  color: #fff;
 }
 
 .search-form-cab {
-  margin-top: 30px;            /* Use flexbox to align items in a row */
-  align-items: center;       /* Vertically center items in the container */
-  gap: 1px;                 /* Space between input and button */
-  border-radius: 20px;  
-  width: 280px;
-  display: inline;
-  align-items: flex-end;
   display: flex;
-  margin-right: 39px;
+  align-items: center;
+  gap: 10px;
 }
 
-.search-btn-cab-admin{
-  font-size: 17px;
-  border: none;
-  cursor: pointer;
-  border-radius: 30px;       /* Add padding to make the button clickable */
-  transition: background-color 0.3s ease, transform 0.2s ease;
-  display: flex;
-  height:45px;
-  background-color: #d8e5f7;
-  margin-bottom: 30px;
-  color:#fff;
-  margin-right:70px;
+.text-field-search-admin {
+  padding: 10px;
+  width: 250px;
+  border-radius: 5px;
+  border: 1px solid #ccc;
+  font-size: 14px;
 }
 
-
-.btn-dashboard {
-  background-color: #002F6C;
+.search-btn-cab-admin {
+  padding: 10px 15px;
+  background-color: #bad1f0;
   color: white;
-  display: flex;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 0.3s ease, transform 0.3s ease;
+  border-radius: 40px;
+  width:50px;
 }
 
-.btn-search:hover {
-  background-color: #2b9ce7;
+.search-btn-cab-admin:hover {
+  background-color: #3388cc;
   transform: scale(1.05);
 }
 
-
-
-
-.page-title-cab {
-  margin-top: 60px;
-  margin-left: 200px;
-  text-align: center;
-  display: inline;
-  white-space: nowrap;
-  padding-right: 70px;
-  color: #002F6C;
-  margin-bottom: 48px;
-}
-
-
-
-
-/* Animation */
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(-10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-
-
-
-
+/* Table Styling */
+/* Container for the Table */
 .booking-list-container {
-  background-color: #fff;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
-  border-radius: 12px;
-  padding: 25px;
-  overflow-x: auto;
+  padding: 20px;
+  background-color: #ffffff;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  border-radius: 10px;
+  margin-top: 20px;
+  overflow-x: auto; /* Allow horizontal scrolling for wide tables */
 }
 
+/* Main Table Styles */
 .booking-list-table {
   width: 100%;
-  border-collapse: separate;
-  border-spacing: 0 10px;
-  font-size: 16px;
-}
-
-.booking-list-table th,
-.booking-list-table td {
-  padding: 14px;
-  text-align: left;
-  background-color: #fcf9f9;
+  border-collapse: collapse;
+  font-size: 14px; /* Ensuring everything fits */
   color: #333;
-  border-radius: 8px;
+  text-align: left;
+  table-layout: fixed; /* Ensures that columns don't stretch unpredictably */
 }
 
-.booking-list-table th {
-  background-color: #002F6C;
-  color: #f5f5fa;
-  font-weight: 550;
-  text-transform: lowercase;
+/* Table Header Styling */
+.booking-list-table .header {
+  background-color: #2c3e50;
+  color: white;
+  font-weight: 600;
+  text-transform: uppercase;
+  padding: 12px;
+  text-align: center;
+  border-bottom: 2px solid #ddd;
 }
 
-.booking-list-table td {
-  background-color: #c3c3c460;
-  color: #002F6C;
+/* Table Row Styling */
+.booking-list-table .row {
+  transition: background-color 0.3s ease;
 }
 
-.booking-list-table tr {
-  transition: background-color 0.2s ease;
-}
-
-.booking-list-table tr:hover {
-  background-color: #f1f1f1;
-}
-
-.status {
-  font-weight: 550px;
-  padding: 5px 12px;
+/* Table Cell Styling */
+.booking-list-table .cell {
+  padding: 10px;
+  border: 1px solid #ddd;
+  text-align: center;
+  vertical-align: middle;
+  height: 70px;
+  min-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   border-radius: 6px;
 }
 
+/* Status Styles */
+.status {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 5px;
+  font-weight: 600;
+  text-align: center;
+}
+
 .status.booked {
-  background-color: #c3c3c460;
-  color: #002F6C;  
+  background-color: #e1e1e1;
+  color: #333;
 }
 
 .status.approved {
   background-color: #27ae60;
-  color: #fff;
+  color: white;
 }
 
 .status.rejected {
   background-color: #e74c3c;
-  color: #fff;
+  color: white;
 }
 
-.action-buttons {
-  display: flex;
-  gap: 16px;
+/* Hover Effect for Rows */
+.booking-list-table .row:hover {
+  background-color: #f9f9f9;
 }
 
-
-.loading-message {
-  text-align: center;
-  color: #002F6C;
-  font-size: 1.4rem;
+/* Table Cells with Dynamic Content */
+.booking-list-table .dynamic-cell {
+  background-color: #fafafa;
+  font-size: 14px;
 }
 
-.booking-list-table th {
-  text-transform: capitalize;
-  font-weight: bold;
-  text-align: left;
-  padding: 8px;
-}
-
-
-button.export-btn.btn.btn-primary {
-  background-color: #c5dcfa;
-  width: 200px;
-  margin-top: 20px;
-  border-radius: 20px;
-  margin-left: 20px;
-}
-
-button.export-btn.btn.btn-primary:hover{
-  background-color: #ED8B00;
-}
-
-/* .export-btn {
-  margin-top: 30px;
-  background-color: #007bff;
-  padding: 14px;
-  font-size: 16px;
-  color: #fff;
-  border-radius: 8px;
-  width: 350px;
-  cursor: pointer;
-  transition: background-color 0.3s ease;
+/* Export Button Styling */
+button.export-btn {
+  background-color: #3498db;
+  padding: 12px 25px;
+  color: white;
+  border-radius: 6px;
   border: none;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background-color 0.3s ease, transform 0.3s ease;
+  margin-top: 20px;
 }
 
-.export-btn:hover {
-  background-color: #47acca;
-} */
+button.export-btn:hover {
+  background-color: #2980b9;
+  transform: scale(1.05);
+}
+
+/* Responsiveness for Smaller Screens */
+@media (max-width: 768px) {
+  .booking-list-table .cell {
+    font-size: 12px;
+    padding: 8px;
+  }
+
+  .status {
+    padding: 4px 8px;
+  }
+
+  .booking-list-table .header {
+    font-size: 12px;
+    padding: 10px;
+  }
+}
