@@ -93,7 +93,12 @@ select#nodalPoint {
   font-weight: bold;
   text-align: center;
   margin-bottom: 15px;
+
+  color: #a6a6a7;
+  margin-top: 70px;
+=======
   color: #000;
+
 }
 
 .registration-form .form-group {
@@ -209,14 +214,24 @@ select#nodalPoint {
 
 .form-group label {
   margin-top: 20px;
+
+  color: #444;
+ 
+
   font-size: 1.1rem;
   margin-bottom: 5px;
   color: #000;
   font-weight: 10px;
+
   font-size: 16px;
   margin-left: -260px;
   margin-bottom: 20px;
   font-weight: bold;
+
+  margin-right: 150px;
+
   margin-bottom: 20px;
   margin-right: 152px;
+
 }
+

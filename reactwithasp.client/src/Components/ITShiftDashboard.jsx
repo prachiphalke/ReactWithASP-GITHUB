@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 
+
 import Select from "react-select";
 import Modal from "react-modal";
 
@@ -66,8 +67,11 @@ const ITDashboard = () => {
   const fetchShifts = useCallback(async () => {
     try {
         const response = await axios.get("http://localhost:5182/api/Shifts/get-it-shifts");
+      setShifts(response.data);
+
         console.log("Fetched Shifts:", response.data); // Debugging: Check the fetched shifts in the console
         setShifts(response.data);
+
     } catch (error) {
       console.error("Error fetching IT shifts:", error);
     }
@@ -106,18 +110,16 @@ const ITDashboard = () => {
 
   const handleBookingTypeChange = (option) => {
     setIsSingleDayBooking(option.value === "single-day");
+  
     if (option.value === "single-day") {
-      // When "single-day" is selected, set startDate and endDate to the same date (next Monday)
-      setIsSingleDayBooking(true);
-      setStartDate(nextMonday);  // Start date will be next Monday
-      setEndDate(nextMonday);    // End date is same as start date (single day)
+      setStartDate(nextMonday);
+      setEndDate(nextMonday);
     } else if (option.value === "weekly") {
-      // When "weekly" is selected, set a week range (next Monday to next Friday)
-      setIsSingleDayBooking(false);
-      setStartDate(nextWeekStart); // Start date will be the next week's Monday
-      setEndDate(nextWeekEnd);     // End date will be the next week's Friday
+      setStartDate(nextWeekStart);
+      setEndDate(nextWeekEnd);
     }
   };
+  
 
 
   const handleBooking = async () => {
@@ -125,51 +127,61 @@ const ITDashboard = () => {
       alert("All fields must be filled.");
       return;
     }
-
+  
     if (isSingleDayBooking && startDate.getTime() !== endDate.getTime()) {
       alert("Start and End Date must be the same for Single-Day booking.");
       return;
     }
-const payload = {
-      userId,
-      startDate: format(startDate, "yyyy-MM-dd"),
-      endDate: format(endDate, "yyyy-MM-dd"),
-      shiftId: selectedShift.id,
-      leaveDay: leaveDay?.join(", ") || "No leave selected",
-    };
-
+  
     try {
-        const response = await axios.post("http://localhost:5182/api/Calendar/book-cab", payload);
+      // **📌 Check if the user already has a booking for the selected dates**
+      const existingBookings = await axios.get(
+        `http://localhost:5182/api/CabBooking/listByUserId`,
+        { params: { userId } }
+      );
+  
+      const hasExistingBooking = existingBookings.data.some(
+        (b) =>
+          b.startDate === format(startDate, "yyyy-MM-dd") &&
+          b.endDate === format(endDate, "yyyy-MM-dd")
+      );
+  
+      if (hasExistingBooking) {
+        toast.error("You have already booked a cab for this date range.");
+        return; // Stop further execution
+      }
+  
+      // ✅ **Proceed with booking only if no existing booking found**
+      const payload = {
+        userId,
+        shiftId: selectedShift.id,
+        startDate: format(startDate, "yyyy-MM-dd"),
+        endDate: format(endDate, "yyyy-MM-dd"),
+        leaveDay: leaveDay?.join(", ") || "No leave selected",
+        shiftType: 1,
+      };
+  
+      const response = await axios.post(
+        isSingleDayBooking
+          ? "http://localhost:5182/api/Calendar/book-cab"
+          : "http://localhost:5182/api/CabBooking/book-date-range",
+        payload
+      );
+  
       if (response.data.success) {
-        setIsBooked(true); // Disable the calendar for future bookings
+        setIsBooked(true); 
         setShowModal(true);
-        setConfirmationDetails({
-          userId,
-          userName,
-          startDate: payload.startDate,
-          endDate: payload.endDate,
-          shift: selectedShift.shiftTime,
-          leaveDay: payload.leaveDay || "No leave selected",
-          bookingType: isSingleDayBooking ? "Single Day" : "Weekly",
-        });
-
-        const newConfirmedDates = isSingleDayBooking
-          ? [...confirmedDates, startDate]
-          : [...confirmedDates, ...Array.from({ length: 5 }, (_, i) => addDays(nextWeekStart, i))];
-
-        setConfirmedDates(newConfirmedDates);
-        localStorage.setItem(`confirmedDates-${userId}`, JSON.stringify(newConfirmedDates));
-
-        setIsBooked(true);  // Prevent further bookings
-        setShowModal(true); // Show the modal
+        toast.success("Booking successful!");
       } else {
-        alert(response.data.message || "Booking failed. Please try again.");
+        toast.error(response.data.message || "Booking failed. Please try again.");
       }
     } catch (error) {
       console.error("Booking error:", error);
-      alert("Booking failed. Please try again.");
+      toast.error("Booking failed. Please try again.");
     }
   };
+  
+  
 
   const handleModalClose = () => {
     setShowModal(false);
@@ -177,12 +189,16 @@ const payload = {
     setEndDate(null);
     setSelectedShift(null);
     setLeaveDay(null);
+    setIsBooked(false); // Prevent accidental rebooking
   };
+  
 
-
-  const handleShiftSelect = (shift) => {
-    setSelectedShift(shift);
+  const handleShiftSelect = (e) => {
+    const selected = shifts.find((s) => s.id === parseInt(e.target.value));
+    setSelectedShift(selected);
   };
+  
+
 
 
   const handleBookingSuccess = () => {
@@ -193,19 +209,26 @@ const payload = {
   // delete booking code
   useEffect(() => {
     if (userId) {
-      // Prevent fetch if it's already in progress
       const fetchBookings = async () => {
-        if (isLoading) return;
         try {
           setIsLoading(true);
           const response = await axios.get(
             `http://localhost:5182/api/CabBooking/listByUserId`,
             { params: { userId } }
           );
+  
           if (response.status === 200) {
-            // Filter to include only IT Shift bookings
-            const filteredBookings = response.data.filter(booking => booking.shiftType === 1);  // IT Shift
-            setBookings(filteredBookings);
+            // Group bookings by StartDate and EndDate
+            const groupedBookings = response.data.reduce((acc, booking) => {
+              const key = `${booking.startDate}-${booking.endDate}`;
+              if (!acc[key]) {
+                acc[key] = { ...booking, bookingDates: [] };
+              }
+              acc[key].bookingDates.push(booking.bookingDate);
+              return acc;
+            }, {});
+  
+            setBookings(Object.values(groupedBookings));
           } else {
             toast.error("Failed to fetch bookings.");
           }
@@ -216,10 +239,15 @@ const payload = {
           setIsLoading(false);
         }
       };
-
+  
       fetchBookings();
     }
-  }, [userId]);  // This will run when the userId is updated
+  }, [userId]);
+  
+ 
+  
+  
+ // This will run when the userId is updated
 return (
     <div>
       <header className="user-dashboard-header">
@@ -237,6 +265,10 @@ return (
 
 
         <Select
+  options={[{ value: "single-day", label: "Single Day" }, { value: "weekly", label: "Weekly (Mon - Fri)" }]}
+  onChange={handleBookingTypeChange}
+  placeholder="Select Booking Type"
+/>
           options={[{ value: "single-day", label: "Single Day" }, { value: "weekly", label: "Weekly (Mon - Fri)" }]}
           onChange={handleBookingTypeChange}
           placeholder="Select Booking Type"
@@ -261,6 +293,18 @@ return (
 
 
         <h1 className="shift-tag-IT">select shift</h1>
+
+        <select className="drop-shift" onChange={handleShiftSelect}>
+  <option value="">Select Shift</option>
+  {shifts.map((shift) => (
+    <option key={shift.id} value={shift.id}>
+      {format(new Date(shift.startTime), "hh:mm a")} - {format(new Date(shift.endTime), "hh:mm a")}
+    </option>
+  ))}
+</select>
+
+
+
         <select className="drop-shift" onChange={(e) => handleShiftSelect(shifts.find((s) => s.id === parseInt(e.target.value)))}>
                     {shifts.length > 0 ? (
                         shifts.map((shift) => {
@@ -281,6 +325,7 @@ return (
                
         </select>
 
+
         <Box>
           <Typography>Select Leave Day(s):</Typography>
           <Select
@@ -296,10 +341,13 @@ return (
           />
         </Box>
 
-        <button onClick={handleBooking}
-          className="book-confirm-btn"
-          disabled={isBooked || !allDetailsFilled} >Confirm Booking</button>
-
+        <button 
+  onClick={handleBooking}
+  className="book-confirm-btn"
+  disabled={isBooked || !allDetailsFilled} 
+>
+  Confirm Booking
+</button>
 
         <div>
 
@@ -312,11 +360,19 @@ return (
                   <h3>Cab Booking</h3>
                   <p><strong>Start Date:</strong> {booking.startDate}</p>
                   <p><strong>End Date:</strong> {booking.endDate}</p>
-                  <p><strong>Shift:</strong> {booking.shiftType === 1 ? 'IT' : 'Normal'}</p>
+                  <p><strong>Shift:</strong> 
+                    {shifts.find(s => s.id === booking.shiftId) 
+                      ? `${format(new Date(shifts.find(s => s.id === booking.shiftId).startTime), "hh:mm a")} - ${format(new Date(shifts.find(s => s.id === booking.shiftId).endTime), "hh:mm a")}`
+                      : "Unknown"}
+                  </p>
                   <p><strong>Status:</strong> {booking.status}</p>
                   <p><strong>Leave:</strong> {booking.leaveDay}</p>
-
-                  {/* Delete booking button */}
+            
+                  {/* Display all booked dates */}
+                  {booking.bookingDates && (
+                    <p><strong>Booked Dates:</strong> {booking.bookingDates.join(", ")}</p>
+                  )}
+            
                   <DeleteBooking
                     bookingId={booking.id}
                     setBookingDetails={setBookings}
@@ -327,6 +383,7 @@ return (
             ) : (
               <p>No bookings found.</p>
             )}
+            
           </div>
 
           {/*Toast notification*/}
@@ -343,7 +400,8 @@ return (
                 <p><strong>User:</strong> {confirmationDetails.userName}</p>
                 <p><strong>From:</strong> {confirmationDetails.startDate}</p>
                 <p><strong>To:</strong> {confirmationDetails.endDate}</p>
-                <p><strong>Shift:</strong> {confirmationDetails.shift}</p>
+                <p><strong>Shift:</strong> {confirmationDetails.shift || "Not Selected"}</p>
+
                 <p><strong>Leave Days:</strong> {confirmationDetails.leaveDay}</p>
               </div>
             )}

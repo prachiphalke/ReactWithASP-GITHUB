@@ -9,5 +9,6 @@
         public DateTime EndDate { get; set; }
         public string LeaveDay { get; set; }
         public int ShiftType { get; set; }
+    
     }
 }
