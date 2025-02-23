@@ -8,7 +8,6 @@ import Select from "react-select";
 import Modal from "react-modal";
 
 
-
 //import { TimePicker } from '@mui/x-date-pickers/TimePicker';
 import { TimePicker } from "@mui/x-date-pickers";
 
@@ -69,6 +68,10 @@ const ITDashboard = () => {
     try {
         const response = await axios.get("http://localhost:5182/api/Shifts/get-it-shifts");
       setShifts(response.data);
+
+        console.log("Fetched Shifts:", response.data); // Debugging: Check the fetched shifts in the console
+        setShifts(response.data);
+
     } catch (error) {
       console.error("Error fetching IT shifts:", error);
     }
@@ -266,6 +269,10 @@ return (
   onChange={handleBookingTypeChange}
   placeholder="Select Booking Type"
 />
+          options={[{ value: "single-day", label: "Single Day" }, { value: "weekly", label: "Weekly (Mon - Fri)" }]}
+          onChange={handleBookingTypeChange}
+          placeholder="Select Booking Type"
+        />
 
         <div style={{ display: "flex", gap: "10px" }}>
           <DatePicker
@@ -286,6 +293,7 @@ return (
 
 
         <h1 className="shift-tag-IT">select shift</h1>
+
         <select className="drop-shift" onChange={handleShiftSelect}>
   <option value="">Select Shift</option>
   {shifts.map((shift) => (
@@ -296,6 +304,26 @@ return (
 </select>
 
 
+
+        <select className="drop-shift" onChange={(e) => handleShiftSelect(shifts.find((s) => s.id === parseInt(e.target.value)))}>
+                    {shifts.length > 0 ? (
+                        shifts.map((shift) => {
+                            const formatTime = (time) => {
+                                const date = new Date(time);
+                                return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: true });
+                            };
+
+                            return (
+                                <option key={shift.id} value={shift.id}>
+                                    {formatTime(shift.startTime)} - {formatTime(shift.endTime)}
+                                </option>
+                            );
+                        })
+                    ) : (
+                        <option>No Shifts Available</option>
+                    )}
+               
+        </select>
 
 
         <Box>

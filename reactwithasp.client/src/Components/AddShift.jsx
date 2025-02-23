@@ -114,7 +114,7 @@ const AddShift = () => {
                             <option value="IT">IT Shift</option>
                         </select>
 
-                        <div className="form-group">
+                        <div className="form-group-shift">
                             <label>Start Time:</label>
                             <LocalizationProvider dateAdapter={AdapterDayjs}>
                                 <TimePicker 
@@ -127,7 +127,7 @@ const AddShift = () => {
                             </LocalizationProvider>
                         </div>
 
-                        <div className="form-group">
+                        <div className="form-group-shift">
                             <label>End Time:</label>
                             <LocalizationProvider dateAdapter={AdapterDayjs}>
                                 <TimePicker 
@@ -140,7 +140,7 @@ const AddShift = () => {
                             </LocalizationProvider>
                         </div>
 
-                        <button type="submit">Add Shift</button>
+                        <button type="submit" className='submit-btn-shift'>Add Shift</button>
                     </form>
                 </div>
                 <div className="shift-list-container">

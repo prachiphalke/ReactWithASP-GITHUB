@@ -76,13 +76,17 @@ const AdminDashboard = () => {
     }
 
     try {
-      const response = await fetch(`http://localhost:5182/api/Admin/reject-user/${userId}`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ reason: rejectionReason }),
-      });
+        const response = await fetch(`http://localhost:5182/api/Admin/reject-user`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                userId: userId,  // Include userId in the body
+                reason: rejectionReason
+            }),
+        });
+
 
       if (response.ok) {
         toast.info('User rejected successfully!', { position: 'top-right', autoClose: 1000 });
