@@ -171,8 +171,9 @@ const AdminDashboard = () => {
         <tbody>
           {users.length > 0 ? (
             users.map((user) => {
-  const shiftName =
-      user.shift || (user.shiftType === 0 ? 'Normal' : user.shiftType === 1 ? 'IT' : 'Normal');
+              const shiftName = user.shiftType ? user.shiftType : 'Normal';
+
+
               return (
                 <tr key={user.id || user.email}>
                   <td>{user.name}</td>
