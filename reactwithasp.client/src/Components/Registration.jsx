@@ -163,7 +163,7 @@ return (
 
           {/* Shift Section */}
           <div className="form-group">
-            <label htmlFor="shiftType">Select Shift Type</label>
+            <label htmlFor="shiftType"><h5 className='reg-sel-shift'>Select Shift Type</h5></label>
             <select
               id="shiftType"
               name="shiftType"
@@ -171,7 +171,7 @@ return (
               onChange={handleChange}
               required
             >
-              <option value="" disabled>Choose a shift type</option>
+              <option value="" disabled >Choose a shift type</option>
               {shiftCategories.map((type) => (
                 <option key={type.id} value={type.id}>
                   {type.name}
