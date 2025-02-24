@@ -240,4 +240,9 @@ line-height: 0.2px;
 .reg-pass{
     margin-right:45px;
 }
-
+.reg-sel-shift{
+  margin-right:210px;
+  margin-bottom: -10px;
+  color:gray;
+  font-weight: 100;
+}

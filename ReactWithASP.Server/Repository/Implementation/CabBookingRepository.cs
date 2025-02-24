@@ -9,6 +9,7 @@ using ReactWithASP.Server.Repository.Interface;
 using ReactWithASP.Server.Repository.Implementation;
 using ReactWithASP.Server.CQRS.Commands.CabBooking;
 using ReactWithASP.Server.Data;
+using System.Text.Json;
 
 
 namespace ReactWithASP.Server.Repository.Implementation
@@ -108,6 +109,9 @@ namespace ReactWithASP.Server.Repository.Implementation
             return new CabBookingResponseDTO { Success = false, Message = "Booking not found" };
         }
 
+
+
+
         // Book a range of dates
         public async Task<CabBookingResponseDTO> BookDateRangeAsync(BookDateRangeCommand command)
         {
@@ -116,13 +120,21 @@ namespace ReactWithASP.Server.Repository.Implementation
                 return new CabBookingResponseDTO { Success = false, Message = "Invalid request parameters." };
             }
 
-            // Validate start and end dates
-            if (command.StartDate > command.EndDate)
+            // Ensure booking starts on Monday and ends on Friday
+            if (command.StartDate.DayOfWeek != DayOfWeek.Monday || command.EndDate.DayOfWeek != DayOfWeek.Friday)
             {
-                return new CabBookingResponseDTO { Success = false, Message = "Start date cannot be after end date." };
+                return new CabBookingResponseDTO { Success = false, Message = "Booking must start on Monday and end on Friday." };
             }
 
-            // Generate a list of booking dates excluding the leave day
+            // Prevent booking after Friday 5 PM
+            var today = DateTime.Today;
+            var currentTime = DateTime.Now;
+            if (today.DayOfWeek == DayOfWeek.Friday && currentTime.Hour >= 17)
+            {
+                return new CabBookingResponseDTO { Success = false, Message = "Booking is closed after 5 PM on Friday." };
+            }
+
+            // Generate a list of valid booking dates (excluding the leave day)
             var bookingDates = new List<DateOnly>();
             var currentDate = DateOnly.FromDateTime(command.StartDate);
             var endDate = DateOnly.FromDateTime(command.EndDate);
@@ -142,46 +154,42 @@ namespace ReactWithASP.Server.Repository.Implementation
                 return new CabBookingResponseDTO { Success = false, Message = "No valid booking dates available." };
             }
 
-            // Check for booking conflicts
-            var existingBookings = await _context.CabBookings
-                .Where(cb => cb.UserId == command.UserId && cb.ShiftId == command.ShiftId && bookingDates.Contains(cb.BookingDate))
-                .ToListAsync();
+            // Check if a weekly booking already exists for the user and shift
+            var existingBooking = await _context.CabBookings
+                .FirstOrDefaultAsync(cb => cb.UserId == command.UserId && cb.ShiftId == command.ShiftId &&
+                                           cb.StartDate == command.StartDate && cb.EndDate == command.EndDate);
 
-            if (existingBookings.Any())
+            if (existingBooking != null)
             {
-                return new CabBookingResponseDTO { Success = false, Message = "Booking conflict detected for some dates." };
+                return new CabBookingResponseDTO { Success = false, Message = "You already have a booking for this week." };
             }
 
-            // Create booking entries
-            var bookings = bookingDates.Select(date => new CabBooking
+            // Convert bookingDates to DateTime before storing in the database
+            var convertedBookingDates = bookingDates.Select(d => d.ToDateTime(TimeOnly.MinValue)).ToList();
+
+            // Create and save the booking entry
+            var booking = new CabBooking
             {
                 UserId = command.UserId,
                 ShiftId = command.ShiftId,
                 ShiftType = command.ShiftType,
-                BookingDate = date,
                 StartDate = command.StartDate,
                 EndDate = command.EndDate,
                 LeaveDay = command.LeaveDay,
-                Status = "Pending"
-            }).ToList();
+                BookingDates = convertedBookingDates,
+                Status = "Booked"
+            };
 
-            await _context.CabBookings.AddRangeAsync(bookings);
+            await _context.CabBookings.AddAsync(booking);
             await _context.SaveChangesAsync();
 
-            // Update status to "Booked"
-            foreach (var booking in bookings)
-            {
-                booking.Status = "Booked";
-            }
-
-            await _context.SaveChangesAsync();
-
+            // Return response with formatted booking dates as strings
             return new CabBookingResponseDTO
             {
                 Success = true,
                 Message = "Cab booked successfully for the given date range.",
                 UserId = command.UserId,
-                BookingDates = bookings.Select(b => b.BookingDate.ToString("yyyy-MM-dd")).ToList(),
+                BookingDates = bookingDates.Select(d => d.ToString("yyyy-MM-dd")).ToList(),
                 ShiftId = command.ShiftId,
                 StartDate = command.StartDate,
                 EndDate = command.EndDate,
@@ -189,6 +197,7 @@ namespace ReactWithASP.Server.Repository.Implementation
                 ShiftType = command.ShiftType
             };
         }
+
 
         // Retrieve all bookings.
         //public async Task<IEnumerable<CabBooking>> GetAllBookingsAsync()
