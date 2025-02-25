@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import '../assets/styles/CustomerSupport.css';
 
+const BASE_URL = 'http://localhost:5182';
 const CustomerSupport = () => {
   const [issue, setIssue] = useState("");
   const [description, setDescription] = useState("");

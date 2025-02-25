@@ -20,6 +20,7 @@ import { ToastContainer, toast } from "react-toastify";
 // Enable accessibility for modals (this is required for screen readers)
 ReactModal.setAppElement('#root');
 
+const BASE_URL = 'http://localhost:5182';
 const UserDashboard = () => {
   const navigate = useNavigate();
   const today = useMemo(() => new Date(), []);
@@ -84,7 +85,7 @@ const UserDashboard = () => {
       setLoading(true);
       try {
         const response = await axios.get(
-          `http://localhost:5182/api/Shifts/get-normal-shifts`
+            `${BASE_URL}/api/Shifts/get-normal-shifts`
         );
         console.log("Fetched shifts:", response.data); // Debugging log
         setShifts(response.data);
@@ -147,7 +148,7 @@ const UserDashboard = () => {
     console.log('Payload:', payload);
     try {
       const response = await axios.post(
-        "http://localhost:5182/api/CabBooking/book-date-range",
+        `${BASE_URL}/api/CabBooking/book-date-range`,
         payload,
         { headers: { "Content-Type": "application/json" } }
       );
@@ -189,7 +190,7 @@ const UserDashboard = () => {
     setIsLoading(true);
     try {
       const response = await axios.get(
-        `http://localhost:5182/api/CabBooking/listByUserId`,
+          `${BASE_URL}/api/CabBooking/listByUserId`,
         { params: { userId } }
 
       );

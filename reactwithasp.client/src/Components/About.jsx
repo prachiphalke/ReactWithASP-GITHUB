@@ -1,6 +1,8 @@
 import React from 'react';
 import '../assets/styles/about.css';
 
+const BASE_URL = 'http://localhost:5182';
+
 const About = () => {
 
 

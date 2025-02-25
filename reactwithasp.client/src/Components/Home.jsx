@@ -2,6 +2,7 @@ import React from 'react';
 import '../assets/styles/Home.css';  // Import your updated styles
 
 
+const BASE_URL = 'http://localhost:5182';
 const Home = () => {
   return (
     <div className="app-container">

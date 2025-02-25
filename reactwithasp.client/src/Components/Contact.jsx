@@ -1,7 +1,7 @@
 import React from 'react';
 import '../assets/styles/Contact.css';
 
-
+const BASE_URL = 'http://localhost:5182';
 
 const Contact = () => {
 

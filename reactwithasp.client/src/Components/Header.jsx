@@ -2,6 +2,8 @@ import React from "react";
 import { useLocation } from "react-router-dom";
 import "../assets/styles/Header.css"; // Import the correct header-specific styles
 
+
+const BASE_URL = 'http://localhost:5182';
 const Header = () => {
   const location = useLocation();
 

@@ -3,7 +3,7 @@ import axios from "axios";
 import { ToastContainer, toast } from "react-toastify"; // Import toastify
 import "react-toastify/dist/ReactToastify.css"; // Ensure toast styles are loaded
 
-
+const BASE_URL = 'http://localhost:5182';
 const DeleteBooking = ({ bookingId, setBookingDetails, userId }) => {
   console.log("DeleteBooking Props:", { bookingId, setBookingDetails, userId });
 
@@ -38,7 +38,7 @@ const DeleteBooking = ({ bookingId, setBookingDetails, userId }) => {
       console.log("Delete clicked, bookingId:", bookingId);
   
       const response = await axios.delete(
-        `http://localhost:5182/api/CabBooking/delete/${bookingId}`
+          `${BASE_URL}/api/CabBooking/delete/${bookingId}`
       );
   
       if (response.status === 200) {

@@ -3,7 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { Alert, AlertTitle, Snackbar, CircularProgress } from '@mui/material';
 import '../assets/styles/Login.css';
 
-
+const BASE_URL ='http://localhost:5182';
 const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -26,7 +26,7 @@ const Login = () => {
 
 
     try {
-        const response = await fetch('http://localhost:5182/api/Login/login', {
+        const response = await fetch(`${BASE_URL}/api/Login/login`, {
         
           method: 'POST', 
         headers: {
