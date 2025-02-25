@@ -3,6 +3,8 @@ import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import "../assets/styles/ProfileUpdate.css";
 
+
+const BASE_URL = 'http://localhost:5182';
 const EditProfile = () => {
   const [userData, setUserData] = useState({
     id: "",
@@ -26,7 +28,7 @@ const EditProfile = () => {
 
     const fetchUserData = async () => {
       try {
-          const response = await axios.get(`http://localhost:5182/api/Users/${userId}`);
+          const response = await axios.get(`${BASE_URL}/api/Users/${userId}`);
         if (response && response.data.success) {
           setUserData(response.data.data);
         } else {
@@ -47,7 +49,7 @@ const EditProfile = () => {
   useEffect(() => {
     const fetchNodalPoints = async () => {
       try {
-          const response = await axios.get("http://localhost:5182/api/NodalPoint/get-nodal-points");
+          const response = await axios.get(`${BASE_URL}/api/NodalPoint/get-nodal-points`);
         setNodalPoints(response.data || []);
       } catch (error) {
         console.error("Error fetching nodal points:", error);
@@ -76,7 +78,7 @@ const EditProfile = () => {
 
     try {
       setLoading(true);
-        const response = await axios.put(`http://localhost:5182/api/Users/edit-profile`, {
+        const response = await axios.put(`${BASE_URL}/api/Users/edit-profile`, {
         id: userId,
         ...userData,
       });

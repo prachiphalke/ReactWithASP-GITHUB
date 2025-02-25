@@ -10,7 +10,10 @@ import customParseFormat from 'dayjs/plugin/customParseFormat';
 import Header from "../Components/Header";
 import '../assets/styles/AddShift.css';
 
+const BASE_URL = 'http://localhost:5182';
+
 dayjs.extend(customParseFormat);
+
 
 const AddShift = () => {
     const [shiftType, setShiftType] = useState('');
@@ -28,8 +31,8 @@ const AddShift = () => {
     const fetchShifts = async () => {
         try {
             const [normalResponse, itResponse] = await Promise.all([
-                fetch('http://localhost:5182/api/Shifts/get-normal-shifts'),
-                fetch('http://localhost:5182/api/Shifts/get-it-shifts')
+                fetch(`${BASE_URL}/api/Shifts/get-normal-shifts`),
+                fetch(`${BASE_URL}/api/Shifts/get-it-shifts`)
             ]);
 
             if (normalResponse.ok && itResponse.ok) {
@@ -59,7 +62,7 @@ const AddShift = () => {
         };
 
         try {
-            const response = await fetch('http://localhost:5182/api/Shifts/add-shift', {
+            const response = await fetch('${BASE_URL}/api/Shifts/add-shift', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(newShift),
@@ -81,7 +84,7 @@ const AddShift = () => {
 
     const handleDeleteShift = async (id) => {
         try {
-            const response = await fetch(`http://localhost:5182/api/Shifts/delete-shift/${id}`, {
+            const response = await fetch(`${BASE_URL}/api/Shifts/delete-shift/${id}`, {
                 method: 'DELETE',
                 headers: {
                     'Accept': '*/*',

@@ -3,7 +3,7 @@
 import React from 'react';
 import '../assets/styles/RoleSelection.css';
 
-
+const BASE_URL = 'http://localhost:5182';
 
 const RoleSelection = ({ setUserRole }) => {
   return (

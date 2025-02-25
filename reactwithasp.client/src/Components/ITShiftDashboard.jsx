@@ -24,7 +24,7 @@ import DeleteBooking from "./DeleteBooking"; // Reorder here
 
 ReactModal.setAppElement("#root"); // For accessibility
 
-
+const BASE_URL = 'http://localhost:5182';
 
 const ITDashboard = () => {
   const navigate = useNavigate();
@@ -76,7 +76,7 @@ const ITDashboard = () => {
 
   const fetchShifts = useCallback(async () => {
     try {
-      const response = await axios.get("http://localhost:5182/api/Shifts/get-it-shifts");
+        const response = await axios.get(`${BASE_URL}/api/Shifts/get-it-shifts`);
 
       console.log("Fetched Shifts:", response.data); // Debugging: Check the fetched shifts in the console
       setShifts(response.data);
@@ -151,7 +151,7 @@ const ITDashboard = () => {
 
     try {
       const existingBookings = await axios.get(
-        `http://localhost:5182/api/CabBooking/listByUserId`,
+          `${BASE_URL}/api/CabBooking/listByUserId`,
         { params: { userId } }
       );
 
@@ -179,8 +179,8 @@ const ITDashboard = () => {
 
       const response = await axios.post(
         isSingleDayBooking
-          ? "http://localhost:5182/api/Calendar/book-cab"
-          : "http://localhost:5182/api/CabBooking/book-date-range",
+              ? `${BASE_URL}/api/Calendar/book-cab`
+              : `${BASE_URL}/api/CabBooking/book-date-range`,
         payload
       );
 
@@ -242,7 +242,7 @@ const ITDashboard = () => {
     try {
       setIsLoading(true);
       const response = await axios.get(
-        `http://localhost:5182/api/CabBooking/listByUserId`,
+          `${BASE_URL}/api/CabBooking/listByUserId`,
         { params: { userId } }
       );
 

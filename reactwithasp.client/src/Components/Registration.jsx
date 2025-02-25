@@ -3,6 +3,7 @@ import '../assets/styles/registration.css';
 import { Link, useNavigate } from 'react-router-dom';
 import { Alert, AlertTitle, Snackbar, CircularProgress } from '@mui/material';
 
+const BASE_URL = 'http://localhost:5182';
 const Registration = () => {
   const shiftCategories = [
     { id: 'normal', name: 'Normal Shift' },
@@ -36,7 +37,7 @@ const Registration = () => {
   useEffect(() => {
     const fetchNodalPoints = async () => {
       try {
-          const response = await fetch('http://localhost:5182/api/NodalPoint/get-nodal-points');
+          const response = await fetch(`${BASE_URL}/api/NodalPoint/get-nodal-points`);
         if (!response.ok) {
           throw new Error('Failed to fetch nodal points.');
         }
@@ -85,7 +86,7 @@ const Registration = () => {
       nodalPoint: formData.nodalPoint === 'Other' ? formData.customNodalPoint : formData.nodalPoint,
     };
 try {
-    const response = await fetch('http://localhost:5182/api/Users/register', {
+    const response = await fetch(`${BASE_URL}/api/Users/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -116,7 +117,7 @@ try {
     setLoading(true);
 
     try {
-        const response = await fetch('http://localhost:5182/api/Users/verify-otp', {
+        const response = await fetch(`${ BASE_URL }/api/Users/verify-otp`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: formData.email, otpCode: otp }),

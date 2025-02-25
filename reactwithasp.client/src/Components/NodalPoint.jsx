@@ -3,6 +3,7 @@ import { toast, ToastContainer } from 'react-toastify'; // Ensure ToastContainer
 import 'react-toastify/dist/ReactToastify.css'; // Import toastify CSS
 import '../assets/styles/NodalPoint.css'; // Your CSS
 
+const BASE_URL = 'http://localhost:5182';
 const NodalPoint = () => {
   const [nodalPoints, setNodalPoints] = useState([]);
   const [newNodalPoint, setNewNodalPoint] = useState('');
@@ -15,7 +16,7 @@ const NodalPoint = () => {
     const fetchNodalPoints = async () => {
       setLoading(true);
       try {
-          const response = await fetch('http://localhost:5182/api/NodalPoint/get-nodal-points');
+          const response = await fetch(`${BASE_URL}/api/NodalPoint/get-nodal-points`);
         if (!response.ok) {
           throw new Error('Error fetching nodal points!');
         }
@@ -47,7 +48,7 @@ const NodalPoint = () => {
     }
   
     try {
-        const response = await fetch("http://localhost:5182/api/NodalPoint/add-nodal-point", {
+        const response = await fetch(`${BASE_URL}/api/NodalPoint/add-nodal-point`, {
         method: 'POST',
         body: JSON.stringify({ locationName: trimmedInput }),
         headers: { 'Content-Type': 'application/json' },
@@ -61,7 +62,7 @@ const NodalPoint = () => {
       setNewNodalPoint('');
   
       // Re-fetch nodal points to update the list
-        const fetchResponse = await fetch('http://localhost:5182/api/NodalPoint/get-nodal-points');
+        const fetchResponse = await fetch(`${BASE_URL}/api/NodalPoint/get-nodal-points`);
       if (!fetchResponse.ok) {
         throw new Error('Error fetching updated nodal points!');
       }
@@ -93,7 +94,7 @@ const NodalPoint = () => {
     if (!nodalPointToDelete) return;
 
     try {
-        const response = await fetch(`http://localhost:5182/api/NodalPoint/delete-nodal-point/${nodalPointToDelete}`, {
+        const response = await fetch(`${BASE_URL}/api/NodalPoint/delete-nodal-point/${nodalPointToDelete}`, {
         method: 'DELETE',
       });
 

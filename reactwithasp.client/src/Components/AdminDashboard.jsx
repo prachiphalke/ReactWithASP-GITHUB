@@ -5,6 +5,8 @@ import 'react-toastify/dist/ReactToastify.css';
 import '../assets/styles/AdminDashboard.css';
 import { Box, Tabs, Tab, TextField, Button } from '@mui/material';
 
+
+const BASE_URL = 'http://localhost:5182';
 const AdminDashboard = () => {
   const [value, setValue] = useState(0); // For tab selection
   const [pendingUsers, setPendingUsers] = useState([]);
@@ -23,7 +25,7 @@ const AdminDashboard = () => {
     } else {
       const fetchUsers = async () => {
         try {
-          const response = await fetch('http://localhost:5182/api/Admin/get-all-users');
+            const response = await fetch(`${BASE_URL}/api/Admin/get-all-users`);
           const data = await response.json();
           console.log('Fetched users:', data); // Debugging
           if (response.ok) {
@@ -48,7 +50,7 @@ const AdminDashboard = () => {
 
  const approveUser = async (userId) => {
      try {
-         const response = await fetch(`http://localhost:5182/api/Admin/approve-user`, {
+         const response = await fetch(`${BASE_URL}/api/Admin/approve-user`, {
              method: 'POST',
              headers: {
                  'Content-Type': 'application/json',
@@ -76,7 +78,7 @@ const AdminDashboard = () => {
     }
 
     try {
-        const response = await fetch(`http://localhost:5182/api/Admin/reject-user`, {
+        const response = await fetch(`${BASE_URL}/api/Admin/reject-user`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
