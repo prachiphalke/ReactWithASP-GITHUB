@@ -148,9 +148,9 @@ const CabBookingPage = () => {
 
   return (
     <div className="cab-booking-page">
-      <div className="user-dashboard-header">
-        <div className="navbar-left">BizMove</div>
-        <div className="navbar-right">
+      <div className="user-dashboard-header-cab">
+        <div className="navbar-left-cab">BizMove</div>
+        <div className="navbar-right-cab">
           <a href="/AdminDashboard" className="navbar-link">Dashboard</a>
           <a href="/add-shift" className="navbar-link">Add Shift</a>
           <a href="/nodal-point" className="navbar-link">Nodal Point</a>
@@ -170,7 +170,7 @@ const CabBookingPage = () => {
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
-          <button type="submit" className="search-btn-cab-admin">
+          <button type="submit" className="search-btn-cab">
             🔍
           </button>
         </form>
