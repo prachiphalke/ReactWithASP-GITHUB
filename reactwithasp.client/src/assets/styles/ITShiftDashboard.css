@@ -133,23 +133,6 @@ h2.heading2 {
 }
 
 /* Button Styles */
-button {
-  padding: 12px 25px;
-  border: none;
-  border-radius: 5px;
-  background-color: #00468C;
-  color: white;
-  font-size: 16px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  margin-top: 20px;
-  width: 100%;
-}
-
-button:hover {
-  background-color: #003c75;
-}
-
 button:disabled {
   background-color: #ccc;
   cursor: not-allowed;
@@ -325,7 +308,14 @@ button:disabled {
 
 .book-confirm-btn{
   width:200px;
+  background-color: #002F6C;
+  color:white;
 }
+
+.book-confirm-btn:hover{
+  background-color: #007bff;
+}
+
 .drop-shift{
   width:300px;
   color: #7a7a7a;

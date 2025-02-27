@@ -387,7 +387,6 @@ const ITDashboard = () => {
                     userId={userId}
                     setBookingDetails={setBookings}
                   />
-
                 </div>
               ))
             ) : (
