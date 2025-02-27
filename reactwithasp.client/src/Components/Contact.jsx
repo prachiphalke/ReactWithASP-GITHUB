@@ -32,15 +32,7 @@ const Contact = () => {
           <p><strong>Email:</strong> support@smartroute.com</p>
           <p><strong>Phone:</strong> +1 987 654 3210</p>
         </div>
-        <div className="contact-form">
-          <h3>Send us a Message</h3>
-          <form>
-            <input type="text" placeholder="Your name" required />
-            <input type="email" placeholder="Your email" required />
-            <textarea placeholder="Your message" required></textarea>
-            <button type="submit">Send Message</button>
-          </form>
-        </div>
+        
       </div>
     </div>
     </div>

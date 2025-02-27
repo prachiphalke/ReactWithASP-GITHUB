@@ -29,13 +29,7 @@ const Home = () => {
         </div>
       </div>
 
-      <div className="footer">
-        <span>&copy; 2025 SmartRoute. All Rights Reserved.</span>
-        <a href="/terms">Terms of Service</a>
-        |
-        <a href="/privacy">Privacy Policy</a>
-      </div>
-
+      
     </div>
   );
 };
