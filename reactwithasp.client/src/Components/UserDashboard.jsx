@@ -85,7 +85,7 @@ const UserDashboard = () => {
       setLoading(true);
       try {
         const response = await axios.get(
-            `${BASE_URL}/api/Shifts/get-normal-shifts`
+          `${BASE_URL}/api/Shifts/get-normal-shifts`
         );
         console.log("Fetched shifts:", response.data); // Debugging log
         setShifts(response.data);
@@ -117,7 +117,8 @@ const UserDashboard = () => {
   }, [lastBookingDate, today, nextWeekStart, userId]);
 
   const filterAvailableDates = (date) => {
-    const isValidDay = !isSaturday(date) && !isSunday(date);
+    const isValidDay = !isSaturday(date) &&
+      !isSunday(date);
     return date >= nextWeekStart &&
       date <= nextWeekEnd &&
       isValidDay &&
@@ -144,6 +145,8 @@ const UserDashboard = () => {
       endDate: format(endDate, "yyyy-MM-dd"),
       shiftId: selectedShift.id,
       leaveDay: formattedLeaveDay,
+      shiftType: 0,  // Set correct value
+      bookingId: crypto.randomUUID()  // Generate unique ID
     };
     console.log('Payload:', payload);
     try {
@@ -161,7 +164,7 @@ const UserDashboard = () => {
           shift: selectedShift ? selectedShift.shiftTime : "N/A",  // Ensure shift is not empty
           leaveDay: leaveDay ? leaveDay.join(', ') : "No leave selected",
         });
-        
+
         setLastBookingDate(new Date());
         localStorage.setItem(`lastBookingDate-${userId}`, new Date().toISOString());
         setConfirmationMessage(response.data.message);
@@ -189,24 +192,30 @@ const UserDashboard = () => {
   const fetchBookings = async () => {
     setIsLoading(true);
     try {
-      const response = await axios.get(
-          `${BASE_URL}/api/CabBooking/listByUserId`,
-        { params: { userId } }
+      const response = await axios.get(`${BASE_URL}/api/CabBooking/listByUserId`, {
+        params: { userId },
+      });
 
-      );
-      if (response.status === 200 && response.data.length > 0) {
+      console.log("API Response:", response.data); // Debugging response data
 
+      if (response.status === 200 && Array.isArray(response.data) && response.data.length > 0) {
         // Remove duplicate bookings using `id`
         const uniqueBookings = Array.from(new Map(response.data.map(b => [b.id, b])).values());
 
         // Sort bookings by latest date first
         const sortedBookings = uniqueBookings.sort((a, b) => new Date(b.date) - new Date(a.date));
 
-        setBookings([sortedBookings[0]]); // Set only the latest booking in state
-        setBookingDetails(sortedBookings[0]); // Ensure only the latest booking is shown
+        console.log("Sorted Bookings:", sortedBookings); // Debugging
+
+        if (sortedBookings.length > 0) {
+          setBookings([sortedBookings[0]]);
+          setBookingDetails(sortedBookings[0]);
+        } else {
+          setBookingDetails(null); // Avoid setting undefined
+        }
       } else {
         toast.error("No bookings found.");
-      setBookingDetails(null); // Clear details if no bookings exist
+        setBookingDetails(null);
       }
     } catch (error) {
       console.error("Error fetching bookings:", error);
@@ -215,12 +224,17 @@ const UserDashboard = () => {
       setIsLoading(false);
     }
   };
+
   // UseEffect to fetch bookings on component mount
   useEffect(() => {
-    fetchBookings();
+    if (userId) {
+      fetchBookings();
+    }
   }, [userId]);
 
-  
+
+
+
   return (
     <div>
       <div className="user-dashboard-header">
@@ -386,8 +400,6 @@ const UserDashboard = () => {
         {/* Confirmation Message */}
         {confirmationMessage && <div className="confirmation-message">{confirmationMessage}</div>}
 
-
-
         {/* delete booking code */}
 
         <div>
@@ -399,17 +411,18 @@ const UserDashboard = () => {
               bookings.map((booking) => (
                 <div key={booking.id} className="booking-card">
                   <h3>Cab Booking</h3>
-                  <p><strong>Start Date:</strong> {booking.startDate}</p>
-                  <p><strong>End Date:</strong> {booking.endDate}</p>
-                  <p><strong>Shift:</strong> {booking.shiftType}</p>
+                  <p><strong>Start Date:</strong> {bookingDetails?.startDate?.split("T")[0] || "Not Available"}</p>
+                  <p><strong>End Date:</strong> {bookingDetails?.endDate?.split("T")[0] || "Not Available"}</p>
+                  <p><strong>Shift Time:</strong> {bookingDetails?.shiftTime || "Not Available"}</p>
                   <p><strong>Status:</strong> {booking.status}</p>
                   <p><strong>Leave:</strong> {booking.leaveDay}</p>
 
                   {/* Delete booking button */}
                   <DeleteBooking
-                    bookingId={booking.id}
-                    setBookingDetails={setBookings}
-                    userId={userId}
+                    bookingId={booking.bookingId}
+                    userId={booking.userId}
+                    setBookingDetails={setBookingDetails}
+                    fetchBookings={fetchBookings} // Pass this prop
                   />
                 </div>
               ))

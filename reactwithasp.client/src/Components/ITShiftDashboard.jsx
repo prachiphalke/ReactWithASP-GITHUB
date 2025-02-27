@@ -76,7 +76,7 @@ const ITDashboard = () => {
 
   const fetchShifts = useCallback(async () => {
     try {
-        const response = await axios.get(`${BASE_URL}/api/Shifts/get-it-shifts`);
+      const response = await axios.get(`${BASE_URL}/api/Shifts/get-it-shifts`);
 
       console.log("Fetched Shifts:", response.data); // Debugging: Check the fetched shifts in the console
       setShifts(response.data);
@@ -151,7 +151,7 @@ const ITDashboard = () => {
 
     try {
       const existingBookings = await axios.get(
-          `${BASE_URL}/api/CabBooking/listByUserId`,
+        `${BASE_URL}/api/CabBooking/listByUserId`,
         { params: { userId } }
       );
 
@@ -175,12 +175,22 @@ const ITDashboard = () => {
         endDate: format(endDate, "yyyy-MM-dd"),
         leaveDay: leaveDay?.join(", ") || "No leave selected",
         shiftType: 1,
+        bookingId: crypto.randomUUID()
       };
+
+      // Debugging logs before API request
+      console.log("Booking Payload:", payload);
+      console.log("Selected Shift:", selectedShift);
+      console.log("API Endpoint:", isSingleDayBooking
+        ? `${BASE_URL}/api/Calendar/book-cab`
+        : `${BASE_URL}/api/CabBooking/book-date-range}`
+      );
+
 
       const response = await axios.post(
         isSingleDayBooking
-              ? `${BASE_URL}/api/Calendar/book-cab`
-              : `${BASE_URL}/api/CabBooking/book-date-range`,
+          ? `${BASE_URL}/api/Calendar/book-cab`
+          : `${BASE_URL}/api/CabBooking/book-date-range`,
         payload
       );
 
@@ -224,8 +234,13 @@ const ITDashboard = () => {
     setSelectedShift(selected);
   };
 
-
-
+  const handleToast = (message, type) => {
+    if (type === "success") {
+      toast.success(message, { position: "top-right", autoClose: 2000 });
+    } else if (type === "error") {
+      toast.error(message, { position: "top-right", autoClose: 2000 });
+    }
+  };
 
   const handleBookingSuccess = () => {
     setIsBooked(true); // Disable calendar and button after booking success
@@ -242,7 +257,7 @@ const ITDashboard = () => {
     try {
       setIsLoading(true);
       const response = await axios.get(
-          `${BASE_URL}/api/CabBooking/listByUserId`,
+        `${BASE_URL}/api/CabBooking/listByUserId`,
         { params: { userId } }
       );
 
@@ -276,13 +291,19 @@ const ITDashboard = () => {
 
   // Now use fetchBookings inside useEffect
   useEffect(() => {
-    fetchBookings();
+    if (userId) {
+      fetchBookings();
+    }
   }, [userId]);
 
 
   // This will run when the userId is updated
   return (
     <div>
+
+      {/*Toast notification*/}
+      <ToastContainer />
+
       <header className="user-dashboard-header">
         <div className="navbar-left-logo" onClick={() => navigate("/")}>BizMove</div>
         <div className="navbar-right">
@@ -386,6 +407,8 @@ const ITDashboard = () => {
                     bookingId={booking.id || booking.bookingId} // Ensure correct property
                     userId={userId}
                     setBookingDetails={setBookings}
+                    fetchBookings={fetchBookings} // Pass this prop
+                    handleToast={handleToast} // Pass the toast function
                   />
                 </div>
               ))
@@ -395,8 +418,6 @@ const ITDashboard = () => {
 
           </div>
 
-          {/*Toast notification*/}
-          <ToastContainer />
 
         </div>
         <ReactModal isOpen={showModal}
@@ -410,7 +431,6 @@ const ITDashboard = () => {
                 <p><strong>From:</strong> {confirmationDetails.startDate}</p>
                 <p><strong>To:</strong> {confirmationDetails.endDate}</p>
                 <p><strong>Shift:</strong> {confirmationDetails.shift || "Not Selected"}</p>
-
                 <p><strong>Leave Days:</strong> {confirmationDetails.leaveDay}</p>
               </div>
             )}

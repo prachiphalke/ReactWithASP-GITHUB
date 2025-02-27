@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { toast } from 'react-toastify';
+import { toast , ToastContainer} from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { TimePicker } from "@mui/x-date-pickers";
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
@@ -62,21 +62,32 @@ const AddShift = () => {
         };
 
         try {
-            const response = await fetch('${BASE_URL}/api/Shifts/add-shift', {
+            const response = await fetch(`${BASE_URL}/api/Shifts/add-shift`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(newShift),
             });
 
             if (response.ok) {
-                toast.success('Shift added successfully!');
-                setShiftType('');
-                setStartTime(null);
-                setEndTime(null);
-                fetchShifts();
+                toast.success('Shift added successfully!', {
+                    position: 'top-right',
+                    autoClose: 3000,
+                    hideProgressBar: false,
+                    closeOnClick: true,
+                    pauseOnHover: true,
+                    draggable: true
+                });
+
+                setTimeout(() => {
+                    setShiftType('');
+                    setStartTime(null);
+                    setEndTime(null);
+                    fetchShifts();
+                }, 500); // Delay to prevent race condition
             } else {
                 toast.error('Failed to add shift');
             }
+
         } catch (error) {
             toast.error('Error adding shift');
         }
@@ -104,6 +115,7 @@ const AddShift = () => {
 
     return (
         <div className="add-shift-page">
+            <ToastContainer />
             <Header />
             <h2 className="add-shift-heading">Add Shifts</h2> {/* Added Heading */}
             <div className="add-shift-container-wrapper">
@@ -120,12 +132,12 @@ const AddShift = () => {
                         <div className="form-group-shift">
                             <label>Start Time:</label>
                             <LocalizationProvider dateAdapter={AdapterDayjs}>
-                                <TimePicker 
-                                    value={startTime} 
-                                    onChange={setStartTime} 
+                                <TimePicker
+                                    value={startTime}
+                                    onChange={setStartTime}
                                     renderInput={(params) => <TextField {...params} />} // Add this
                                     ampm={false}
-                                    required 
+                                    required
                                 />
                             </LocalizationProvider>
                         </div>
@@ -133,12 +145,12 @@ const AddShift = () => {
                         <div className="form-group-shift">
                             <label>End Time:</label>
                             <LocalizationProvider dateAdapter={AdapterDayjs}>
-                                <TimePicker 
-                                    value={endTime} 
-                                    onChange={setEndTime} 
+                                <TimePicker
+                                    value={endTime}
+                                    onChange={setEndTime}
                                     renderInput={(params) => <TextField {...params} />} // Add this
                                     ampm={false}
-                                    required 
+                                    required
                                 />
                             </LocalizationProvider>
                         </div>
@@ -154,7 +166,7 @@ const AddShift = () => {
                             {normalShifts.map(({ id, startTime, endTime }) => (
                                 <li key={id}>
                                     <div className="shift-details">
-                                        <span>{dayjs(startTime).format('hh:mm A')}</span> - 
+                                        <span>{dayjs(startTime).format('hh:mm A')}</span> -
                                         <span>{dayjs(endTime).format('hh:mm A')}</span>
                                     </div>
                                     <button onClick={() => handleDeleteShift(id)} className="delete-link">Delete</button>
@@ -168,7 +180,7 @@ const AddShift = () => {
                             {itShifts.map(({ id, startTime, endTime }) => (
                                 <li key={id}>
                                     <div className="shift-details">
-                                        <span>{dayjs(startTime).format('hh:mm A')}</span> - 
+                                        <span>{dayjs(startTime).format('hh:mm A')}</span> -
                                         <span>{dayjs(endTime).format('hh:mm A')}</span>
                                     </div>
                                     <button onClick={() => handleDeleteShift(id)} className="delete-link">Delete</button>

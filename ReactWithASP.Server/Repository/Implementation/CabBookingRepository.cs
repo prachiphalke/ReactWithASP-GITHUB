@@ -134,6 +134,18 @@ namespace ReactWithASP.Server.Repository.Implementation
                 return new CabBookingResponseDTO { Success = false, Message = "Booking is closed after 5 PM on Friday." };
             }
 
+            // Fetch Shift Time based on ShiftId
+            var shift = await _context.Shifts.FirstOrDefaultAsync(s => s.Id == command.ShiftId);
+
+            if (shift == null)
+            {
+                return new CabBookingResponseDTO
+                {
+                    Success = false,
+                    Message = "Invalid Shift ID. Shift details not found."
+                };
+            }
+
             // Generate a list of valid booking dates (excluding the leave day)
             var bookingDates = new List<DateOnly>();
             var currentDate = DateOnly.FromDateTime(command.StartDate);
@@ -176,12 +188,13 @@ namespace ReactWithASP.Server.Repository.Implementation
                 StartDate = command.StartDate,
                 EndDate = command.EndDate,
                 LeaveDay = command.LeaveDay,
-                BookingDates = convertedBookingDates,
+                //BookingDates = bookingDates.Select(d => d.ToDateTime(TimeOnly.MinValue)).ToList(),
                 Status = "Booked"
             };
 
             await _context.CabBookings.AddAsync(booking);
             await _context.SaveChangesAsync();
+            _context.Entry(booking).Reload(); // Ensure ID is populated
 
             // Return response with formatted booking dates as strings
             return new CabBookingResponseDTO
@@ -194,27 +207,11 @@ namespace ReactWithASP.Server.Repository.Implementation
                 StartDate = command.StartDate,
                 EndDate = command.EndDate,
                 LeaveDay = command.LeaveDay,
-                ShiftType = command.ShiftType
+                ShiftType = command.ShiftType,
+                BookingId = booking.Id.ToString(), // Ensure this is set
+                ShiftTime = shift != null ? $"{shift.StartTime} - {shift.EndTime}" : "N/A"
             };
         }
-
-
-        // Retrieve all bookings.
-        //public async Task<IEnumerable<CabBooking>> GetAllBookingsAsync()
-        //{
-        //    return await _context.CabBookings.ToListAsync();
-        //}
-
-        //// Get bookings for a specific user ID.
-        //public async Task<IEnumerable<CabBooking>> GetBookingsByUserIdAsync(string userId)
-        //{
-        //    return await _context.CabBookings
-        //        .Where(cb => cb.UserId == userId)
-        //        .ToListAsync();
-        //}
-
-
-
 
 
         // Retrieve all bookings with UserName
@@ -251,6 +248,11 @@ namespace ReactWithASP.Server.Repository.Implementation
                 .Include(cb => cb.User)  // Include the User navigation property
                 .Include(cb => cb.Shift)
                 .ToListAsync();
+
+            if (!bookings.Any())
+            {
+                return new List<CabBookingResponseDTO>(); // Return an empty list if no bookings exist
+            }
 
             return bookings.Select(cb => new CabBookingResponseDTO
             {
