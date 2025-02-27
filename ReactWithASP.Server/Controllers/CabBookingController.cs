@@ -46,13 +46,6 @@ namespace ReactWithASP.Server.Controllers
             return Ok(availability);
         }
 
-        //[HttpGet("list")]
-        //public async Task<IActionResult> GetBookings()
-        //{
-        //    var bookings = await _repository.GetAllBookingsAsync();
-        //    return Ok(bookings);
-        //}
-
 
         [HttpGet("list")]
         public async Task<IActionResult> GetBookings()
