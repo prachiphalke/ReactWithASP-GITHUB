@@ -158,7 +158,7 @@ const UserDashboard = () => {
         id: payload.bookingId,
         startDate: format(startDate, "yyyy-MM-dd"),
         endDate: format(endDate, "yyyy-MM-dd"),
-        Shifts: selectedShift?.shiftTime || selectedShift?.shifTime + " - " + selectedShift?.endTime || "N/A",
+        shift: selectedShift?.shiftTime || selectedShift?.shifTime + " - " + selectedShift?.endTime || "N/A",
       
         leaveDay: formattedLeaveDay,
         status: "Confirmed",
@@ -236,7 +236,6 @@ const UserDashboard = () => {
         <div className="navbar-left-logo" onClick={() => navigate("/")}>BizMove</div>
         <div className="navbar-right">
           <a href="/profile-update" className="navbar-link">Update Profile</a>
-          <a href="/support" className="navbar-link">Customer Support</a>
           <span className="navbar-link" onClick={() => navigate("/")}>Logout</span>
         </div>
       </div>

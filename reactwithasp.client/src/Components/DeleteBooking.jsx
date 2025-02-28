@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import axios from "axios";
 import { ToastContainer, toast } from "react-toastify";
-import { useNavigate } from "react-router-dom"; // ✅ Navigation added
+import { useNavigate } from "react-router-dom";
 import "react-toastify/dist/ReactToastify.css";
 
 const BASE_URL = "http://localhost:5182";
@@ -9,7 +9,7 @@ const BASE_URL = "http://localhost:5182";
 const DeleteBooking = ({ bookingId, setBookingDetails, userId, fetchBookings }) => {
   const [showConfirm, setShowConfirm] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const navigate = useNavigate(); // ✅ Navigation function
+  const navigate = useNavigate(); 
 
   const handleDeleteClick = () => {
     if (!bookingId) {
@@ -23,7 +23,7 @@ const DeleteBooking = ({ bookingId, setBookingDetails, userId, fetchBookings }) 
     setShowConfirm(false);
   };
 
-  // ✅ DeleteBooking component madhe update kela
+
 const confirmDeleteBooking = async () => {
   if (!bookingId) return;
   setIsLoading(true);
@@ -39,10 +39,10 @@ const confirmDeleteBooking = async () => {
         autoClose: 1500,
         onClose: async () => {
           if (typeof fetchBookings === "function") {
-            await fetchBookings(); // ✅ Refresh bookings
+            await fetchBookings(); 
           }
-          localStorage.clear(); // **Logout**
-          navigate("/"); // **Redirect to Home Page**
+          localStorage.clear(); 
+          navigate("/"); 
         },
       });
     }

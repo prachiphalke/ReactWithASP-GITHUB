@@ -40,7 +40,7 @@
 }
 
 
-/* IT Dashboard Container */
+
 .it-shift-dashboard {
   max-width: 1200px;
   width: 100%;
@@ -53,7 +53,7 @@
   flex-direction: column;
 }
 
-/* Header Section */
+
 header {
   background-color: #00468C;
   color: white;
@@ -70,7 +70,7 @@ header {
   font-size: 26px;
 }
 
-/* Navbar Link Styling */
+
 .navbar-left-logo {
   font-size: 22px;
   font-weight: bold;
@@ -94,7 +94,7 @@ header {
   text-decoration: underline;
 }
 
-/* Heading2 styling */
+
 h2.heading2 {
   margin-bottom: 30px;
   text-align: center;
@@ -102,7 +102,7 @@ h2.heading2 {
   font-weight: bold;
   color: #333;
 }
-/* Select Booking Type */
+
 .booking-type-select {
   margin-bottom: 30px;
   text-align: center;
@@ -132,13 +132,13 @@ h2.heading2 {
   margin-bottom: 5px;
 }
 
-/* Button Styles */
+
 button:disabled {
   background-color: #ccc;
   cursor: not-allowed;
 }
 
-/* Confirmation Message */
+
 .confirmation-message {
   background-color: #dff0d8;
   color: #3c763d;
@@ -148,7 +148,7 @@ button:disabled {
   border-radius: 4px;
 }
 
-/* Style the modal close button */
+
 .modal-close-btn {
   padding: 10px 20px;
   background-color: #002F6C;
@@ -162,13 +162,13 @@ button:disabled {
   background-color: #002F6C;
 }
 
-/* Style the modal overlay */
+
 .modal-overlay {
   z-index: 999;
   background-color: rgba(0, 0, 0, 0.5);
 }
 
-/* Confirmation message */
+
 .ui-selection {
   font-size: 14px;
   margin-top: 10px;
@@ -177,14 +177,14 @@ button:disabled {
   border-radius: 5px;
 }
 
-/* Style the modal's content */
+
 .modal-content {
   z-index: 1000;
   background-color: white;
   border-radius: 8px;
   padding: 20px;
 }
-/* Modal Dialog */
+
 .MuiDialogTitle-root {
   font-weight: bold;
   font-size: 20px;
@@ -223,7 +223,7 @@ button:disabled {
   background-color: #003c75;
 }
 
-/* Loading state */
+
 .loading {
   color: #00468C;
   font-size: 18px;
@@ -231,7 +231,7 @@ button:disabled {
   text-align: center;
 }
 
-/* Calendar Layout Styling */
+
 .react-datepicker__input-container {
   position: relative;
 }
@@ -268,7 +268,7 @@ button:disabled {
 }
 
 .select-wrapper .react-select {
-  z-index: 1000; /* Ensures dropdown stays above */
+  z-index: 1000; 
 }
 
 .selected-dates-box {
@@ -285,7 +285,7 @@ button:disabled {
   margin-bottom: 5px;
 }
 
-/*Dashboard container */
+
 .dashboard-container {
   margin-left: 40px;
   margin-top: 100px;
@@ -331,3 +331,4 @@ button:disabled {
 .IT-sel-booking-type{
   width:400px;
 }
+

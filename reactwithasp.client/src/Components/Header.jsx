@@ -1,13 +1,13 @@
 import React from "react";
 import { useLocation } from "react-router-dom";
-import "../assets/styles/Header.css"; // Import the correct header-specific styles
+import "../assets/styles/Header.css"; 
 
 
 const BASE_URL = 'http://localhost:5182';
 const Header = () => {
   const location = useLocation();
 
-  // Check if the current page is AddShift
+
   const isAddShiftPage = location.pathname === "/add-shift";
 
   return (

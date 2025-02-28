@@ -14,20 +14,20 @@ const AdminDashboard = () => {
   const [rejectedUsers, setRejectedUsers] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
-  const [rejectionReason, setRejectionReason] = useState(''); // For rejection reason
-  const [userIdToReject, setUserIdToReject] = useState(null); // Track userId of the user being rejected
+  const [rejectionReason, setRejectionReason] = useState(''); 
+  const [userIdToReject, setUserIdToReject] = useState(null);
   const navigate = useNavigate();
 
   useEffect(() => {
     const isAdmin = localStorage.getItem('isAdmin');
     if (!isAdmin) {
-      navigate('/login'); // Redirect if not an admin
+      navigate('/login'); 
     } else {
       const fetchUsers = async () => {
         try {
             const response = await fetch(`${BASE_URL}/api/Admin/get-all-users`);
           const data = await response.json();
-          console.log('Fetched users:', data); // Debugging
+          console.log('Fetched users:', data); 
           if (response.ok) {
             setApprovedUsers(data.approvedUsers || []);
             setPendingUsers(data.pendingUsers || []);
@@ -84,7 +84,7 @@ const AdminDashboard = () => {
                 'Content-Type': 'application/json',
             },
             body: JSON.stringify({
-                userId: userId,  // Include userId in the body
+                userId: userId, 
                 reason: rejectionReason
             }),
         });
@@ -93,8 +93,8 @@ const AdminDashboard = () => {
       if (response.ok) {
         toast.info('User rejected successfully!', { position: 'top-right', autoClose: 1000 });
         updateUserLists(userId, 'reject');
-        setRejectionReason(''); // Reset rejection reason after success
-        setUserIdToReject(null); // Clear the user being rejected
+        setRejectionReason(''); 
+        setUserIdToReject(null); 
       } else {
         handleError('Failed to reject the user.');
       }
@@ -194,7 +194,7 @@ const AdminDashboard = () => {
 
                       <button onClick={() => {
                         setUserIdToReject(user.id);
-                        setRejectionReason(''); // Clear the previous rejection reason
+                        setRejectionReason(''); 
                       }} className="reject-btn">
                         Reject
                       </button>

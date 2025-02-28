@@ -1,4 +1,4 @@
-/* Header remains unchanged */
+
 .user-dashboard-header {
   position: fixed;
   top: 0;
@@ -41,15 +41,13 @@
   color: #002F6C;
 }
 
-/* Custom Styles for Content */
-
 .dashboard-header-admin-1 {
   font-size: 30px;
-  margin-top: 70px; /* Adjust this value as per your fixed header height */
+  margin-top: 70px;
   padding: 20px;
   display: flex;
-  justify-content: space-between; /* Space between header title and search form */
-  align-items: center; /* Vertically center all content */
+  justify-content: space-between; 
+  align-items: center; 
   margin-left:450px;
   background-color: #fff;
   margin-left: 0px;
@@ -58,17 +56,17 @@
 
 .header-actions-admin {
   display: flex;
-  align-items: center; /* Align items vertically */
-  gap: 20px; /* This ensures the form and other elements are spaced appropriately */
-  flex-grow: 1; /* Ensures the title and search area take up full horizontal space */
-  justify-content: flex-end; /* Align search form to the right */
+  align-items: center; 
+  gap: 20px; 
+  flex-grow: 1; 
+  justify-content: flex-end;
 }
 
 .search-form-admin {
-  display: flex; /* Ensures input and button are on the same line */
-  align-items: center; /* Align input and button vertically */
-  justify-content: space-between; /* Makes input and button stretch horizontally */
-  gap: 5px; /* Spacing between input and button */
+  display: flex; 
+  align-items: center; 
+  justify-content: space-between;
+  gap: 5px; 
   padding-right: 20px;
 }
 
@@ -76,7 +74,7 @@
   padding: 6px 20px;
   border: 1px solid #002F6C;
   border-radius: 25px;
-  width: 200px; /* Set the width of the input */
+  width: 200px; 
   height: 35px;
 }
 
@@ -87,7 +85,7 @@
   background-color: white;
   color: white;
   cursor: pointer;
-  height: 47px; /* Match the height of input */
+  height: 47px;
   width:50px;
   margin-right:-30px;
   margin-top: 11px;
@@ -100,10 +98,6 @@
   transform: scale(1.05);
 }
 
-
-
-/* Styling for User List Tables */
-
 td:nth-child(4) {
   display: flex;
   gap: 12px;
@@ -113,13 +107,9 @@ td:nth-child(4) {
   margin-bottom: 10px;
 }
 
-
-/* Center user list table and make it responsive */
 .user-list {
-  margin: 0 auto 20px auto; /* Center the table */
+  margin: 0 auto 20px auto; 
 }
-
-
 
 table {
   width: 100%;
@@ -133,8 +123,8 @@ table {
 th,
 td {
   padding: 12px 20px;
-  /* text-align: left; */
-  text-align: center; /* Center text in both th and td */
+  
+  text-align: center; 
   border-bottom: 1px solid #f2f2f2;
 }
 th {
@@ -148,9 +138,7 @@ td {
   font-size: 14px;
   color: #495057;
 }
-
-/* Action buttons */
-td:nth-child(7) { /* Assuming it's the "Actions" column */
+td:nth-child(7) { 
   display: flex;
   justify-content: center;
   align-items: center;
@@ -198,8 +186,6 @@ button {
   background-color: #c82333;
   transform: scale(1.05);
 }
-
-/* Error Message */
 .error-message {
   background-color: #f8d7da;
   color: #721c24;
@@ -217,23 +203,21 @@ button {
 }
 
 
-/* Centering and styling Rejection Form */
+
 .reject-reason-form {
-  width: 60%; /* Limit width */
+  width: 60%; 
   margin: 20px auto;
-  text-align: center; /* Center the text */
+  text-align: center; 
 }
 
 .reject-textfield {
-  width: 100%; /* Ensure the textfield is wide */
+  width: 100%; 
   margin-bottom: 15px;
 }
 
 .reject-submit-btn {
   width: 100%;
 }
-
-/* Error Message styling */
 .error-message {
   background-color: #f8d7da;
   color: #721c24;
@@ -262,21 +246,13 @@ button {
   overflow-y: auto;
 }
 
-
-
-
-
-
-
-/* Responsive Design */
 @media (max-width: 768px) {
   .admin-dashboard {
-    /* padding: 20px; */
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: flex-start;
-    padding-top: 10px; /* Adjust for header offset */
+    padding-top: 10px; 
   }
 
 
@@ -295,15 +271,14 @@ button {
   }
 
   th, td {
-    /* padding: 10px 15px; */
     padding: 8px 12px;
   }
 
   .user-list {
-    width: 95%; /* Make the table take more space on small screens */
+    width: 95%;
   }
 
   .reject-reason-form {
-    width: 90%; /* Allow more space for rejection form */
+    width: 90%;
   }
 }

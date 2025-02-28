@@ -1,4 +1,4 @@
-/* Header remains unchanged */
+
 .user-dashboard-header {
   position: fixed;
   height: 60px;
@@ -107,7 +107,6 @@ line-height: 0.2px;
   border: 1px solid #002F6C;
 }
 
-/* New Shift Type section */
 .registration-form .form-group select {
   width: 569px;
   padding: 12px;
@@ -180,13 +179,12 @@ line-height: 0.2px;
 }
 
 .custom-snackbar .MuiSnackbarContent-root.success {
-  background-color: #4caf50; /* green for success */
+  background-color: #4caf50; 
 }
 
 
-/* Add space below the 'Create an Account' section */
 .create-account-section {
-  margin-bottom: 40px; /* Adjust this value for the desired space */
+  margin-bottom: 40px; 
 }
 
 .form-group label {
