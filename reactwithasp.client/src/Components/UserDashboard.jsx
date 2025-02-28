@@ -104,11 +104,13 @@ const UserDashboard = () => {
 
 
   // Ensure `handleShiftSelect` is declared outside of useEffect
-  const handleShiftSelect = (shift) => {
+  const handleShiftSelect = (event) => {
+    const shift = shifts.find((s) => s.id === Number(event.target.value));
     setSelectedShift(shift);
-    console.log("Selected Shift:", selectedShift);
-
   };
+  
+
+
   useEffect(() => {
     if (lastBookingDate && today >= nextWeekStart) {
       setBookingConfirmed(false);
@@ -127,63 +129,54 @@ const UserDashboard = () => {
 
 
   const handleBooking = async () => {
-    // Check if any mandatory field is missing
-    if (!startDate || !endDate || !selectedShift) {
-      return setConfirmationMessage("All fields must be filled.");
-    }
+  if (!startDate || !endDate || !selectedShift) {
+    return setConfirmationMessage("All fields must be filled.");
+  }
 
-    // Ensure start date is before end date
-    if (startDate >= endDate) {
-      return setConfirmationMessage("End Date must be after Start Date.");
-    }
+  if (startDate >= endDate) {
+    return setConfirmationMessage("End Date must be after Start Date.");
+  }
 
-    // Preparing the payload
-    const formattedLeaveDay = leaveDay && leaveDay.length > 0 ? leaveDay.join(', ') : "No leave selected";
-    const payload = {
-      userId,
-      startDate: format(startDate, "yyyy-MM-dd"),
-      endDate: format(endDate, "yyyy-MM-dd"),
-      shiftId: selectedShift.id,
-      leaveDay: formattedLeaveDay,
-      shiftType: 0,  // Set correct value
-      bookingId: crypto.randomUUID()  // Generate unique ID
-    };
-    console.log('Payload:', payload);
-    try {
-      const response = await axios.post(
-        `${BASE_URL}/api/CabBooking/book-date-range`,
-        payload,
-        { headers: { "Content-Type": "application/json" } }
-      );
-
-      // Update booking details state
-      if (response.data.success) {
-        setBookingDetails({
-          startDate: format(startDate, "yyyy-MM-dd"),
-          endDate: format(endDate, "yyyy-MM-dd"),
-          shift: selectedShift ? selectedShift.shiftTime : "N/A",  // Ensure shift is not empty
-          leaveDay: leaveDay ? leaveDay.join(', ') : "No leave selected",
-        });
-
-        setLastBookingDate(new Date());
-        localStorage.setItem(`lastBookingDate-${userId}`, new Date().toISOString());
-        setConfirmationMessage(response.data.message);
-        setBookingConfirmed(true);
-        localStorage.setItem(
-          `bookingConfirmed-${userId}`,
-          JSON.stringify(true)
-        );
-        setShowModal(true);  // Show booking confirmation modal
-      } else {
-        // Handle server-side validation failure
-        setConfirmationMessage(response.data.message || "Booking failed. Please try again.");
-      }
-    } catch (error) {
-      console.error("Booking error:", error);
-      setConfirmationMessage("Booking failed. Please try again.");
-    }
+  const formattedLeaveDay = leaveDay && leaveDay.length > 0 ? leaveDay.join(', ') : "No leave selected";
+  const payload = {
+    userId,
+    startDate: format(startDate, "yyyy-MM-dd"),
+    endDate: format(endDate, "yyyy-MM-dd"),
+    shiftId: selectedShift.id,
+    leaveDay: formattedLeaveDay,
+    shiftType: 0,
+    bookingId: crypto.randomUUID(),
   };
 
+  try {
+    const response = await axios.post(`${BASE_URL}/api/CabBooking/book-date-range`, payload, {
+      headers: { "Content-Type": "application/json" },
+    });
+
+    if (response.data.success) {
+      const newBooking = {
+        id: payload.bookingId,
+        startDate: format(startDate, "yyyy-MM-dd"),
+        endDate: format(endDate, "yyyy-MM-dd"),
+        shifts: selectedShift?.shiftTime || selectedShift?.shifTime + " - " + selectedShift?.endTime || "N/A",
+      
+        leaveDay: formattedLeaveDay,
+        status: "Confirmed",
+      };
+      
+      
+
+      setBookings((prevBookings) => [...prevBookings, newBooking]); // 🔥 Refresh without reload
+      setBookingDetails(newBooking);
+      setShowModal(true);
+    } else {
+      setConfirmationMessage(response.data.message || "Booking failed. Please try again.");
+    }
+  } catch (error) {
+    console.error("Booking error:", error);
+    setConfirmationMessage("Booking failed. Please try again.");
+  }
+};
 
 
   // delete booking Component
@@ -195,23 +188,23 @@ const UserDashboard = () => {
       const response = await axios.get(`${BASE_URL}/api/CabBooking/listByUserId`, {
         params: { userId },
       });
-
+  
       console.log("API Response:", response.data); // Debugging response data
-
+  
       if (response.status === 200 && Array.isArray(response.data) && response.data.length > 0) {
-        // Remove duplicate bookings using `id`
+        // Remove duplicate bookings using Map and sort by latest date
         const uniqueBookings = Array.from(new Map(response.data.map(b => [b.id, b])).values());
-
-        // Sort bookings by latest date first
-        const sortedBookings = uniqueBookings.sort((a, b) => new Date(b.date) - new Date(a.date));
-
+  
+        // Sort bookings by latest start date first
+        const sortedBookings = uniqueBookings.sort((a, b) => new Date(b.startDate) - new Date(a.startDate));
+  
         console.log("Sorted Bookings:", sortedBookings); // Debugging
-
+  
         if (sortedBookings.length > 0) {
-          setBookings([sortedBookings[0]]);
+          setBookings([sortedBookings[0]]); // Store only the latest booking
           setBookingDetails(sortedBookings[0]);
         } else {
-          setBookingDetails(null); // Avoid setting undefined
+          setBookingDetails(null);
         }
       } else {
         toast.error("No bookings found.");
@@ -224,6 +217,8 @@ const UserDashboard = () => {
       setIsLoading(false);
     }
   };
+  
+  
 
   // UseEffect to fetch bookings on component mount
   useEffect(() => {
@@ -332,35 +327,32 @@ const UserDashboard = () => {
 
             <h3 className="shift-heading">Select Your Shift:</h3>
             <select
-              className="shift-dropdown"
-              value={selectedShift?.id || ""}
-              onChange={(e) => {
-                const shift = shifts.find((shift) => shift.id === Number(e.target.value));
-                setSelectedShift(shift);
-                console.log("Selected shift:", shift);
-              }}
-            >
-              <option value="" disabled>Choose a shift</option>
-              {shifts.length > 0 ? (
-                shifts.map((shift) => {
-                  const formatTime = (dateTime) => {
-                    return new Date(dateTime).toLocaleTimeString("en-US", {
-                      hour: "2-digit",
-                      minute: "2-digit",
-                      hour12: true,
-                    });
-                  };
-
-                  return (
-                    <option key={shift.id} value={shift.id}>
-                      {formatTime(shift.startTime)} - {formatTime(shift.endTime)}
-                    </option>
-                  );
-                })
-              ) : (
-                <option disabled>No shifts available</option>
-              )}
-            </select>
+  className="shift-dropdown"
+  value={selectedShift?.id || ""}
+  onChange={(e) => {
+    const shift = shifts.find((shift) => shift.id === Number(e.target.value));
+    setSelectedShift(shift);
+    console.log("Selected shift:", shift);
+  }}
+  disabled={shifts.length === 0} // Disable dropdown if no shifts
+>
+  <option value="" disabled>{shifts.length > 0 ? "Choose a shift" : "No shifts available"}</option>
+  {shifts.length > 0 &&
+    shifts.map((shift) => {
+      const formatTime = (dateTime) => {
+        return new Date(dateTime).toLocaleTimeString("en-US", {
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: true,
+        });
+      };
+      return (
+        <option key={shift.id} value={shift.id}>
+          {formatTime(shift.startTime)} - {formatTime(shift.endTime)}
+        </option>
+      );
+    })}
+</select>
 
 
 
@@ -377,26 +369,34 @@ const UserDashboard = () => {
 
         {/* Modal for displaying booking details */}
         <ReactModal
-          isOpen={showModal}
-          onRequestClose={() => setShowModal(false)}
-          contentLabel="Booking Confirmation"
-          className="modal-content"
-          overlayClassName="modal-overlay"
-        >
-          <div className="modal-header">
-            <h2>Booking Confirmation</h2>
-          </div>
-          <div className="modal-body">
-            <h3>Booking Details:</h3>
-            <p><strong>From:</strong> {bookingDetails?.startDate}</p>
-            <p><strong>To:</strong> {bookingDetails?.endDate}</p>
-            <p><strong>Shift:</strong> {bookingDetails?.shift}</p>
-            <p><strong>Leave Day:</strong> {bookingDetails?.leaveDay || "No leave selected"}</p>
-          </div>
-          <div className="modal-footer">
-            <button onClick={() => setShowModal(false)} className="modal-close-btn">Close</button>
-          </div>
-        </ReactModal>
+  isOpen={showModal}
+  onRequestClose={() => {
+    setShowModal(false);
+    fetchBookings(); // Modal close zalyavar bookings update kar
+  }}
+  contentLabel="Booking Confirmation"
+  className="modal-content"
+  overlayClassName="modal-overlay"
+>
+  <div className="modal-header">
+    <h2>Booking Confirmation</h2>
+  </div>
+  <div className="modal-body">
+    <h3>Booking Details:</h3>
+    <p><strong>From:</strong> {bookingDetails?.startDate?.split("T")[0]}</p>
+<p><strong>To:</strong> {bookingDetails?.endDate?.split("T")[0]}</p>
+
+    <p><strong>Shift:</strong> {bookingDetails?.shiftTime || "Not Available"}</p>
+    <p><strong>Leave Day:</strong> {bookingDetails?.leaveDay || "No leave selected"}</p>
+  </div>
+  <div className="modal-footer">
+    <button onClick={() => {
+      setShowModal(false);
+      fetchBookings(); // Modal close zalyavar lagich update kar
+    }} className="modal-close-btn">Close</button>
+  </div>
+</ReactModal>
+
         {/* Confirmation Message */}
         {confirmationMessage && <div className="confirmation-message">{confirmationMessage}</div>}
 
@@ -413,7 +413,8 @@ const UserDashboard = () => {
                   <h3>Cab Booking</h3>
                   <p><strong>Start Date:</strong> {bookingDetails?.startDate?.split("T")[0] || "Not Available"}</p>
                   <p><strong>End Date:</strong> {bookingDetails?.endDate?.split("T")[0] || "Not Available"}</p>
-                  <p><strong>Shift Time:</strong> {bookingDetails?.shiftTime || "Not Available"}</p>
+                  <p><strong>Shift:</strong> {bookingDetails?.shiftTime || "Not Available"}</p>
+
                   <p><strong>Status:</strong> {booking.status}</p>
                   <p><strong>Leave:</strong> {booking.leaveDay}</p>
 
