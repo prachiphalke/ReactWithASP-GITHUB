@@ -158,7 +158,7 @@ const UserDashboard = () => {
         id: payload.bookingId,
         startDate: format(startDate, "yyyy-MM-dd"),
         endDate: format(endDate, "yyyy-MM-dd"),
-        shifts: selectedShift?.shiftTime || selectedShift?.shifTime + " - " + selectedShift?.endTime || "N/A",
+        Shifts: selectedShift?.shiftTime || selectedShift?.shifTime + " - " + selectedShift?.endTime || "N/A",
       
         leaveDay: formattedLeaveDay,
         status: "Confirmed",
@@ -276,6 +276,7 @@ const UserDashboard = () => {
                 </p>
               </div>
             )}
+            
           </div>
 
           <div className="date-picker">
@@ -316,6 +317,7 @@ const UserDashboard = () => {
             onChange={(selected) => setLeaveDay(selected ? selected.map(day => day.value) : [])}
             placeholder="Select one or more leave days"
             className="leave-drop-set"
+            isDisabled={!startDate || !endDate}
           />
         </Box>
 
@@ -328,13 +330,16 @@ const UserDashboard = () => {
             <h3 className="shift-heading">Select Your Shift:</h3>
             <select
   className="shift-dropdown"
+  
   value={selectedShift?.id || ""}
   onChange={(e) => {
     const shift = shifts.find((shift) => shift.id === Number(e.target.value));
     setSelectedShift(shift);
     console.log("Selected shift:", shift);
   }}
-  disabled={shifts.length === 0} // Disable dropdown if no shifts
+  //disabled={shifts.length === 0} 
+  disabled={!leaveDay || leaveDay.length === 0} 
+  
 >
   <option value="" disabled>{shifts.length > 0 ? "Choose a shift" : "No shifts available"}</option>
   {shifts.length > 0 &&
@@ -384,6 +389,7 @@ const UserDashboard = () => {
   <div className="modal-body">
     <h3>Booking Details:</h3>
     <p><strong>From:</strong> {bookingDetails?.startDate?.split("T")[0]}</p>
+    
 <p><strong>To:</strong> {bookingDetails?.endDate?.split("T")[0]}</p>
 
     <p><strong>Shift:</strong> {bookingDetails?.shiftTime || "Not Available"}</p>
