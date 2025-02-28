@@ -19,13 +19,13 @@ const CabBookingPage = () => {
   };
 
   const sanitizeSheetName = (name) => {
-    return name.replace(/[:\\/?*[\]]/g, "_"); // Replace invalid characters with "_"
+    return name.replace(/[:\\/?*[\]]/g, "_");
   };
 
 
   const fetchUserName = async (userId) => {
     try {
-        const response = await fetch(`${BASE_URL}/api/users/${userId}`); // Modify API endpoint as needed
+        const response = await fetch(`${BASE_URL}/api/users/${userId}`);
       if (!response.ok) {
         throw new Error("Failed to fetch user data");
       }
@@ -48,17 +48,15 @@ const CabBookingPage = () => {
       }
       const data = await response.json();
   
-      console.log("Fetched bookings:", data); // Debugging log
-  
+      console.log("Fetched bookings:", data); 
       data.sort((a, b) => b.id - a.id);
   
-      // Add user name and other defaults if needed
+      
       for (let booking of data) {
-        // Fetch username from your data or using fetchUserName
-        booking.user = booking.userName || await fetchUserName(booking.userId) || "Unknown"; // Fetch if userName is missing
-  
+     
+        booking.user = booking.userName || await fetchUserName(booking.userId) || "Unknown"; 
         booking.leaveDay = booking.leaveDay || "No leave request";
-        // Ensure the shiftType is displayed correctly
+      
         booking.shiftType = booking.shiftType === 1 ? "IT Shift" : "Normal Shift";
         booking.shiftTime = booking.shiftTime || "Not specified";
       }
@@ -78,20 +76,20 @@ const CabBookingPage = () => {
     if (storedLeave) {
       setLeaveRequest(JSON.parse(storedLeave));
     }
-  }, []); // No dependencies needed
+  }, []); 
 
   useEffect(() => {
     fetchBookings();
   }, []);
 
   useEffect(() => {
-    console.log("Updated bookings:", bookings); // Debugging log
+    console.log("Updated bookings:", bookings); 
   }, [bookings]);
 
   useEffect(() => {
     const results = bookings.filter((booking) =>
       (booking.user && booking.user.toLowerCase().includes(searchTerm.toLowerCase())) ||
-      (booking.userId && booking.userId.includes(searchTerm)) // Allow searching by userId
+      (booking.userId && booking.userId.includes(searchTerm)) 
     );
 
     setFilteredBookings(results);
@@ -110,12 +108,12 @@ const CabBookingPage = () => {
     }
   
     const groupedByShiftTime = bookings.reduce((acc, booking, index) => {
-      const shiftKey = booking.shiftTime || "Not Specified"; // Use shiftTime for grouping
+      const shiftKey = booking.shiftTime || "Not Specified"; 
       if (!acc[shiftKey]) {
         acc[shiftKey] = [];
       }
       acc[shiftKey].push({
-        "Sr No": acc[shiftKey].length + 1, // Add serial number
+        "Sr No": acc[shiftKey].length + 1, 
         "Booking Date": `${formatDate(booking.startDate)} - ${formatDate(booking.endDate)}`,
         User: booking.user,
         Address: booking.address || "Not provided",
@@ -132,7 +130,7 @@ const CabBookingPage = () => {
   
     Object.entries(groupedByShiftTime).forEach(([shiftTime, data]) => {
       if (data.length > 0) {
-        const sanitizedSheetName = sanitizeSheetName(shiftTime); // Sanitize sheet name
+        const sanitizedSheetName = sanitizeSheetName(shiftTime);
         const worksheet = XLSX.utils.json_to_sheet(data);
         XLSX.utils.book_append_sheet(workbook, worksheet, sanitizedSheetName);
       }
@@ -203,8 +201,8 @@ const CabBookingPage = () => {
               <tbody>
   {filteredBookings.length > 0 ? (
     filteredBookings.map((booking, index) => (
-      <tr key={index}> {/* Index वापरून क्रमांक मिळवला */}
-        <td>{index + 1}</td> {/* Sr No. (क्रमांक) */}
+      <tr key={index}> 
+        <td>{index + 1}</td> 
         <td>{formatDate(booking.startDate)} - {formatDate(booking.endDate)}</td>
         <td>{booking.shiftType}</td>
         <td>{booking.user}</td>

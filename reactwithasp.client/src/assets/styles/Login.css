@@ -1,4 +1,4 @@
-/* Style for role selection dropdown */
+
 .role-selector {
   margin-bottom: 20px;
 }
@@ -18,15 +18,6 @@
   outline: none;
 }
 
-/* src/assets/styles/Login.css */
-/* .login-background {
-  background-color: #fff;
-  height: 100vh;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  font-family: 'Sofia', sans-serif;
-} */
 
 .login-card {
   background-color: white;
@@ -42,7 +33,7 @@
 }
 
 .login-card:hover {
-  transform: translateY(-5px); /* Slight lift on hover */
+  transform: translateY(-5px); 
 }
 
 .login-card h2 {
@@ -119,33 +110,31 @@
   color: #737079;
 }
 
-/* Custom styling for the Snackbar that appears at the top */
+
 .custom-snackbar .MuiSnackbar-root {
-  top: 16px;  /* Position Snackbar just below the top of the screen */
-  left: 50%;  /* Position the Snackbar in the center horizontally */
-  transform: translateX(-50%);  /* Adjust to keep it centered */
-  width: 100vw;  /* Use 90% of the viewport width for width */
-  max-width: 800px; /* Set a reasonable max-width for large screens */
+  top: 16px;  
+  left: 50%;  
+  transform: translateX(-50%);  
+  width: 100vw; 
+  max-width: 800px;
 }
 
-/* Custom alert styling */
 .custom-snackbar .MuiAlert-root {
-  background-color: #3fb343; /* Green background for success alerts */
+  background-color: #3fb343; 
   color: white;
   border-radius: 8px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 }
 
-/* Custom error alert styling */
+
 .custom-snackbar .MuiAlert-error {
-  background-color: #f44336; /* Red background for error alerts */
+  background-color: #f44336;
 }
 
 .custom-snackbar .MuiAlert-success {
-  background-color: #4CAF50; /* Green background for success alerts */
+  background-color: #4CAF50;
 }
 
-/* Style for shift selection dropdown */
 .shift-selector {
   margin-bottom: 20px;
 }

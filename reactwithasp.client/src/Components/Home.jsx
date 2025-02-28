@@ -1,5 +1,5 @@
 import React from 'react';
-import '../assets/styles/Home.css';  // Import your updated styles
+import '../assets/styles/Home.css';  
 
 
 const BASE_URL = 'http://localhost:5182';

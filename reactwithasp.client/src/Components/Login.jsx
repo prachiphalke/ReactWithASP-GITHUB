@@ -11,11 +11,8 @@ const Login = () => {
   const [alertMessage, setAlertMessage] = useState(null);
   const [alertType, setAlertType] = useState('');
   const [openSnackbar, setOpenSnackbar] = useState(false);
-  const [role, setRole] = useState('user'); // Correctly declare the role state
+  const [role, setRole] = useState('user');
   const navigate = useNavigate();
-  // const [shiftCategory, setShiftCategory] = useState('normal'); // New state for shift selection
- 
-
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
@@ -39,24 +36,22 @@ const Login = () => {
       console.log('Response from backend:', data);
 
       if (!response.ok) {
-        // Handle 400+ response codes
+        
         const errors = data.errors ? Object.values(data.errors).flat().join(", ") : "Unexpected error occurred";
         throw new Error(errors);
       }
 
       if (data.userId && data.userName) {
-        // Save to localStorage
+
         localStorage.setItem('userId', data.userId);
         localStorage.setItem('isAdmin', data.isAdmin);
         localStorage.setItem('username', data.userName);
   
-        // Show success message and navigate
+       
         setAlertType('success');
         setAlertMessage(data.isAdmin ? 'Admin login successful!' : 'Login successful!');
-  
-        // Navigate based on role and shift category
         setTimeout(() => {
-          if (data.shiftType === "IT") { // Adjusted comparison
+          if (data.shiftType === "IT") { 
             navigate('/ITShiftDashboard');
           } else if (role === 'admin') {
             navigate('/AdminDashboard');
@@ -79,7 +74,7 @@ const Login = () => {
   };
 
   const handleCloseSnackbar = () => {
-    setOpenSnackbar(false);  // Close the Snackbar after timeout
+    setOpenSnackbar(false);  
   };
 
 
@@ -102,8 +97,6 @@ const Login = () => {
     <div className="login-background">
       <div className="login-card">
         <h2>{role.toUpperCase()} LOGIN</h2>
-
-        {/* Dropdown for role selection */}
         <div className="role-selector">
             <select
               value={role}
@@ -147,12 +140,12 @@ const Login = () => {
         </p>
       </div>
 
-      {/* Snackbar positioned at the top of the page */}
+      
       <Snackbar
         open={openSnackbar}
         autoHideDuration={1000}
         onClose={handleCloseSnackbar}
-        anchorOrigin={{ vertical: 'top', horizontal: 'center' }}  // Position at top-center
+        anchorOrigin={{ vertical: 'top', horizontal: 'center' }}  
         className="custom-snackbar"
       >
         <Alert onClose={handleCloseSnackbar} severity={alertType} sx={{ width: '500px' }}>
