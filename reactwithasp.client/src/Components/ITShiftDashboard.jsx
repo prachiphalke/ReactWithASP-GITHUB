@@ -296,7 +296,6 @@ const ITDashboard = () => {
         <div className="navbar-left-logo" onClick={() => navigate("/")}>BizMove</div>
         <div className="navbar-right">
           <a href="/profile-update" className="navbar-link">Update Profile</a>
-          <a href="/support" className="navbar-link">Customer Support</a>
           <span className="navbar-link" onClick={() => navigate("/")}>Logout</span>
         </div>
       </header>

@@ -310,6 +310,7 @@ button:disabled {
   width:200px;
   background-color: #002F6C;
   color:white;
+  margin-right:700px;
 }
 
 .book-confirm-btn:hover{

@@ -70,7 +70,7 @@ body {
   padding: 30px 40px;
   border-radius: 10px;
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-  height: 600px;
+  height: 500px;
 }
 
 .edit-profile-container h2 {
@@ -175,10 +175,11 @@ textarea {
   font-weight: bold;
   padding: 10px;
   border: none;
-  border-radius: 5px;
+  border-radius: 10px;
   cursor: pointer;
   transition: background-color 0.3s ease;
   margin-top:1px;
+  width:120px;
 }
 
 .update-btn:hover {
@@ -212,16 +213,20 @@ select#nodalPoint {
 }
 
 .NameUpdate{
-  margin-right: 90px;
+  margin-right: 285px;
 }
+
 .mob-num-update{
-  margin-right: 30px;
+  margin-right: 210px;
+  margin-top:8px;
 }
-.add-update-profile{
-  margin-right:80px;
+.add-update-profile {
+    margin-right: 268px;
+    margin-top: 8px;
 }
-.nodal-update-profile{
-  margin-right:60px;
+.nodal-update-profile {
+    margin-right: 240px;
+    margin-top: 8px;
 }
 
 .name-update-profile,.add-edit-prof {

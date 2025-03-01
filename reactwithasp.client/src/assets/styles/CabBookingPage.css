@@ -42,13 +42,17 @@
 }
 
 .cab-booking-page {
-  margin-top: 140px;
-  padding: 40px 30px;
-  max-width: 1200px;
-  margin: auto;
-  background-color: #fff;
-  border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    margin-top: 140px;
+    padding: 40px 30px;
+    max-width: 90vw; /* Adjust width dynamically */
+    min-width: 1200px; /* Prevent squeezing */
+    overflow-x: auto; /* Enable horizontal scrolling */
+    margin: auto;
+    background-color: #fff;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    white-space: nowrap; /* Prevent table content from wrapping */
+    padding-right:60px;
 }
 
 .cab-header {
@@ -60,7 +64,7 @@
   padding: 20px 30px;
   border-radius: 8px;
   color: #fff;
-  margin-top:20px;
+  margin-top:80px;
 }
 
 .page-title-cab {
@@ -98,52 +102,54 @@
 }
 
 .booking-list-container {
-  padding: 20px;
-  background-color: #ffffff;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-  border-radius: 10px;
-  margin-top: 20px;
-  overflow-x: auto; 
+    padding: 20px;
+    background-color: #ffffff;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    border-radius: 10px;
+    margin-top: 20px;
+    overflow-x: auto; /* Allow horizontal scrolling */
+    width: 100%;
 }
 
 
 .booking-list-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 14px; 
-  color: #333;
-  text-align: left;
-  table-layout: fixed; 
+    width: 100%;
+    min-width: 1300px; /* Prevent table from squeezing */
+    border-collapse: collapse;
+    font-size: 14px;
+    color: #333;
+    text-align: left;
+    table-layout: auto; /* Adjust based on content */
 }
 
 
-.booking-list-table .header {
-  background-color: #2c3e50;
-  color: white;
-  font-weight: 600;
-  text-transform: uppercase;
-  padding: 12px;
-  text-align: center;
-  border-bottom: 2px solid #ddd;
-}
+    .booking-list-table .header {
+        background-color: #2c3e50;
+        color: white;
+        font-weight: 600;
+        text-transform: uppercase;
+        padding: 12px;
+        text-align: center;
+        border-bottom: 2px solid #ddd;
+    }
 .booking-list-table .row {
   transition: background-color 0.3s ease;
 }
 
-.booking-list-table .cell {
-  padding: 10px;
-  border: 1px solid #ddd;
-  text-align: center;
-  vertical-align: middle;
-  height: 70px;
-  min-width: 120px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 6px;
-}
+    .booking-list-table .cell {
+        padding: 10px;
+        border: 1px solid #ddd;
+        text-align: center;
+        vertical-align: middle;
+        height: 70px;
+        min-width: 150px; /* Adjust column width */
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 6px;
+    }
 
 
 .status {
@@ -187,6 +193,8 @@ button.export-btn {
   transition: background-color 0.3s ease, transform 0.3s ease;
   margin-top: 20px;
   width:120px;
+  margin-left:0px;
+  margin-right:1100px;
 }
 
 button.export-btn:hover {
@@ -195,18 +203,29 @@ button.export-btn:hover {
   color:rgb(97, 96, 96);
   font-size: 16px;
 }
-@media (max-width: 768px) {
-  .booking-list-table .cell {
-    font-size: 12px;
-    padding: 8px;
-  }
+@media (max-width: 1024px) {
+    .booking-list-table .cell {
+        max-width: 100%;
+        min-width: unset;
+    }
 
-  .status {
-    padding: 4px 8px;
-  }
+    .status {
+        padding: 4px 8px;
+    }
 
-  .booking-list-table .header {
-    font-size: 12px;
-    padding: 10px;
-  }
+    .booking-list-table .header {
+        font-size: 12px;
+        padding: 10px;
+    }
+    .cab-booking-page {
+        max-width: 100%;
+        min-width: unset;
+    }
+    .booking-list-container {
+        width: 100%;
+    }
+
+    .booking-list-table {
+        min-width: unset;
+    }
 }

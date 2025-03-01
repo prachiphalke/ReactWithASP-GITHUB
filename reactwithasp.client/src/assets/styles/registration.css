@@ -68,13 +68,15 @@ line-height: 0.2px;
   width: 570px;
   max-width: 1000px;
   margin-top: 10px;
+  height:865px
+
 }
 
 .registration-title {
   font-size: 25px;
   font-weight: bold;
   text-align: center;
-  margin-bottom: 15px;
+  margin-bottom: 0px;
   color: #a6a6a7;
 }
 
@@ -122,7 +124,7 @@ line-height: 0.2px;
   border: 1px solid #002F6C;
 }
 
-.form-submit-button {
+.form-submit-button-reg {
   width: 100px;
   padding: 14px;
   font-size: 12px;
@@ -132,14 +134,16 @@ line-height: 0.2px;
   color: #fff;
   cursor: pointer;
   transition: background-color 0.3s ease;
+  margin-top:1px;
+  margin-right:470px;
 }
 
-.form-submit-button:disabled {
+.form-submit-button-reg:disabled {
   background-color: #b7d1fc;
   cursor: not-allowed;
 }
 
-.form-submit-button:hover:enabled {
+.form-submit-button-reg:hover:enabled {
   background-color: #0465cc;
 }
 
@@ -155,11 +159,12 @@ line-height: 0.2px;
   margin-top: 10px;
 }
 
-.form-footer {
-  text-align: center;
-  margin-top: 18px;
+.form-footer-reg {
+  text-align: start;
+  margin-top: 15px;
   font-size: 17px;
   color: #737079;
+  margin-right:90px;
 }
 
 .form-footer a {
