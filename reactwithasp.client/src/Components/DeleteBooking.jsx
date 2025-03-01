@@ -2,6 +2,9 @@ import React, { useState } from "react";
 import axios from "axios";
 import { ToastContainer, toast } from "react-toastify"; // Import toastify
 import "react-toastify/dist/ReactToastify.css"; // Ensure toast styles are loaded
+import { useNavigate } from "react-router-dom";
+
+
 
 const BASE_URL = 'http://localhost:5182';
 
@@ -12,6 +15,9 @@ const DeleteBooking = ({ bookingId, setBookingDetails, userId, fetchBookings, ha
   const [showConfirm, setShowConfirm] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [confirmationMessage, setConfirmationMessage] = useState("");
+  const navigate = useNavigate();
+
+
 
   // Handle delete click - safely triggering confirmation
   const handleDeleteClick = () => {
@@ -46,13 +52,11 @@ const DeleteBooking = ({ bookingId, setBookingDetails, userId, fetchBookings, ha
         console.log("Booking deleted:", bookingId);
 
         // Ensure state updates properly
-        setBookingDetails((prevBookings) => {
-          if (!Array.isArray(prevBookings)) {
-            console.error("prevBookings is not an array:", prevBookings);
-            return []; // Reset state to an empty array if invalid
-          }
-          return prevBookings.filter((booking) => booking.bookingId !== bookingId);
-        });
+        setBookingDetails((prevBookings) => 
+          Array.isArray(prevBookings) 
+            ? prevBookings.filter((booking) => booking.bookingId !== bookingId) 
+            : []
+        );
 
         // Remove local storage data
         localStorage.removeItem(`lastBookingDate-${userId}`);
@@ -70,9 +74,8 @@ const DeleteBooking = ({ bookingId, setBookingDetails, userId, fetchBookings, ha
         // Ensure fetchBookings is available before calling it
         if (typeof fetchBookings === "function") {
           fetchBookings();
-        } else {
-          console.error("fetchBookings function is not available.");
-        }
+        } 
+        navigate("/login");
       } else {
         throw new Error("Failed to delete the booking.");
       }

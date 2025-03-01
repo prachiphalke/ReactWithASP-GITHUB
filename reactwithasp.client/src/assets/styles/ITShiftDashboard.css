@@ -331,3 +331,9 @@ button:disabled {
 .IT-sel-booking-type{
   width:400px;
 }
+
+.toast-success {
+  background-color: rgb(9, 247, 9) !important;
+  background: white;
+  color:white;
+}
