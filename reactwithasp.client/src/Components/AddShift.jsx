@@ -4,7 +4,7 @@ import 'react-toastify/dist/ReactToastify.css';
 import { TimePicker } from "@mui/x-date-pickers";
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
-import TextField from '@mui/material/TextField';  // Added TextField import
+import TextField from '@mui/material/TextField';  
 import dayjs from 'dayjs';
 import customParseFormat from 'dayjs/plugin/customParseFormat';
 import Header from "../Components/Header";
@@ -83,7 +83,7 @@ const AddShift = () => {
                     setStartTime(null);
                     setEndTime(null);
                     fetchShifts();
-                }, 500); // Delay to prevent race condition
+                }, 500); 
             } else {
                 toast.error('Failed to add shift');
             }
@@ -104,7 +104,7 @@ const AddShift = () => {
 
             if (response.ok) {
                 toast.success('Shift deleted successfully');
-                fetchShifts(); // Re-fetch the shifts after deletion
+                fetchShifts(); 
             } else {
                 toast.error('Failed to delete shift');
             }
@@ -117,7 +117,7 @@ const AddShift = () => {
         <div className="add-shift-page">
             <ToastContainer />
             <Header />
-            <h2 className="add-shift-heading">Add Shifts</h2> {/* Added Heading */}
+            <h2 className="add-shift-heading">Add Shifts</h2>
             <div className="add-shift-container-wrapper">
                 <div className="add-shift-container">
                     <h3>Add New Shift</h3>
@@ -135,7 +135,7 @@ const AddShift = () => {
                                 <TimePicker
                                     value={startTime}
                                     onChange={setStartTime}
-                                    renderInput={(params) => <TextField {...params} />} // Add this
+                                    renderInput={(params) => <TextField {...params} />} 
                                     ampm={false}
                                     required
                                 />
@@ -148,7 +148,7 @@ const AddShift = () => {
                                 <TimePicker
                                     value={endTime}
                                     onChange={setEndTime}
-                                    renderInput={(params) => <TextField {...params} />} // Add this
+                                    renderInput={(params) => <TextField {...params} />} 
                                     ampm={false}
                                     required
                                 />

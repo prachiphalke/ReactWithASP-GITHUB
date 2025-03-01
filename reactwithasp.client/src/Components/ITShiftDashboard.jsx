@@ -8,13 +8,11 @@ import axios from "axios";
 import { Box, Typography } from "@mui/material";
 import ReactModal from "react-modal";
 import "../assets/styles/ITShiftDashboard.css";
-import { ToastContainer, toast } from "react-toastify"; // Reorder here
-import DeleteBooking from "./DeleteBooking"; // Reorder here
+import { ToastContainer, toast } from "react-toastify"; 
+import DeleteBooking from "./DeleteBooking"; 
 import BookingConfirmationPopup from "./BookingConfirmationPopup";
 
-
-
-ReactModal.setAppElement("#root"); // For accessibility
+ReactModal.setAppElement("#root"); 
 
 const BASE_URL = 'http://localhost:5182';
 
@@ -54,17 +52,14 @@ const ITDashboard = () => {
   const [bookings, setBookings] = useState([]);
   const [error, setError] = useState(null);
   const [isBookingConfirmed, setIsBookingConfirmed] = useState(false);
-
   const isWeeklyBooking = !!startDate && !!endDate && startDate !== endDate;
   const [bookingDetails, setBookingDetails] = useState(null);
-
-
 
   const fetchShifts = useCallback(async () => {
     try {
       const response = await axios.get(`${BASE_URL}/api/Shifts/get-it-shifts`);
 
-      console.log("Fetched Shifts:", response.data); // Debugging: Check the fetched shifts in the console
+      console.log("Fetched Shifts:", response.data);
       setShifts(response.data);
 
     } catch (error) {
@@ -76,13 +71,11 @@ const ITDashboard = () => {
     fetchShifts();
   }, [fetchShifts]);
 
-
   useEffect(() => {
     if (startDate && !endDate) {
       setEndDate(startDate);
     }
   }, [startDate, endDate]);
-
 
   useEffect(() => {
     if (selectedShift) {
@@ -92,16 +85,14 @@ const ITDashboard = () => {
     }
   }, [selectedShift, startDate, endDate]);
 
-
   const filterAvailableDates = (date) => {
-    const isAfterCutoff = new Date() >= cutoffTime;  // Ensure current time is used
-    const isPastDate = !isAfter(date, new Date());  // Compare with new Date()
+    const isAfterCutoff = new Date() >= cutoffTime;  
+    const isPastDate = !isAfter(date, new Date()); 
     const isWeekend = isSaturday(date) || isSunday(date);
     const isInNextWeek = date >= nextWeekStart && date <= nextWeekEnd;
     const isAlreadyBooked = confirmedDates.some((confirmedDate) => isSameDay(new Date(confirmedDate), date));
     return !isAfterCutoff && !isPastDate && !isWeekend && isInNextWeek && !isAlreadyBooked;
   };
-
 
   const handleBookingTypeChange = (option) => {
     setIsSingleDayBooking(option.value === "single-day");
@@ -168,7 +159,6 @@ const ITDashboard = () => {
         : `${BASE_URL}/api/CabBooking/book-date-range}`
       );
 
-
       const response = await axios.post(
         isSingleDayBooking
           ? `${BASE_URL}/api/Calendar/book-cab`
@@ -184,7 +174,6 @@ const ITDashboard = () => {
         }, 1000); // Delay to allow toast to appear
       };
 
-
       if (response.status === 200 && response.data.success) {
         setIsBookingConfirmed(true);
         setBookingDetails(response.data.BookingDetails);
@@ -198,13 +187,12 @@ const ITDashboard = () => {
         };
     
         setConfirmationDetails(updatedDetails);
-        console.log("✅ Updated Confirmation Details:", updatedDetails);
+        console.log("Updated Confirmation Details:", updatedDetails);
     
         setTimeout(() => {
-            console.log("📢 Opening modal now...");
+            console.log("Opening modal now...");
             setShowModal(true);
         }, 200);
-    
 
         setShowModal((prev) => !prev);
         toast.success("Booking successful!", {
@@ -254,7 +242,6 @@ const ITDashboard = () => {
     setIsBooked(true);
   };
 
-
   const fetchBookings = async () => {
     if (!userId || isFetching.current) return;
     isFetching.current = true;
@@ -303,7 +290,6 @@ const ITDashboard = () => {
   return (
     <div>
 
-      {/*Toast notification*/}
       <ToastContainer />
 
       <header className="user-dashboard-header">
@@ -425,7 +411,6 @@ const ITDashboard = () => {
               <p>No bookings found.</p>
             )}
           </div>
-
 
         </div>
         <ReactModal

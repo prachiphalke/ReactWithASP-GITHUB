@@ -1,6 +1,4 @@
 
-/* Main page container */
-
 .form-group label {
     margin-top: 20px;
     font-size: 1.1rem;
@@ -36,14 +34,14 @@
     background-color: #f4f7fc;
 }
 
-/* Wrapper to align form and list side by side */
+
 .add-shift-container-wrapper {
     display: flex;
     justify-content: space-between;
     gap: 40px;
 }
 
-/* Shift form container */
+
 .add-shift-container {
     flex: 1;
     background-color: #fff;
@@ -54,7 +52,7 @@
     margin-top: 30px;
 }
 
-    /* Title styling */
+   
     .add-shift-container h3 {
         color: #002F6C;
         font-size: 26px;
@@ -62,7 +60,7 @@
         margin-bottom: 20px;
     }
 
-/* Form styles */
+
 .add-shift-form {
     display: flex;
     flex-direction: column;
@@ -75,7 +73,7 @@ label {
     margin-bottom: 8px;
 }
 
-/* Form input and select styling */
+
 .shift-input, select {
     padding: 12px;
     font-size: 16px;
@@ -94,7 +92,6 @@ select {
 .submit-btn-shift {
     padding: 12px;
     background-color: #002F6C;
-    ; /* Primary color */
     color: white;
     border: none;
     border-radius: 5px;
@@ -105,10 +102,10 @@ select {
 }
 
 button[type="submit"]:hover {
-    background-color: #d77a00; /* Darker shade of primary color */
+    background-color: #d77a00; 
 }
 
-/* Container for shifts list */
+
 .shift-list-container {
     flex: 2;
     background-color: #fff;
@@ -119,7 +116,7 @@ button[type="submit"]:hover {
     margin-top: 30px;
 }
 
-    /* List title */
+    
     .shift-list-container h3 {
         color: #002F6C;
         font-size: 24px;
@@ -127,7 +124,7 @@ button[type="submit"]:hover {
         margin-bottom: 15px;
     }
 
-/* Shift columns styling */
+
 .shift-column {
     margin-bottom: 20px;
 }
@@ -159,7 +156,7 @@ button[type="submit"]:hover {
     }
 
         .shift-column li:hover {
-            transform: scale(1.02); /* Slight scale effect on hover */
+            transform: scale(1.02); 
         }
 
 .shift-details {
@@ -168,7 +165,7 @@ button[type="submit"]:hover {
 }
 
 .delete-link{
-    color: #FF677D; /* Soft red color for delete button */
+    color: #FF677D; 
     font-size: 14px;
     cursor: pointer;
     transition: color 0.3s ease;
@@ -176,7 +173,7 @@ button[type="submit"]:hover {
 }
 
     .delete-link:hover {
-        color: #ED8B00; /* Primary color on hover */
+        color: #ED8B00;
     }
 
 /* Modal styling */
@@ -225,12 +222,12 @@ button[type="submit"]:hover {
 }
 
 .btn-delete {
-    background-color: #FF677D; /* Soft red color for delete */
+    background-color: #FF677D; 
     color: white;
 }
 
     .btn-delete:hover {
-        background-color: #ED8B00; /* Primary color on hover */
+        background-color: #ED8B00; 
     }
 
 /* Button styles */
@@ -265,7 +262,7 @@ button {
 .add-shift-heading {
     font-size: 36px;
     font-weight: bold;
-    color: #002F6C; /* Dark blue color */
+    color: #002F6C; 
     margin-bottom: 30px;
     text-align: center;
     padding-top: 20px;
@@ -280,3 +277,15 @@ label {
     font-weight: bold;
     margin-bottom: -15px;
 }
+
+.navbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 60px; 
+    background-color: white;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    z-index: 1000; 
+}
+ 

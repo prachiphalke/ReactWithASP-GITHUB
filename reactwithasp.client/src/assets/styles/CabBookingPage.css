@@ -1,4 +1,4 @@
-/* Fixed Header */
+
 .user-dashboard-header-cab {
     position: fixed;
     top: 0;
@@ -41,11 +41,6 @@
     color: #002F6C;
 }
 
-
-/* CabBookingPage CSS */
-/* Global Styles */
-
-/* Main Container */
 .cab-booking-page {
   margin-top: 140px;
   padding: 40px 30px;
@@ -102,28 +97,26 @@
   margin-bottom:10px;
 }
 
-/* Table Styling */
-/* Container for the Table */
 .booking-list-container {
   padding: 20px;
   background-color: #ffffff;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
   border-radius: 10px;
   margin-top: 20px;
-  overflow-x: auto; /* Allow horizontal scrolling for wide tables */
+  overflow-x: auto; 
 }
 
-/* Main Table Styles */
+
 .booking-list-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 14px; /* Ensuring everything fits */
+  font-size: 14px; 
   color: #333;
   text-align: left;
-  table-layout: fixed; /* Ensures that columns don't stretch unpredictably */
+  table-layout: fixed; 
 }
 
-/* Table Header Styling */
+
 .booking-list-table .header {
   background-color: #2c3e50;
   color: white;
@@ -133,13 +126,10 @@
   text-align: center;
   border-bottom: 2px solid #ddd;
 }
-
-/* Table Row Styling */
 .booking-list-table .row {
   transition: background-color 0.3s ease;
 }
 
-/* Table Cell Styling */
 .booking-list-table .cell {
   padding: 10px;
   border: 1px solid #ddd;
@@ -155,7 +145,7 @@
   border-radius: 6px;
 }
 
-/* Status Styles */
+
 .status {
   display: inline-block;
   padding: 6px 12px;
@@ -179,18 +169,13 @@
   color: white;
 }
 
-/* Hover Effect for Rows */
 .booking-list-table .row:hover {
   background-color: #f9f9f9;
 }
-
-/* Table Cells with Dynamic Content */
 .booking-list-table .dynamic-cell {
   background-color: #fafafa;
   font-size: 14px;
 }
-
-/* Export Button Styling */
 button.export-btn {
   background-color: #8458B3;
   padding: 12px 25px;
@@ -210,8 +195,6 @@ button.export-btn:hover {
   color:rgb(97, 96, 96);
   font-size: 16px;
 }
-
-/* Responsiveness for Smaller Screens */
 @media (max-width: 768px) {
   .booking-list-table .cell {
     font-size: 12px;

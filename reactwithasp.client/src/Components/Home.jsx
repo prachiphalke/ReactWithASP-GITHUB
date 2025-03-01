@@ -1,5 +1,5 @@
 import React from 'react';
-import '../assets/styles/Home.css';  // Import your updated styles
+import '../assets/styles/Home.css';  
 
 
 const BASE_URL = 'http://localhost:5182';
@@ -29,13 +29,7 @@ const Home = () => {
         </div>
       </div>
 
-      <div className="footer">
-        <span>&copy; 2025 SmartRoute. All Rights Reserved.</span>
-        <a href="/terms">Terms of Service</a>
-        |
-        <a href="/privacy">Privacy Policy</a>
-      </div>
-
+      
     </div>
   );
 };

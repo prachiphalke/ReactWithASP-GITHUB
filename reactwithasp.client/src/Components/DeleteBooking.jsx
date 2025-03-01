@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import axios from "axios";
-import { ToastContainer, toast } from "react-toastify"; // Import toastify
-import "react-toastify/dist/ReactToastify.css"; // Ensure toast styles are loaded
+import { ToastContainer, toast } from "react-toastify"; 
+import "react-toastify/dist/ReactToastify.css"; 
 import { useNavigate } from "react-router-dom";
 
 
@@ -17,9 +17,6 @@ const DeleteBooking = ({ bookingId, setBookingDetails, userId, fetchBookings, ha
   const [confirmationMessage, setConfirmationMessage] = useState("");
   const navigate = useNavigate();
 
-
-
-  // Handle delete click - safely triggering confirmation
   const handleDeleteClick = () => {
     if (!bookingId) {
       setConfirmationMessage("Invalid booking ID.");
@@ -30,8 +27,6 @@ const DeleteBooking = ({ bookingId, setBookingDetails, userId, fetchBookings, ha
     setConfirmationMessage("");
   };
 
-
-  // Reset and cancel delete
   const cancelDeleteBooking = () => {
     setShowConfirm(false);
     setConfirmationMessage("");
@@ -58,7 +53,6 @@ const DeleteBooking = ({ bookingId, setBookingDetails, userId, fetchBookings, ha
             : []
         );
 
-        // Remove local storage data
         localStorage.removeItem(`lastBookingDate-${userId}`);
         localStorage.removeItem(`bookingConfirmed-${userId}`);
 
@@ -69,9 +63,6 @@ const DeleteBooking = ({ bookingId, setBookingDetails, userId, fetchBookings, ha
       } else {
           console.error("handleToast function is not available.");
       }
-      
-
-        // Ensure fetchBookings is available before calling it
         if (typeof fetchBookings === "function") {
           fetchBookings();
         } 
@@ -82,7 +73,6 @@ const DeleteBooking = ({ bookingId, setBookingDetails, userId, fetchBookings, ha
     } catch (error) {
       console.error("Error deleting the booking:", error);
 
-      // Prevent duplicate error toasts
       toast.dismiss("deleteError");
       toast.error("Failed to delete the booking. Please try again later.", {
         toastId: "deleteError",
@@ -98,11 +88,7 @@ const DeleteBooking = ({ bookingId, setBookingDetails, userId, fetchBookings, ha
 
   return (
     <div className="booking-card">
-      {/* Button to trigger the delete process */}
       <button onClick={handleDeleteClick}>Delete</button>
-
-
-      {/* Confirmation popup modal */}
       {showConfirm && (
         <div className="confirm-popup">
           <p>Are you sure you want to delete the booking?</p>
@@ -116,8 +102,6 @@ const DeleteBooking = ({ bookingId, setBookingDetails, userId, fetchBookings, ha
           </button>
         </div>
       )}
-
-      {/* Display result of confirmation */}
       {confirmationMessage && <p>{confirmationMessage}</p>}
     </div>
   );

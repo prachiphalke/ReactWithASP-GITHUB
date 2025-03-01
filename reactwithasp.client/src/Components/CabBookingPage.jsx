@@ -19,13 +19,13 @@ const CabBookingPage = () => {
   };
 
   const sanitizeSheetName = (name) => {
-    return name.replace(/[:\\/?*[\]]/g, "_"); // Replace invalid characters with "_"
+    return name.replace(/[:\\/?*[\]]/g, "_");
   };
 
 
   const fetchUserName = async (userId) => {
     try {
-        const response = await fetch(`${BASE_URL}/api/users/${userId}`); // Modify API endpoint as needed
+        const response = await fetch(`${BASE_URL}/api/users/${userId}`);
       if (!response.ok) {
         throw new Error("Failed to fetch user data");
       }
@@ -48,17 +48,15 @@ const CabBookingPage = () => {
       }
       const data = await response.json();
   
-      console.log("Fetched bookings:", data); // Debugging log
-  
+      console.log("Fetched bookings:", data); 
       data.sort((a, b) => b.id - a.id);
   
-      // Add user name and other defaults if needed
+      
       for (let booking of data) {
-        // Fetch username from your data or using fetchUserName
-        booking.user = booking.userName || await fetchUserName(booking.userId) || "Unknown"; // Fetch if userName is missing
-  
+     
+        booking.user = booking.userName || await fetchUserName(booking.userId) || "Unknown"; 
         booking.leaveDay = booking.leaveDay || "No leave request";
-        // Ensure the shiftType is displayed correctly
+      
         booking.shiftType = booking.shiftType === 1 ? "IT Shift" : "Normal Shift";
         booking.shiftTime = booking.shiftTime || "Not specified";
       }
@@ -78,20 +76,20 @@ const CabBookingPage = () => {
     if (storedLeave) {
       setLeaveRequest(JSON.parse(storedLeave));
     }
-  }, []); // No dependencies needed
+  }, []); 
 
   useEffect(() => {
     fetchBookings();
   }, []);
 
   useEffect(() => {
-    console.log("Updated bookings:", bookings); // Debugging log
+    console.log("Updated bookings:", bookings); 
   }, [bookings]);
 
   useEffect(() => {
     const results = bookings.filter((booking) =>
       (booking.user && booking.user.toLowerCase().includes(searchTerm.toLowerCase())) ||
-      (booking.userId && booking.userId.includes(searchTerm)) // Allow searching by userId
+      (booking.userId && booking.userId.includes(searchTerm)) 
     );
 
     setFilteredBookings(results);
@@ -108,14 +106,14 @@ const CabBookingPage = () => {
       alert("No bookings available to export.");
       return;
     }
-
-    const groupedByShift = bookings.reduce((acc, booking) => {
-      const shiftKey = booking.shiftType; // Use shiftType as the grouping key
+  
+    const groupedByShiftTime = bookings.reduce((acc, booking, index) => {
+      const shiftKey = booking.shiftTime || "Not Specified"; 
       if (!acc[shiftKey]) {
         acc[shiftKey] = [];
       }
       acc[shiftKey].push({
-        "Booking ID": booking.id,
+        "Sr No": acc[shiftKey].length + 1, 
         "Booking Date": `${formatDate(booking.startDate)} - ${formatDate(booking.endDate)}`,
         User: booking.user,
         Address: booking.address || "Not provided",
@@ -127,24 +125,26 @@ const CabBookingPage = () => {
       });
       return acc;
     }, {});
-
+  
     const workbook = XLSX.utils.book_new();
-
-    Object.entries(groupedByShift).forEach(([shift, data]) => {
+  
+    Object.entries(groupedByShiftTime).forEach(([shiftTime, data]) => {
       if (data.length > 0) {
-        const sanitizedShiftName = sanitizeSheetName(shift); // Sanitize sheet name
+        const sanitizedSheetName = sanitizeSheetName(shiftTime);
         const worksheet = XLSX.utils.json_to_sheet(data);
-        XLSX.utils.book_append_sheet(workbook, worksheet, sanitizedShiftName);
+        XLSX.utils.book_append_sheet(workbook, worksheet, sanitizedSheetName);
       }
     });
-
+  
     if (workbook.SheetNames.length === 0) {
       alert("No data available for export.");
       return;
     }
-
-    XLSX.writeFile(workbook, "ShiftBookings.xlsx");
+  
+    XLSX.writeFile(workbook, "ShiftTimeWiseBookings.xlsx");
   };
+  
+  
 
   return (
     <div className="cab-booking-page">
@@ -186,7 +186,7 @@ const CabBookingPage = () => {
             <table className="booking-list-table">
               <thead>
                 <tr>
-                  <th>Booking ID</th>
+                  <th>Sr No</th>
                   <th>Booking Date</th>
                   <th>Shift</th>
                   <th>User</th>
@@ -199,30 +199,28 @@ const CabBookingPage = () => {
                 </tr>
               </thead>
               <tbody>
-                {filteredBookings.length > 0 ? (
-                  filteredBookings.map((booking) => (
-                    <tr key={booking.id}>
-                     <td>{booking.bookingId}</td>
-                      <td>
-                        {booking.startDate ? formatDate(booking.startDate) : "N/A"} -
-                        {booking.endDate ? formatDate(booking.endDate) : "N/A"}
-                      </td>
-                      <td>{booking.shiftType}</td>
-                      <td>{booking.user}</td> {/* Will display the user name here */}
-                      <td>{booking.address || "Not provided"}</td>
-                      <td>{booking.mobileNumber || "Not provided"}</td>
-                      <td className={`status ${booking.status.toLowerCase()}`}>{booking.status}</td>
-                      <td>{booking.leaveDay || "No leave request"}</td>
-                      <td>{booking.shiftType}</td>
-                      <td>{booking.shiftTime !== "Not specified" ? booking.shiftTime : "N/A"}</td>
-                    </tr>
-                  ))
-                ) : (
-                  <tr>
-                    <td colSpan="10">No bookings available</td>
-                  </tr>
-                )}
-              </tbody>
+  {filteredBookings.length > 0 ? (
+    filteredBookings.map((booking, index) => (
+      <tr key={index}> 
+        <td>{index + 1}</td> 
+        <td>{formatDate(booking.startDate)} - {formatDate(booking.endDate)}</td>
+        <td>{booking.shiftType}</td>
+        <td>{booking.user}</td>
+        <td>{booking.address || "Not provided"}</td>
+        <td>{booking.mobileNumber || "Not provided"}</td>
+        <td className={`status ${booking.status.toLowerCase()}`}>{booking.status}</td>
+        <td>{booking.leaveDay || "No leave request"}</td>
+        <td>{booking.shiftType}</td>
+        <td>{booking.shiftTime !== "Not specified" ? booking.shiftTime : "N/A"}</td>
+      </tr>
+    ))
+  ) : (
+    <tr>
+      <td colSpan="10">No bookings available</td>
+    </tr>
+  )}
+</tbody>
+
 
             </table>
           </div>

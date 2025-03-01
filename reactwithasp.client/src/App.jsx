@@ -10,7 +10,6 @@ import AdminDashboard from './Components/AdminDashboard';
 import CabBookingPage from './Components/CabBookingPage';
 import Contact from './Components/Contact';
 import About from './Components/About';
-import CustomerSupport from './Components/CustomerSupport';
 import NodalPoint from './Components/NodalPoint';
 import ProfileUpdate from './Components/ProfileUpdate';
 import ITShiftDashboard from './Components/ITShiftDashboard';
@@ -28,7 +27,6 @@ function App() {
                 <Route path="/CabBooking" element={<CabBookingPage />} />
                 <Route path="/contact" element={<Contact />} />
                 <Route path="/about" element={<About />} />
-                <Route path="/support" element={<CustomerSupport />} />
                 <Route path="/nodal-point" element={<NodalPoint />} />
                 <Route path="/profile-update" element={<ProfileUpdate />} />
                 <Route path="/ITShiftDashboard" element={<ITShiftDashboard />} />

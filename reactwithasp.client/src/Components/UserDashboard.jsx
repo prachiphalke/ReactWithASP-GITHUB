@@ -51,7 +51,6 @@ const UserDashboard = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [bookings, setBookings] = useState([]);
 
-
   useEffect(() => {
     const savedBookingConfirmed = localStorage.getItem(`bookingConfirmed-${userId}`);
     setBookingConfirmed(savedBookingConfirmed ? JSON.parse(savedBookingConfirmed) : false);
@@ -99,7 +98,6 @@ const UserDashboard = () => {
         toast.error(message, { position: "top-right", autoClose: 1000 });
       }
     };
-  
 
   useEffect(() => {
     if (lastBookingDate && today >= nextWeekStart) {
@@ -141,7 +139,6 @@ const UserDashboard = () => {
         payload,
         { headers: { "Content-Type": "application/json" } }
       );
-
 
       if (response.data.success) {
         const newBooking = {
@@ -385,8 +382,6 @@ const UserDashboard = () => {
         </ReactModal>
 
         {confirmationMessage && <div className="confirmation-message">{confirmationMessage}</div>}
-
-
 
         <div>
           <div key={refreshKey} className="bookings-list">
