@@ -151,7 +151,10 @@ namespace ReactWithASP.Server.Controllers
 
                 // Successful booking response
                 Console.WriteLine($"Cab booked successfully: {cabBooking}");
-                return Ok(new { Message = "Cab successfully booked!", BookingDetails = cabBooking });
+                return Ok(new { Message = "Cab successfully booked!", 
+                                BookingDetails = cabBooking,
+                                Success = true,
+                              });
             }
             catch (Exception ex)
             {

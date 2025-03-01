@@ -1,71 +1,100 @@
 import React, { useState } from "react";
 import axios from "axios";
-import { ToastContainer, toast } from "react-toastify";
+import { ToastContainer, toast } from "react-toastify"; 
+import "react-toastify/dist/ReactToastify.css"; 
 import { useNavigate } from "react-router-dom";
-import "react-toastify/dist/ReactToastify.css";
 
-const BASE_URL = "http://localhost:5182";
 
-const DeleteBooking = ({ bookingId, setBookingDetails, userId, fetchBookings }) => {
+
+const BASE_URL = 'http://localhost:5182';
+
+const DeleteBooking = ({ bookingId, setBookingDetails, userId, fetchBookings, handleToast }) => {
+  console.log("DeleteBooking Props:", { bookingId, setBookingDetails, userId, fetchBookings });
+
+
   const [showConfirm, setShowConfirm] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const navigate = useNavigate(); 
+  const [confirmationMessage, setConfirmationMessage] = useState("");
+  const navigate = useNavigate();
 
   const handleDeleteClick = () => {
     if (!bookingId) {
-      toast.error("Invalid booking ID.");
+      setConfirmationMessage("Invalid booking ID.");
       return;
     }
+    console.log("Delete clicked, bookingId:", bookingId);
     setShowConfirm(true);
+    setConfirmationMessage("");
   };
 
   const cancelDeleteBooking = () => {
     setShowConfirm(false);
+    setConfirmationMessage("");
   };
 
+  // Confirm deletion logic
+  const confirmDeleteBooking = async () => {
+    if (!bookingId) return; // Prevent unnecessary calls
 
-const confirmDeleteBooking = async () => {
-  if (!bookingId) return;
-  setIsLoading(true);
+    try {
+      console.log("Delete clicked, bookingId:", bookingId);
 
-  try {
-    console.log("Deleting booking, ID:", bookingId);
-    const response = await axios.delete(`${BASE_URL}/api/CabBooking/delete/${bookingId}`);
+      const response = await axios.delete(
+        `${BASE_URL}/api/CabBooking/delete/${bookingId}`
+      );
 
-    if (response.status === 200) {
-      console.log("✅ Booking deleted:", bookingId);
-      toast.success("Booking Deleted Successfully!", {
+      if (response.status === 200) {
+        console.log("Booking deleted:", bookingId);
+
+        // Ensure state updates properly
+        setBookingDetails((prevBookings) => 
+          Array.isArray(prevBookings) 
+            ? prevBookings.filter((booking) => booking.bookingId !== bookingId) 
+            : []
+        );
+
+        localStorage.removeItem(`lastBookingDate-${userId}`);
+        localStorage.removeItem(`bookingConfirmed-${userId}`);
+
+
+        if (handleToast) {
+          console.log("Calling handleToast for success message...");
+          handleToast(`Booking ${bookingId} deleted successfully!`, "success");
+      } else {
+          console.error("handleToast function is not available.");
+      }
+        if (typeof fetchBookings === "function") {
+          fetchBookings();
+        } 
+        navigate("/login");
+      } else {
+        throw new Error("Failed to delete the booking.");
+      }
+    } catch (error) {
+      console.error("Error deleting the booking:", error);
+
+      toast.dismiss("deleteError");
+      toast.error("Failed to delete the booking. Please try again later.", {
+        toastId: "deleteError",
         position: "top-right",
-        autoClose: 1500,
-        onClose: async () => {
-          if (typeof fetchBookings === "function") {
-            await fetchBookings(); 
-          }
-          localStorage.clear(); 
-          navigate("/"); 
-        },
+        autoClose: 2000,
       });
+    } finally {
+      setIsLoading(false);
+      setShowConfirm(false);
     }
-  } catch (error) {
-    console.error("❌ Error deleting booking:", error);
-    toast.error("Failed to delete the booking.");
-  } finally {
-    setIsLoading(false);
-    setShowConfirm(false);
-  }
-};
+  };
 
 
   return (
     <div className="booking-card">
-      <button onClick={handleDeleteClick} disabled={isLoading}>
-        {isLoading ? "Processing..." : "Delete"}
-      </button>
-
+      <button onClick={handleDeleteClick}>Delete</button>
       {showConfirm && (
         <div className="confirm-popup">
           <p>Are you sure you want to delete the booking?</p>
-          <button onClick={confirmDeleteBooking} disabled={isLoading}>
+          <button
+            onClick={confirmDeleteBooking}
+            disabled={isLoading}>
             {isLoading ? "Deleting..." : "Yes"}
           </button>
           <button onClick={cancelDeleteBooking} disabled={isLoading}>
@@ -73,10 +102,10 @@ const confirmDeleteBooking = async () => {
           </button>
         </div>
       )}
-
-      <ToastContainer />
+      {confirmationMessage && <p>{confirmationMessage}</p>}
     </div>
   );
 };
 
 export default DeleteBooking;
+
