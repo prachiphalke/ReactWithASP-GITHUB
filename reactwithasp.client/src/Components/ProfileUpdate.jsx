@@ -110,9 +110,6 @@ const EditProfile = () => {
           <a href="/UserDashboard" className="navbar-link">
             Dashboard
           </a>
-          <a href="/support" className="navbar-link">
-            Customer Support
-          </a>
           <span
             className="navbar-link"
             onClick={() => {

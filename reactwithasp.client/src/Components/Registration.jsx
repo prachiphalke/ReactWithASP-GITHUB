@@ -317,13 +317,13 @@ return (
             {errorMessage && <p className="form-error">{errorMessage}</p>}
 
             {!otpSent && (
-              <button type="submit" className="form-submit-button" disabled={loading}>
+              <button type="submit" className="form-submit-button-reg" disabled={loading}>
                 {loading ? <CircularProgress size={20} /> : 'Sign up'}
               </button>
             )}
           </form>
 
-          <p className="form-footer">
+          <p className="form-footer-reg">
             Already have an account? <Link to="/login">Login</Link>
           </p>
         </div>

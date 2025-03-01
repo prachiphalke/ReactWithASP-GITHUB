@@ -125,14 +125,14 @@
 .book-btn {
   width: 200px;
   padding: 14px;
-  margin-top: 15px;
+  margin-top: 0px;
   background-color: #002F6C;
   color: white;
   border: none;
   border-radius: 5px;
   cursor: pointer;
   text-transform: none;
-  margin-left:3px;
+  margin-right:690px;
 }
 
 .book-btn:disabled {
