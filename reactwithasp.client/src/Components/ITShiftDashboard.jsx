@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
+﻿import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
@@ -47,7 +47,11 @@ const ITDashboard = () => {
   const [showModal, setShowModal] = useState(false);
   const [allDetailsFilled, setAllDetailsFilled] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isBooked, setIsBooked] = useState(false);
+
+    const [isBooked, setIsBooked] = useState(() =>
+        localStorage.getItem("isBooked") === "true"
+    );
+
   const [isLoading, setIsLoading] = useState(false);
   const [bookings, setBookings] = useState([]);
   const [error, setError] = useState(null);
@@ -217,6 +221,7 @@ const ITDashboard = () => {
 
   const handleModalClose = () => {
     setShowModal(false);
+    fetchBookings(); 
     setStartDate(null);
     setEndDate(null);
     setSelectedShift(null);
@@ -255,6 +260,22 @@ const ITDashboard = () => {
 
       if (response.status === 200) {
         const bookingsData = response.data;
+
+
+          const hasNextWeekBooking = bookingsData.some(booking => {
+              const bookingStart = new Date(booking.startDate);
+              return bookingStart >= nextWeekStart && bookingStart <= nextWeekEnd;
+          });
+
+          if (hasNextWeekBooking) {
+              setIsBooked(true);
+              localStorage.setItem("isBooked", "true");
+          } else {
+              setIsBooked(false); // Reset isBooked if no bookings exist
+              localStorage.removeItem("isBooked");
+          }
+
+
 
         const groupedBookings = bookingsData.reduce((acc, booking) => {
           const key = `${booking.startDate}-${booking.endDate}`;
@@ -365,11 +386,11 @@ const ITDashboard = () => {
         </Box>
 
         <button
-          onClick={handleBooking}
-          className="book-confirm-btn"
-          disabled={isBooked || !allDetailsFilled || isSubmitting}
+            onClick={handleBooking}
+            className="book-confirm-btn"
+            disabled={isBooked || !allDetailsFilled || isSubmitting || new Date() >= cutoffTime}
         >
-          Confirm Booking
+            {isBooked ? "Already Booked" : "Confirm Booking"}
         </button>
 
         <div>
