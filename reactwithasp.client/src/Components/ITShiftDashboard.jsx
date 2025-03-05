@@ -112,15 +112,14 @@ const ITDashboard = () => {
       (booking) =>
         isSameDay(new Date(booking.startDate), date) ||
         isSameDay(new Date(booking.endDate), date)
-    ); 
-  
+    );
+
     return !isAfterCutoff && !isPastDate && !isWeekend && isInNextWeek && !isAlreadyBooked;
   };
 
   const handleBookingTypeChange = (selectedOption) => {
     setIsSingleDayBooking(selectedOption.value === "single-day");
 
-    // Reset dates when booking type changes
     if (selectedOption.value === "single-day") {
       setStartDate(nextMonday);
       setEndDate(nextMonday);
@@ -134,16 +133,16 @@ const ITDashboard = () => {
     if (isAfter(today, cutoffTime)) {
       return setConfirmationMessage("Booking is closed after 5 PM on Friday.");
     }
-  
+
     if (!startDate || !selectedShift) {
       return setConfirmationMessage("All fields must be filled.");
     }
-  
+
     // For single-day bookings, ensure startDate and endDate are the same
     if (isSingleDayBooking && !isSameDay(startDate, endDate)) {
       return setConfirmationMessage("Start and End Date must be the same for Single-Day booking.");
     }
-  
+
     const formattedLeaveDay = leaveDay && leaveDay.length > 0 ? leaveDay.join(', ') : "No leave selected";
     const payload = {
       userId,
@@ -154,7 +153,7 @@ const ITDashboard = () => {
       shiftType: 0,
       bookingId: crypto.randomUUID(),
     };
-  
+
     try {
       const response = await axios.post(
         isSingleDayBooking
@@ -162,7 +161,7 @@ const ITDashboard = () => {
           : `${BASE_URL}/api/CabBooking/book-date-range`, // Weekly booking endpoint
         payload
       );
-  
+
       if (response.data.success) {
         const newBooking = {
           id: payload.bookingId,
@@ -172,7 +171,7 @@ const ITDashboard = () => {
           leaveDay: formattedLeaveDay,
           status: "Confirmed",
         };
-  
+
         setBookings((prevBookings) => [...prevBookings, newBooking]);
         setBookingDetails(newBooking);
         setShowModal(true);
@@ -259,38 +258,38 @@ const ITDashboard = () => {
             </div>
 
             <div className="booking-date-picker-container">
-  <div className="booking-date-group">
-    <label htmlFor="start-date" className="booking-date-label">From</label>
-    <DatePicker
-      selected={startDate || nextMonday}
-      onChange={(date) => setStartDate(date)}
-      minDate={nextWeekStart}
-      maxDate={nextWeekEnd}
-      filterDate={filterAvailableDates}
-      selectsStart
-      disabled={bookingConfirmed || isAfter(today, cutoffTime)} // Disable after cutoff
-      openToDate={nextMonday}
-      popperPlacement="bottom-start"
-      className="booking-date-picker"
-    />
-  </div>
+              <div className="booking-date-group">
+                <label htmlFor="start-date" className="booking-date-label">From</label>
+                <DatePicker
+                  selected={startDate || nextMonday}
+                  onChange={(date) => setStartDate(date)}
+                  minDate={nextWeekStart}
+                  maxDate={nextWeekEnd}
+                  filterDate={filterAvailableDates}
+                  selectsStart
+                  disabled={bookingConfirmed || isAfter(today, cutoffTime)} // Disable after cutoff
+                  openToDate={nextMonday}
+                  popperPlacement="bottom-start"
+                  className="booking-date-picker"
+                />
+              </div>
 
-  <div className="booking-date-group">
-    <label htmlFor="end-date" className="booking-date-label">To</label>
-    <DatePicker
-      selected={endDate}
-      onChange={(date) => setEndDate(date)}
-      minDate={startDate || nextWeekStart}
-      maxDate={nextWeekEnd}
-      filterDate={filterAvailableDates}
-      selectsEnd
-      disabled={bookingConfirmed || isAfter(today, cutoffTime)} // Disable after cutoff
-      openToDate={nextMonday}
-      popperPlacement="bottom-start"
-      className="booking-date-picker"
-    />
-  </div>
-</div>
+              <div className="booking-date-group">
+                <label htmlFor="end-date" className="booking-date-label">To</label>
+                <DatePicker
+                  selected={endDate}
+                  onChange={(date) => setEndDate(date)}
+                  minDate={startDate || nextWeekStart}
+                  maxDate={nextWeekEnd}
+                  filterDate={filterAvailableDates}
+                  selectsEnd
+                  disabled={isSingleDayBooking || bookingConfirmed || isAfter(today, cutoffTime)} // Disable after cutoff
+                  openToDate={nextMonday}
+                  popperPlacement="bottom-start"
+                  className="booking-date-picker"
+                />
+              </div>
+            </div>
 
             <div className="leave-shift-container">
               <div className="leave-selection-group">
@@ -303,7 +302,7 @@ const ITDashboard = () => {
                     { value: "Wed", label: "Wednesday" },
                     { value: "Thu", label: "Thursday" },
                     { value: "Fri", label: "Friday" },
-                    { value: "N/A", label: "No Leave"}
+                    { value: "N/A", label: "No Leave" }
                   ]}
                   value={leaveDay ? leaveDay.map(day => ({ value: day, label: day })) : []}
                   onChange={(selected) => setLeaveDay(selected ? selected.map(day => day.value) : [])}
@@ -354,47 +353,33 @@ const ITDashboard = () => {
           </div>
         </div>
 
-        <div className="criteria-container">
-          <div className="bg-blue-600 text-white p-4 mb-6 text-center rounded">
-            <strong>Important Booking Criteria</strong>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-            <div className="text-sm text-gray-700 space-y-4">
-              <p><strong>✅ Weekdays Only:</strong> Bookings are allowed from Monday to Friday of the upcoming week.</p>
-              <p><strong>⏳ Deadline:</strong> Booking will close at 5 PM on Friday.</p>
-              <p><strong>🚫 No Weekends:</strong> Saturday and Sunday are blocked for booking.</p>
-              <p><strong>🛑 No Past Dates:</strong> Previous dates are not available for selection.</p>
-            </div>
-          </div>
-        </div>
-
         <ReactModal
-  isOpen={showModal}
-  onRequestClose={() => {
-    setShowModal(false);
-    fetchBookings();
-  }}
-  contentLabel="Booking Confirmation"
-  className="modal-content"
-  overlayClassName="modal-overlay"
->
-  <div className="modal-header">
-    <h2>Booking Confirmation</h2>
-  </div>
-  <div className="modal-body">
-    <h3>Booking Details:</h3>
-    <p><strong>From:</strong> {bookingDetails?.startDate}</p>
-    <p><strong>To:</strong> {bookingDetails?.endDate}</p>
-    <p><strong>Shift:</strong> {bookingDetails?.shift || "Not Available"}</p>
-    <p><strong>Leave Day:</strong> {bookingDetails?.leaveDay || "No leave selected"}</p>
-  </div>
-  <div className="modal-footer">
-    <button onClick={() => {
-      setShowModal(false);
-      fetchBookings();
-    }} className="modal-close-btn">Close</button>
-  </div>
-</ReactModal>
+          isOpen={showModal}
+          onRequestClose={() => {
+            setShowModal(false);
+            fetchBookings();
+          }}
+          contentLabel="Booking Confirmation"
+          className="modal-content"
+          overlayClassName="modal-overlay"
+        >
+          <div className="modal-header">
+            <h2>Booking Confirmation</h2>
+          </div>
+          <div className="modal-body">
+            <h3>Booking Details:</h3>
+            <p><strong>From:</strong> {bookingDetails?.startDate}</p>
+            <p><strong>To:</strong> {bookingDetails?.endDate}</p>
+            <p><strong>Shift:</strong> {bookingDetails?.shift || "Not Available"}</p>
+            <p><strong>Leave Day:</strong> {bookingDetails?.leaveDay || "No leave selected"}</p>
+          </div>
+          <div className="modal-footer">
+            <button onClick={() => {
+              setShowModal(false);
+              fetchBookings();
+            }} className="modal-close-btn">Close</button>
+          </div>
+        </ReactModal>
 
         {confirmationMessage && <div className="confirmation-message">{confirmationMessage}</div>}
 
@@ -411,11 +396,13 @@ const ITDashboard = () => {
                   <p><strong>Shift:</strong> {bookingDetails?.shiftTime || "Not Available"}</p>
                   <p><strong>Status:</strong> {booking.status}</p>
                   <p><strong>Leave:</strong> {booking.leaveDay}</p>
-                  <DeleteBooking className="delete-button-container"
+                  <DeleteBooking
+                    className="delete-button-container"
                     bookingId={booking.bookingId}
                     userId={booking.userId}
                     setBookingDetails={setBookingDetails}
                     fetchBookings={fetchBookings}
+                    toast={toast}
                   />
                 </div>
               ))
@@ -423,7 +410,34 @@ const ITDashboard = () => {
               <p>No bookings found.</p>
             )}
           </div>
-          <ToastContainer />
+
+        
+          <div className="criteria-container">
+          <div className="bg-blue-600 text-white p-4 mb-6 text-center rounded">
+            <strong>Important Booking Criteria</strong>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <div className="text-sm text-gray-700 space-y-4">
+              <p><strong>✅ Weekdays Only:</strong> Bookings are allowed from Monday to Friday of the upcoming week.</p>
+              <p><strong>⏳ Deadline:</strong> Booking will close at 5 PM on Friday.</p>
+              <p><strong>🚫 No Weekends:</strong> Saturday and Sunday are blocked for booking.</p>
+              <p><strong>🛑 No Past Dates:</strong> Previous dates are not available for selection.</p>
+            </div>
+          </div>
+        </div>
+
+          <ToastContainer 
+          position="top-right"
+          autoClose={10000}
+          hideProgressBar={false}
+          newestOnTop={false}
+          closeOnClick
+          rtl={false}
+          pauseOnFocusLoss
+          draggable
+          pauseOnHover
+          theme="light"
+          />
         </div>
       </div>
     </div>

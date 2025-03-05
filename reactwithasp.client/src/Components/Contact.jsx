@@ -28,9 +28,9 @@ const Contact = () => {
       <div className="contact-content">
         <div className="contact-details">
           <h3>Contact Information</h3>
-          <p><strong>Address:</strong> 123 SmartRoute Street, Tech City, 56789</p>
-          <p><strong>Email:</strong> support@smartroute.com</p>
-          <p><strong>Phone:</strong> +1 987 654 3210</p>
+          <p><strong>Address:</strong> Smart Works, 7th Floor, AP81, N Main Road, Near Hard Rock Cafe. Koregoan Park, Mundhwa Pune 411001.</p>
+          <p><strong>Email:</strong> AdminIndia@Eversana.com </p>
+          <p><strong>Phone:</strong> 800-367-5690 </p>
         </div>
         
       </div>

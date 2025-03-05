@@ -1,8 +1,6 @@
 import React from 'react';
 import '../assets/styles/about.css';
 
-const BASE_URL = 'http://localhost:5182';
-
 const About = () => {
 
 
@@ -25,7 +23,7 @@ const About = () => {
       {/* Hero Section */}
       <div className="about-hero">
         <h1>About Us</h1>
-        <p>Discover what makes SmartRoute your ideal choice for cab booking solutions.</p>
+        <p>Discover what makes BizMove your ideal choice for cab booking solutions.</p>
       </div>
 
 
