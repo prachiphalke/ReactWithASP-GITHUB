@@ -23,16 +23,14 @@ const UserDashboard = () => {
     []
   );
 
-  // Calculate the next Monday and the start/end of the upcoming week
   const nextMonday = addDays(today, 8 - today.getDay());
   const nextWeekStart = startOfWeek(nextMonday, { weekStartsOn: 1 });
   const nextWeekEnd = addDays(nextWeekStart, 4);
 
-  // Calculate the cutoff time (5 PM on Friday of the current week)
   const cutoffTime = useMemo(() => {
     const cutoff = new Date(today);
-    cutoff.setDate(today.getDate() + (5 - today.getDay())); // Friday of the current week
-    cutoff.setHours(17, 0, 0, 0); // 5 PM
+    cutoff.setDate(today.getDate() + (5 - today.getDay()));
+    cutoff.setHours(17, 0, 0, 0);
     return cutoff;
   }, [today]);
 
@@ -102,24 +100,23 @@ const UserDashboard = () => {
     }
   }, [lastBookingDate, today, nextWeekStart, userId]);
 
-  // Filter available dates based on the criteria
   const filterAvailableDates = (date) => {
-    const isValidDay = !isSaturday(date) && !isSunday(date); // Block weekends
-    const isWithinNextWeek = date >= nextWeekStart && date <= nextWeekEnd; // Allow only upcoming week
-    const isBeforeCutoff = today.getDay() !== 6 && today.getDay() !== 0 && isBefore(today, cutoffTime); // Block after Friday 5 PM
-  
+    const isValidDay = !isSaturday(date) && !isSunday(date);
+    const isWithinNextWeek = date >= nextWeekStart && date <= nextWeekEnd;
+    const isBeforeCutoff = today.getDay() !== 6 && today.getDay() !== 0 && isBefore(today, cutoffTime);
+
     return isValidDay && isWithinNextWeek && isBeforeCutoff;
   };
-  
+
   const handleBooking = async () => {
     if (!startDate || !endDate || !selectedShift) {
       return setConfirmationMessage("All fields must be filled.");
     }
-  
+
     if (startDate >= endDate) {
       return setConfirmationMessage("End Date must be after Start Date.");
     }
-  
+
     const formattedLeaveDay = leaveDay && leaveDay.length > 0 ? leaveDay.join(', ') : "No leave selected";
     const payload = {
       userId,
@@ -130,27 +127,26 @@ const UserDashboard = () => {
       shiftType: 0,
       bookingId: crypto.randomUUID(),
     };
-  
+
     try {
       const response = await axios.post(`${BASE_URL}/api/CabBooking/book-date-range`, payload, {
         headers: { "Content-Type": "application/json" },
       });
-  
+
       if (response.data.success) {
-        // Format the shift timings correctly
-        const shiftTime = selectedShift.shiftTime 
-          ? selectedShift.shiftTime 
+        const shiftTime = selectedShift.shiftTime
+          ? selectedShift.shiftTime
           : `${format(new Date(selectedShift.startTime), "hh:mm a")} - ${format(new Date(selectedShift.endTime), "hh:mm a")}`;
-  
+
         const newBooking = {
           id: payload.bookingId,
           startDate: format(startDate, "yyyy-MM-dd"),
           endDate: format(endDate, "yyyy-MM-dd"),
-          shift: shiftTime, // Use the formatted shift time
+          shift: shiftTime,
           leaveDay: formattedLeaveDay,
           status: "Confirmed",
         };
-  
+
         setBookings((prevBookings) => [...prevBookings, newBooking]);
         setBookingDetails(newBooking);
         setShowModal(true);
@@ -272,7 +268,7 @@ const UserDashboard = () => {
 
 
           <div className="leave-shift-container-user">
-            <Box mb={4} style={{ flex: 1}}>
+            <Box mb={4} style={{ flex: 1 }}>
               <Typography variant="h6">
                 <h6 className="user-leave-tag">Select Leave Day(s)</h6>
               </Typography>
@@ -284,7 +280,7 @@ const UserDashboard = () => {
                   { value: "Wed", label: "Wednesday" },
                   { value: "Thu", label: "Thursday" },
                   { value: "Fri", label: "Friday" },
-                  { value: "N/A", label: "No Leave"}
+                  { value: "N/A", label: "No Leave" }
                 ]}
                 value={leaveDay ? leaveDay.map(day => ({ value: day, label: day })) : []}
                 onChange={(selected) => setLeaveDay(selected ? selected.map(day => day.value) : [])}
@@ -294,7 +290,6 @@ const UserDashboard = () => {
               />
             </Box>
 
-            {/* Shift Dropdown */}
             <Box mb={4} style={{ flex: 1 }}>
               <div className="shift-dropdown-container">
                 <h3 className="shift-heading-user">Select Shift:</h3>
@@ -306,7 +301,7 @@ const UserDashboard = () => {
                     console.log("Selected shift:", shift);
                   }}
                   className="choose-shift-user"
-                  disabled={!leaveDay || leaveDay.length === 0 || bookingConfirmed || isAfter(today, cutoffTime)} 
+                  disabled={!leaveDay || leaveDay.length === 0 || bookingConfirmed || isAfter(today, cutoffTime)}
                 >
                   <option value="" disabled>{shifts.length > 0 ? "Choose a shift" : "No shifts available"}</option>
                   {shifts.length > 0 &&
@@ -338,47 +333,33 @@ const UserDashboard = () => {
           </button>
         </div>
 
-        <div className="criteria-container">
-          <div className="bg-blue-600 text-white p-4 mb-6 text-center rounded">
-            <strong>Important Booking Criteria</strong>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-            <div className="text-sm text-gray-700 space-y-4">
-              <p><strong>✅ Weekdays Only:</strong> Bookings are allowed from Monday to Friday of the upcoming week.</p>
-              <p><strong>⏳ Deadline:</strong> Booking will close at 5 PM on Friday.</p>
-              <p><strong>🚫 No Weekends:</strong> Saturday and Sunday are blocked for booking.</p>
-              <p><strong>🛑 No Past Dates:</strong> Previous dates are not available for selection.</p>
-            </div>
-          </div>
-        </div>
-
         <ReactModal
-  isOpen={showModal}
-  onRequestClose={() => {
-    setShowModal(false);
-    fetchBookings();
-  }}
-  contentLabel="Booking Confirmation"
-  className="modal-content"
-  overlayClassName="modal-overlay"
->
-  <div className="modal-header">
-    <h2>Booking Confirmation</h2>
-  </div>
-  <div className="modal-body">
-    <h3>Booking Details:</h3>
-    <p><strong>From:</strong> {bookingDetails?.startDate}</p>
-    <p><strong>To:</strong> {bookingDetails?.endDate}</p>
-    <p><strong>Shift:</strong> {bookingDetails?.shift}</p>
-    <p><strong>Leave Day:</strong> {bookingDetails?.leaveDay || "No leave selected"}</p>
-  </div>
-  <div className="modal-footer">
-    <button onClick={() => {
-      setShowModal(false);
-      fetchBookings();
-    }} className="modal-close-btn">Close</button>
-  </div>
-</ReactModal>
+          isOpen={showModal}
+          onRequestClose={() => {
+            setShowModal(false);
+            fetchBookings();
+          }}
+          contentLabel="Booking Confirmation"
+          className="modal-content"
+          overlayClassName="modal-overlay"
+        >
+          <div className="modal-header">
+            <h2>Booking Confirmation</h2>
+          </div>
+          <div className="modal-body">
+            <h3>Booking Details:</h3>
+            <p><strong>From:</strong> {bookingDetails?.startDate}</p>
+            <p><strong>To:</strong> {bookingDetails?.endDate}</p>
+            <p><strong>Shift:</strong> {bookingDetails?.shift}</p>
+            <p><strong>Leave Day:</strong> {bookingDetails?.leaveDay || "No leave selected"}</p>
+          </div>
+          <div className="modal-footer">
+            <button onClick={() => {
+              setShowModal(false);
+              fetchBookings();
+            }} className="modal-close-btn">Close</button>
+          </div>
+        </ReactModal>
 
         {confirmationMessage && <div className="confirmation-message">{confirmationMessage}</div>}
 
@@ -407,6 +388,21 @@ const UserDashboard = () => {
               <p>No bookings found.</p>
             )}
           </div>
+
+          <div className="criteria-container">
+          <div className="bg-blue-600 text-white p-4 mb-6 text-center rounded">
+            <strong>Important Booking Criteria</strong>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <div className="text-sm text-gray-700 space-y-4">
+              <p><strong>✅ Weekdays Only:</strong> Bookings are allowed from Monday to Friday of the upcoming week.</p>
+              <p><strong>⏳ Deadline:</strong> Booking will close at 5 PM on Friday.</p>
+              <p><strong>🚫 No Weekends:</strong> Saturday and Sunday are blocked for booking.</p>
+              <p><strong>🛑 No Past Dates:</strong> Previous dates are not available for selection.</p>
+            </div>
+          </div>
+        </div>
+
           <ToastContainer />
         </div>
       </div>

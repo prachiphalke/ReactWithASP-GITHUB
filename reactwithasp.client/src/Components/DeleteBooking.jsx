@@ -9,14 +9,13 @@ import "../assets/styles/UserDashboard.css";
 
 const BASE_URL = 'http://localhost:5182';
 
-const DeleteBooking = ({ bookingId, setBookingDetails, userId, fetchBookings, handleToast }) => {
+const DeleteBooking = ({ bookingId, setBookingDetails, userId, fetchBookings}) => {
   console.log("DeleteBooking Props:", { bookingId, setBookingDetails, userId, fetchBookings });
 
 
   const [showConfirm, setShowConfirm] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [confirmationMessage, setConfirmationMessage] = useState("");
-  const navigate = useNavigate();
 
   const handleDeleteClick = () => {
     if (!bookingId) {
@@ -33,12 +32,12 @@ const DeleteBooking = ({ bookingId, setBookingDetails, userId, fetchBookings, ha
     setConfirmationMessage("");
   };
 
-  // Confirm deletion logic
   const confirmDeleteBooking = async () => {
-    if (!bookingId) return; // Prevent unnecessary calls
+    if (!bookingId) return; 
 
     try {
       console.log("Delete clicked, bookingId:", bookingId);
+      setIsLoading(true);
 
       const response = await axios.delete(
         `${BASE_URL}/api/CabBooking/delete/${bookingId}`
@@ -47,7 +46,6 @@ const DeleteBooking = ({ bookingId, setBookingDetails, userId, fetchBookings, ha
       if (response.status === 200) {
         console.log("Booking deleted:", bookingId);
 
-        // Ensure state updates properly
         setBookingDetails((prevBookings) => 
           Array.isArray(prevBookings) 
             ? prevBookings.filter((booking) => booking.bookingId !== bookingId) 
@@ -58,27 +56,40 @@ const DeleteBooking = ({ bookingId, setBookingDetails, userId, fetchBookings, ha
         localStorage.removeItem(`bookingConfirmed-${userId}`);
 
 
-        if (handleToast) {
-          console.log("Calling handleToast for success message...");
-          handleToast(`Booking ${bookingId} deleted successfully!`, "success");
-      } else {
-          console.error("handleToast function is not available.");
-      }
-        if (typeof fetchBookings === "function") {
-          fetchBookings();
-        } 
-        navigate("/login");
+        toast.success(`Booking ${bookingId} deleted successfully!`, {
+          position: "top-right",
+          autoClose: 500, 
+          hideProgressBar: false,
+          closeOnClick: true,
+          pauseOnHover: true,
+          draggable: true,
+          style: {
+            minWidth: '300px',
+            fontSize: '16px',
+            zIndex: 9999
+          }
+        });
+
+        setTimeout(() => {
+          window.location.reload();
+        }, 501); 
       } else {
         throw new Error("Failed to delete the booking.");
       }
     } catch (error) {
       console.error("Error deleting the booking:", error);
-
-      toast.dismiss("deleteError");
       toast.error("Failed to delete the booking. Please try again later.", {
-        toastId: "deleteError",
         position: "top-right",
-        autoClose: 2000,
+        autoClose: 500,  
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+        style: {
+          minWidth: '300px',
+          fontSize: '16px',
+          zIndex: 9999
+        }
       });
     } finally {
       setIsLoading(false);

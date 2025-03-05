@@ -1,4 +1,12 @@
 
+input {
+  color: #000 !important; 
+  caret-color: #000 !important; 
+  background-color: #fff !important;
+  font-family: Arial, sans-serif !important;
+}
+
+
 .user-dashboard-header {
   position: fixed;
   height: 60px;
