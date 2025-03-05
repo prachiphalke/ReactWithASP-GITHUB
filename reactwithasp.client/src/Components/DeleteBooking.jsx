@@ -3,6 +3,7 @@ import axios from "axios";
 import { ToastContainer, toast } from "react-toastify"; 
 import "react-toastify/dist/ReactToastify.css"; 
 import { useNavigate } from "react-router-dom";
+import "../assets/styles/UserDashboard.css";
 
 
 
@@ -87,8 +88,8 @@ const DeleteBooking = ({ bookingId, setBookingDetails, userId, fetchBookings, ha
 
 
   return (
-    <div className="booking-card">
-      <button onClick={handleDeleteClick}>Delete</button>
+    <div className="booking-card1">
+      <button onClick={handleDeleteClick} className="delete-button-container">Delete</button>
       {showConfirm && (
         <div className="confirm-popup">
           <p>Are you sure you want to delete the booking?</p>

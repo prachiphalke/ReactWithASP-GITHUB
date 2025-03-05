@@ -2,10 +2,10 @@ import React, { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
-import { addDays, isSaturday, isSunday, startOfWeek, format } from "date-fns";
+import { addDays, isSaturday, isSunday, startOfWeek, format, isBefore, isAfter } from "date-fns";
 import axios from "axios";
-import 'react-toastify/dist/ReactToastify.css'; // Make sure the casing is exactly like this
-import ReactModal from "react-modal"; // Import React Modal
+import 'react-toastify/dist/ReactToastify.css';
+import ReactModal from "react-modal";
 import "../assets/styles/UserDashboard.css";
 import ReactSelect from 'react-select';
 import { Box, Typography } from '@mui/material';
@@ -23,16 +23,19 @@ const UserDashboard = () => {
     []
   );
 
+  // Calculate the next Monday and the start/end of the upcoming week
   const nextMonday = addDays(today, 8 - today.getDay());
   const nextWeekStart = startOfWeek(nextMonday, { weekStartsOn: 1 });
-  const nextWeekEnd = addDays(nextWeekStart, 4); // Friday of next week
+  const nextWeekEnd = addDays(nextWeekStart, 4);
 
+  // Calculate the cutoff time (5 PM on Friday of the current week)
   const cutoffTime = useMemo(() => {
     const cutoff = new Date(today);
-    cutoff.setDate(today.getDate() + (5 - today.getDay()));
-    cutoff.setHours(17, 0, 0, 0); // 5 PM Friday
+    cutoff.setDate(today.getDate() + (5 - today.getDay())); // Friday of the current week
+    cutoff.setHours(17, 0, 0, 0); // 5 PM
     return cutoff;
   }, [today]);
+
   const [startDate, setStartDate] = useState(null);
   const [endDate, setEndDate] = useState(null);
   const [shifts, setShifts] = useState([]);
@@ -41,20 +44,22 @@ const UserDashboard = () => {
   const [bookingDetails, setBookingDetails] = useState(null);
   const [shiftType] = useState("normal");
   const [loading, setLoading] = useState(false);
-  const [leaveDay, setLeaveDay] = useState(null); // State for the leave day
-  const [showModal, setShowModal] = useState(false); // Modal visibility
+  const [leaveDay, setLeaveDay] = useState(null);
+  const [showModal, setShowModal] = useState(false);
   const [bookingConfirmed, setBookingConfirmed] = useState(() => {
     const stored = localStorage.getItem(`bookingConfirmed-${userId}`);
-    return stored ? JSON.parse(stored) : false; // Default to false if not found
+    return stored ? JSON.parse(stored) : false;
   });
-  const [refreshKey, setRefreshKey] = useState(0);
+
   const [isLoading, setIsLoading] = useState(false);
   const [bookings, setBookings] = useState([]);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
     const savedBookingConfirmed = localStorage.getItem(`bookingConfirmed-${userId}`);
     setBookingConfirmed(savedBookingConfirmed ? JSON.parse(savedBookingConfirmed) : false);
   }, [userId]);
+
   const [lastBookingDate, setLastBookingDate] = useState(
     localStorage.getItem(`lastBookingDate-${userId}`)
       ? new Date(localStorage.getItem(`lastBookingDate-${userId}`))
@@ -64,7 +69,6 @@ const UserDashboard = () => {
   const userName = localStorage.getItem("username") || "User";
   console.log("Retrieved username:", userName);
 
-
   useEffect(() => {
     const fetchShifts = async () => {
       setLoading(true);
@@ -72,7 +76,7 @@ const UserDashboard = () => {
         const response = await axios.get(
           `${BASE_URL}/api/Shifts/get-normal-shifts`
         );
-        console.log("Fetched shifts:", response.data); // Debugging log
+        console.log("Fetched shifts:", response.data);
         setShifts(response.data);
       } catch (error) {
         console.error("Error fetching shifts:", error);
@@ -86,18 +90,10 @@ const UserDashboard = () => {
     fetchShifts();
   }, [shiftType]);
 
-  const handleShiftSelect = (shift) => {
+  const handleShiftSelect = (event) => {
+    const shift = shifts.find((s) => s.id === Number(event.target.value));
     setSelectedShift(shift);
-    console.log("Selected Shift:", selectedShift);
   };
-
-    const handleToast = (message, type) => {
-      if (type === "success") {
-        toast.success(message, { position: "top-right", autoClose: 1000 });
-      } else if (type === "error") {
-        toast.error(message, { position: "top-right", autoClose: 1000 });
-      }
-    };
 
   useEffect(() => {
     if (lastBookingDate && today >= nextWeekStart) {
@@ -106,71 +102,61 @@ const UserDashboard = () => {
     }
   }, [lastBookingDate, today, nextWeekStart, userId]);
 
+  // Filter available dates based on the criteria
   const filterAvailableDates = (date) => {
-    const isValidDay = !isSaturday(date) && !isSunday(date);
-    return date >= nextWeekStart &&
-      date <= nextWeekEnd &&
-      isValidDay &&
-      today < cutoffTime;
+    const isValidDay = !isSaturday(date) && !isSunday(date); // Block weekends
+    const isWithinNextWeek = date >= nextWeekStart && date <= nextWeekEnd; // Allow only upcoming week
+    const isBeforeCutoff = today.getDay() !== 6 && today.getDay() !== 0 && isBefore(today, cutoffTime); // Block after Friday 5 PM
+  
+    return isValidDay && isWithinNextWeek && isBeforeCutoff;
   };
-
+  
   const handleBooking = async () => {
     if (!startDate || !endDate || !selectedShift) {
       return setConfirmationMessage("All fields must be filled.");
     }
-
+  
     if (startDate >= endDate) {
       return setConfirmationMessage("End Date must be after Start Date.");
     }
-
+  
     const formattedLeaveDay = leaveDay && leaveDay.length > 0 ? leaveDay.join(', ') : "No leave selected";
     const payload = {
       userId,
-      shiftId: selectedShift.id,
       startDate: format(startDate, "yyyy-MM-dd"),
       endDate: format(endDate, "yyyy-MM-dd"),
+      shiftId: selectedShift.id,
       leaveDay: formattedLeaveDay,
-      bookingId: crypto.randomUUID()
+      shiftType: 0,
+      bookingId: crypto.randomUUID(),
     };
-    console.log('Payload:', payload);
+  
     try {
-      const response = await axios.post(
-        `${BASE_URL}/api/CabBooking/book-date-range`,
-        payload,
-        { headers: { "Content-Type": "application/json" } }
-      );
-
+      const response = await axios.post(`${BASE_URL}/api/CabBooking/book-date-range`, payload, {
+        headers: { "Content-Type": "application/json" },
+      });
+  
       if (response.data.success) {
+        // Format the shift timings correctly
+        const shiftTime = selectedShift.shiftTime 
+          ? selectedShift.shiftTime 
+          : `${format(new Date(selectedShift.startTime), "hh:mm a")} - ${format(new Date(selectedShift.endTime), "hh:mm a")}`;
+  
         const newBooking = {
-          id: crypto.randomUUID(), 
+          id: payload.bookingId,
           startDate: format(startDate, "yyyy-MM-dd"),
           endDate: format(endDate, "yyyy-MM-dd"),
-          shiftId: selectedShift?.id || null,
-          shift: selectedShift?.startTime && selectedShift?.endTime
-            ? `${format(new Date(selectedShift.startTime), "hh:mm a")} - ${format(new Date(selectedShift.endTime), "hh:mm a")}`
-            : "Not Available",
-          shiftTime: selectedShift?.shiftTime ? selectedShift.shiftTime : "Not Available",
-          leaveDay: leaveDay && Array.isArray(leaveDay) && leaveDay.length > 0
-            ? leaveDay.join(', ')
-            : "No leave selected",
-          status: response.data.status || "Confirmed",
+          shift: shiftTime, // Use the formatted shift time
+          leaveDay: formattedLeaveDay,
+          status: "Confirmed",
         };
-
-        setBookings((prevBookings) => [newBooking, ...prevBookings]);
+  
+        setBookings((prevBookings) => [...prevBookings, newBooking]);
         setBookingDetails(newBooking);
-        setRefreshKey(prev => prev + 1);
-
-        setLastBookingDate(new Date());
-        localStorage.setItem(`lastBookingDate-${userId}`, new Date().toISOString());
-        setConfirmationMessage(response.data.message);
+        setShowModal(true);
         setBookingConfirmed(true);
         localStorage.setItem(`bookingConfirmed-${userId}`, JSON.stringify(true));
-        setShowModal(true);
-
-        toast.success("Cab booked successfully!");
-
-
-        await fetchBookings();
+        localStorage.setItem(`lastBookingDate-${userId}`, new Date().toISOString());
       } else {
         setConfirmationMessage(response.data.message || "Booking failed. Please try again.");
       }
@@ -180,48 +166,46 @@ const UserDashboard = () => {
     }
   };
 
-  let hasShownNoBookingsToast = false; 
-
   const fetchBookings = async () => {
     setIsLoading(true);
     try {
-      const response = await axios.get(
-        `${BASE_URL}/api/CabBooking/listByUserId`,
-        { params: { userId } }
+      const response = await axios.get(`${BASE_URL}/api/CabBooking/listByUserId`, {
+        params: { userId },
+      });
 
-      );
-      if (response.status === 200 && response.data.length > 0) {
+      console.log("API Response:", response.data);
 
+      if (response.status === 200 && Array.isArray(response.data) && response.data.length > 0) {
         const uniqueBookings = Array.from(new Map(response.data.map(b => [b.id, b])).values());
-        const sortedBookings = uniqueBookings.sort((a, b) => new Date(b.date) - new Date(a.date));
+        const sortedBookings = uniqueBookings.sort((a, b) => new Date(b.startDate) - new Date(a.startDate));
 
-        setBookings([sortedBookings[0]]); 
-        setBookingDetails(sortedBookings[0]); 
-      }else {
-        if (!bookingDetails && bookings.length === 0 && !hasShownNoBookingsToast) {
-          toast.error("No bookings found.");
-          hasShownNoBookingsToast = true; // Set flag to true to avoid duplicate notifications
+        console.log("Sorted Bookings:", sortedBookings);
+
+        if (sortedBookings.length > 0) {
+          setBookings([sortedBookings[0]]);
+          setBookingDetails(sortedBookings[0]);
+        } else {
+          setBookingDetails(null);
         }
+      } else {
         setBookingDetails(null);
       }
     } catch (error) {
       console.error("Error fetching bookings:", error);
-      if (!hasShownNoBookingsToast) {
-        toast.error("Failed to fetch bookings.");
-        hasShownNoBookingsToast = true;
-      }
+      toast.error("Failed to fetch bookings.");
     } finally {
       setIsLoading(false);
     }
   };
-  
+
   useEffect(() => {
-    fetchBookings();
+    if (userId) {
+      fetchBookings();
+    }
   }, [userId]);
 
   return (
     <div>
-      <ToastContainer />
       <div className="user-dashboard-header">
         <div className="navbar-left-logo" onClick={() => navigate("/")}>BizMove</div>
         <div className="navbar-right">
@@ -233,190 +217,130 @@ const UserDashboard = () => {
       {loading && <div>Loading...</div>}
 
       <div className="dashboard-container">
+        <div className="booking-container">
+          <h2 className="heading2-tagg">Book Your Cab for Next Week</h2>
+          <h3 className="choose-tag">Welcome, {userName}!</h3>
 
-        <h2 className="heading2-tagg">Book Your Cab for Next Week</h2>
-        <h3 className="choose-tag">Choose Start & End Dates From the Dropdown Calendar</h3>
-        <div style={{ display: "flex", gap: "20px" }}>
-          <div className="calendar-picker">
-            <label htmlFor="start-date" style={{ display: "block", fontWeight: "bold" }} className="from-tag-user">From</label>
-            <DatePicker
-              selected={startDate || nextMonday}
-              onChange={(date) => setStartDate(date)}
-              minDate={nextWeekStart}
-              maxDate={nextWeekEnd}
-              filterDate={filterAvailableDates}
-              selectsStart
-              disabled={bookingConfirmed}
-              openToDate={nextMonday} 
-              popperPlacement="bottom-start"
-              calendarClassName="calendar-dropdown"
-           
-            />
-            {startDate && (
-              <div className="ui-selection">
-                <p className="selected-date-start">
-                  <strong>From:</strong> {format(startDate, 'yyyy-MM-dd')}
-                </p>
-              </div>
-            )}
-          </div>
+          <div className="UserDashboard-calendar-container">
 
-          <div className="date-picker">
-            <label htmlFor="end-date" style={{ display: "block", fontWeight: "bold" }} className="to-tag-user">To</label>
-            <DatePicker
-              selected={endDate}
-              onChange={(date) => setEndDate(date)}
-              minDate={startDate || nextWeekStart}
-              maxDate={nextWeekEnd}
-              filterDate={filterAvailableDates}
-              selectsEnd
-              disabled={bookingConfirmed}
-              openToDate={nextMonday}
-              popperPlacement="bottom-start"
-              calendarClassName="calendar-dropdown"
-            
-            />
-            {endDate && (
-              <div className="ui-selection">
-                <p><strong>To:</strong> {format(endDate, 'yyyy-MM-dd')}</p>
-              </div>
-            )}
-          </div>
-        </div>
-
-        <Box mb={4}>
-          <Typography variant="h6"><h6 className="user-leave-tag">Select Leave Day(s)</h6></Typography>
-          <ReactSelect
-            isMulti
-            options={[
-              { value: "Mon", label: "Monday" },
-              { value: "Tue", label: "Tuesday" },
-              { value: "Wed", label: "Wednesday" },
-              { value: "Thu", label: "Thursday" },
-              { value: "Fri", label: "Friday" },
-            ]}
-            value={leaveDay ? leaveDay.map(day => ({ value: day, label: day })) : []}
-            onChange={(selected) => setLeaveDay(selected ? selected.map(day => day.value) : [])}
-            placeholder="Select one or more leave days"
-            className="leave-drop-set"
-            isDisabled={bookingConfirmed}
-          />
-        </Box>
-
-        <Box mb={4}>
-          <div className="shift-dropdown-container">
-            <h3 className="shift-heading">Select Your Shift:</h3>
-            <select
-              className="shift-dropdown"
-              value={selectedShift?.id || ""}
-              disabled={bookingConfirmed}
-              onChange={(e) => {
-                const shift = shifts.find((shift) => shift.id === Number(e.target.value));
-                setSelectedShift(shift);
-                console.log("Selected shift:", shift);
-              }}
-            >
-              <option value="" disabled>Choose a shift</option>
-              {shifts.length > 0 ? (
-                shifts.map((shift) => {
-                  const formatTime = (dateTime) => {
-                    return new Date(dateTime).toLocaleTimeString("en-US", {
-                      hour: "2-digit",
-                      minute: "2-digit",
-                      hour12: true,
-                    });
-                  };
-
-                  return (
-                    <option key={shift.id} value={shift.id}>
-                      {formatTime(shift.startTime)} - {formatTime(shift.endTime)}
-                    </option>
-                  );
-                })
-              ) : (
-                <option disabled>No shifts available</option>
-              )}
-            </select>
-
-          </div>
-        </Box>
-        <button
-          onClick={handleBooking}
-          className="book-btn"
-          disabled={bookingConfirmed || !startDate || !endDate || !selectedShift || !!lastBookingDate || leaveDay}
-        >
-          Book Cab
-        </button>
-
-        <ReactModal
-          isOpen={showModal}
-          onRequestClose={() => setShowModal(false)}
-          contentLabel="Booking Confirmation"
-          className="modal-content"
-          overlayClassName="modal-overlay"
-        >
-          <div className="modal-header">
-            <h2>Booking Confirmation</h2>
-          </div>
-          <div className="modal-body">
-            <h3>Booking Details:</h3>
-            <p><strong>From:</strong> {bookingDetails?.startDate ? format(new Date(bookingDetails.startDate), "yyyy-MM-dd") : "N/A"}</p>
-            <p><strong>To:</strong> {bookingDetails?.endDate ? format(new Date(bookingDetails.endDate), "yyyy-MM-dd") : "N/A"}</p>
-            <p><strong>Shift:</strong>
-              {bookingDetails?.shiftId && shifts?.length > 0
-                ? (() => {
-                  const selectedShift = shifts.find(s => s.id === bookingDetails.shiftId);
-                  return selectedShift
-                    ? `${format(new Date(selectedShift.startTime), "hh:mm a")} - ${format(new Date(selectedShift.endTime), "hh:mm a")}`
-                    : "Shift Not Found";
-                })()
-                : "Not Available"}
-            </p>
-            <p><strong>Status:</strong> {bookingDetails?.status || "Pending"}</p>
-            <p><strong>Leave Day:</strong> {bookingDetails?.leaveDay || "No leave selected"}</p>
-          </div>
-          <div className="modal-footer">
-            <button onClick={() => setShowModal(false)} className="modal-close-btn">Close</button>
-          </div>
-        </ReactModal>
-
-        {confirmationMessage && <div className="confirmation-message">{confirmationMessage}</div>}
-
-        <div>
-          <div key={refreshKey} className="bookings-list">
-            {isLoading ? (
-              <p>Loading...</p>
-            ) : bookings.length > 0 ? (
-              bookings.map((booking) => (
-                <div key={booking.id} className="booking-card">
-                  <h3>Cab Booking</h3>
-                  <p><strong>Start Date:</strong> {booking.startDate ? format(new Date(booking.startDate), "yyyy-MM-dd") : "N/A"}</p>
-                  <p><strong>End Date:</strong> {booking.endDate ? format(new Date(booking.endDate), "yyyy-MM-dd") : "N/A"}</p>
-                  <p><strong>Shift Time:</strong> {booking?.shiftTime || "Not Available"}</p>
-                  <p><strong>Status:</strong> {booking.status}</p>
-                  <p><strong>Leave:</strong> {booking.leaveDay}</p>
-
-                  <DeleteBooking
-                    bookingId={booking.id || booking.bookingId} 
-                    setBookingDetails={setBookings}
-                    fetchBookings={() => {
-                      fetchBookings();
-                    }}
-                    userId={userId}
-                    handleToast={handleToast} 
-                  />
+            <div className="calendar-picker-group">
+              <label htmlFor="start-date" style={{ display: "block", fontWeight: 100 }} className="calendar-label from-label-user">From</label>
+              <DatePicker
+                selected={startDate || nextMonday}
+                onChange={(date) => setStartDate(date)}
+                minDate={nextWeekStart}
+                maxDate={nextWeekEnd}
+                filterDate={filterAvailableDates}
+                selectsStart
+                disabled={bookingConfirmed || isAfter(today, cutoffTime) || today.getDay() === 6 || today.getDay() === 0}
+                openToDate={nextMonday}
+                popperPlacement="bottom-start"
+                calendarClassName="calendar-dropdown"
+                className="calendar-input"
+              />
+              {startDate && (
+                <div className="selected-date-container">
+                  <p className="selected-date">
+                    <strong>From:</strong> {format(startDate, 'yyyy-MM-dd')}
+                  </p>
                 </div>
-              ))
-            ) : (
-              <p>No bookings found.</p>
-            )}
+              )}
+            </div>
+
+            <div className="calendar-picker-group">
+              <label htmlFor="end-date" style={{ display: "block", fontWeight: 100 }} className="calendar-label to-label-user">To</label>
+              <DatePicker
+                selected={endDate}
+                onChange={(date) => setEndDate(date)}
+                minDate={startDate || nextWeekStart}
+                maxDate={nextWeekEnd}
+                filterDate={filterAvailableDates}
+                selectsEnd
+                disabled={bookingConfirmed || isAfter(today, cutoffTime)}
+                openToDate={nextMonday}
+                popperPlacement="bottom-start"
+                calendarClassName="calendar-dropdown"
+                className="calendar-input"
+              />
+              {endDate && (
+                <div className="selected-date-container-user">
+                  <p className="selected-date"><strong>To:</strong> {format(endDate, 'yyyy-MM-dd')}</p>
+                </div>
+              )}
+            </div>
           </div>
 
+
+          <div className="leave-shift-container-user">
+            <Box mb={4} style={{ flex: 1}}>
+              <Typography variant="h6">
+                <h6 className="user-leave-tag">Select Leave Day(s)</h6>
+              </Typography>
+              <ReactSelect
+                isMulti
+                options={[
+                  { value: "Mon", label: "Monday" },
+                  { value: "Tue", label: "Tuesday" },
+                  { value: "Wed", label: "Wednesday" },
+                  { value: "Thu", label: "Thursday" },
+                  { value: "Fri", label: "Friday" },
+                  { value: "N/A", label: "No Leave"}
+                ]}
+                value={leaveDay ? leaveDay.map(day => ({ value: day, label: day })) : []}
+                onChange={(selected) => setLeaveDay(selected ? selected.map(day => day.value) : [])}
+                placeholder="Select one or more leave days"
+                className="leave-drop-set-user"
+                isDisabled={!startDate || !endDate || bookingConfirmed || isAfter(today, cutoffTime)}
+              />
+            </Box>
+
+            {/* Shift Dropdown */}
+            <Box mb={4} style={{ flex: 1 }}>
+              <div className="shift-dropdown-container">
+                <h3 className="shift-heading-user">Select Shift:</h3>
+                <select
+                  value={selectedShift?.id || ""}
+                  onChange={(e) => {
+                    const shift = shifts.find((shift) => shift.id === Number(e.target.value));
+                    setSelectedShift(shift);
+                    console.log("Selected shift:", shift);
+                  }}
+                  className="choose-shift-user"
+                  disabled={!leaveDay || leaveDay.length === 0 || bookingConfirmed || isAfter(today, cutoffTime)} 
+                >
+                  <option value="" disabled>{shifts.length > 0 ? "Choose a shift" : "No shifts available"}</option>
+                  {shifts.length > 0 &&
+                    shifts.map((shift) => {
+                      const formatTime = (dateTime) => {
+                        return new Date(dateTime).toLocaleTimeString("en-US", {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                          hour12: true,
+                        });
+                      };
+                      return (
+                        <option key={shift.id} value={shift.id}>
+                          {formatTime(shift.startTime)} - {formatTime(shift.endTime)}
+                        </option>
+                      );
+                    })}
+                </select>
+              </div>
+            </Box>
+          </div>
+          <button
+            onClick={handleBooking}
+            className="book-btn-user"
+            disabled={bookingConfirmed || isAfter(today, cutoffTime) || today.getDay() === 6 || today.getDay() === 0}
+
+          >
+            Book
+          </button>
         </div>
-        <div className="main">
-         
+
+        <div className="criteria-container">
           <div className="bg-blue-600 text-white p-4 mb-6 text-center rounded">
-            <strong><mark>Important Booking Criteria</mark></strong>
+            <strong>Important Booking Criteria</strong>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div className="text-sm text-gray-700 space-y-4">
@@ -426,6 +350,64 @@ const UserDashboard = () => {
               <p><strong>🛑 No Past Dates:</strong> Previous dates are not available for selection.</p>
             </div>
           </div>
+        </div>
+
+        <ReactModal
+  isOpen={showModal}
+  onRequestClose={() => {
+    setShowModal(false);
+    fetchBookings();
+  }}
+  contentLabel="Booking Confirmation"
+  className="modal-content"
+  overlayClassName="modal-overlay"
+>
+  <div className="modal-header">
+    <h2>Booking Confirmation</h2>
+  </div>
+  <div className="modal-body">
+    <h3>Booking Details:</h3>
+    <p><strong>From:</strong> {bookingDetails?.startDate}</p>
+    <p><strong>To:</strong> {bookingDetails?.endDate}</p>
+    <p><strong>Shift:</strong> {bookingDetails?.shift}</p>
+    <p><strong>Leave Day:</strong> {bookingDetails?.leaveDay || "No leave selected"}</p>
+  </div>
+  <div className="modal-footer">
+    <button onClick={() => {
+      setShowModal(false);
+      fetchBookings();
+    }} className="modal-close-btn">Close</button>
+  </div>
+</ReactModal>
+
+        {confirmationMessage && <div className="confirmation-message">{confirmationMessage}</div>}
+
+        <div>
+          <div className="bookings-list">
+            {isLoading ? (
+              <p>Loading...</p>
+            ) : bookings.length > 0 ? (
+              bookings.map((booking) => (
+                <div key={booking.id} className="booking-card">
+                  <h3>Cab Booking</h3>
+                  <p><strong>Start Date:</strong> {bookingDetails?.startDate?.split("T")[0] || "Not Available"}</p>
+                  <p><strong>End Date:</strong> {bookingDetails?.endDate?.split("T")[0] || "Not Available"}</p>
+                  <p><strong>Shift:</strong> {bookingDetails?.shiftTime || "Not Available"}</p>
+                  <p><strong>Status:</strong> {booking.status}</p>
+                  <p><strong>Leave:</strong> {booking.leaveDay}</p>
+                  <DeleteBooking className="delete-button-container"
+                    bookingId={booking.bookingId}
+                    userId={booking.userId}
+                    setBookingDetails={setBookingDetails}
+                    fetchBookings={fetchBookings}
+                  />
+                </div>
+              ))
+            ) : (
+              <p>No bookings found.</p>
+            )}
+          </div>
+          <ToastContainer />
         </div>
       </div>
     </div>
