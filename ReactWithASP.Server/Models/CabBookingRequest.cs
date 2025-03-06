@@ -14,7 +14,7 @@ namespace ReactWithASP.Server.Models
         public DateTime EndDate { get; set; }    // Use DateTime here
         public string LeaveDay { get; set; }  // Add leave status field
 
-        public int ShiftType { get; set; }  // ShiftType to represent Normal Shift (0) or IT Shift (1)
+        public int ShiftType { get; set; }  
 
     }
 }

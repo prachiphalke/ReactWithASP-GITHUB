@@ -53,7 +53,7 @@ namespace ReactWithASP.Server.CQRS.Commands.Login
                     return null; // Incorrect role selected
                 }
 
-                string shiftType = user.ShiftType == ShiftType.IT ? "IT" : "Normal";
+                string shiftType = user.ShiftType == ShiftType.Support_Rotational_Shifts ? "IT" : "Normal";
 
                 return new LoginResponse
                 {

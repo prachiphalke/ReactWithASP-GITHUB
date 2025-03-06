@@ -21,7 +21,7 @@ namespace ReactWithASP.Server.Data
                 var mobileNumber = "1234567890";
                 var address = "123 Admin Lane, Downtown City";
                 var nodalPoint = "Yellow Blossom";
-                var shiftType = ShiftType.Normal; // Default shift category for admin
+                var shiftType = ShiftType.Standard_Shifts; // Default shift category for admin
 
                 try
                 {

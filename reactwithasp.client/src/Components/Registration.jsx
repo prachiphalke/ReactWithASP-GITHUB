@@ -6,8 +6,8 @@ import { Alert, AlertTitle, Snackbar, CircularProgress } from '@mui/material';
 const BASE_URL = 'http://localhost:5182';
 const Registration = () => {
   const shiftCategories = [
-    { id: 'normal', name: 'Normal Shift' },
-    { id: 'IT', name: 'IT Shift' },
+    { id: 'normal', name: 'Standard Shifts' },
+    { id: 'IT', name: 'Support Rotational Shifts' },
   ];
   const navigate = useNavigate();
   const [formData, setFormData] = useState({

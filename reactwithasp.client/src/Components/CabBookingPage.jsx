@@ -57,7 +57,7 @@ const CabBookingPage = () => {
         booking.user = booking.userName || await fetchUserName(booking.userId) || "Unknown"; 
         booking.leaveDay = booking.leaveDay || "No leave request";
       
-        booking.shiftType = booking.shiftType === 1 ? "IT Shift" : "Normal Shift";
+        booking.shiftType = booking.shiftType === 1 ? "Support Rotational Shifts" : "Standard Shifts";
         booking.shiftTime = booking.shiftTime || "Not specified";
       }
   
@@ -120,7 +120,7 @@ const CabBookingPage = () => {
         "Mobile Number": booking.mobileNumber || "Not provided",
         Status: booking.status,
         "Leave Request": booking.leaveDay || "No leave request",
-        "Shift Type": booking.shiftType || "Normal Shift",
+        "Shift Type": booking.shiftType || "Standard Shifts",
         "Shift Time": booking.shiftTime || "Not specified",
       });
       return acc;

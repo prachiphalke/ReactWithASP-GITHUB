@@ -115,7 +115,7 @@ namespace ReactWithASP.Server.Repository.Implementation
                     MobileNumber = u.MobileNumber,
                     Address = u.Address,
                     NodalPoint = u.NodalPoint,
-                    ShiftType = u.ShiftType == ShiftType.IT ? "IT Shift" : "Non-IT Shift"
+                    ShiftType = u.ShiftType == ShiftType.Support_Rotational_Shifts ? "Standard Shifts" : "Support Rotational Shifts"
                 })
                 .ToListAsync();
 
@@ -129,7 +129,7 @@ namespace ReactWithASP.Server.Repository.Implementation
                     MobileNumber = u.MobileNumber,
                     Address = u.Address,
                     NodalPoint = u.NodalPoint,
-                    ShiftType = u.ShiftType == ShiftType.IT ? "IT Shift" : "Non-IT Shift"
+                    ShiftType = u.ShiftType == ShiftType.Support_Rotational_Shifts ? "Standard Shifts" : "Support Rotational Shifts"
                 })
                 .ToListAsync();
 
@@ -143,7 +143,7 @@ namespace ReactWithASP.Server.Repository.Implementation
                     MobileNumber = u.MobileNumber,
                     Address = u.Address,
                     NodalPoint = u.NodalPoint,
-                    ShiftType = u.ShiftType == ShiftType.IT ? "IT Shift" : "Non-IT Shift"
+                    ShiftType = u.ShiftType == ShiftType.Support_Rotational_Shifts ? "Standard Shifts" : "Support Rotational Shifts"
                 })
                 .ToListAsync();
 
