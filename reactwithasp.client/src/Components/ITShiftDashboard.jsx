@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import DatePicker from "react-datepicker";
@@ -112,17 +113,17 @@ const ITDashboard = () => {
       (booking) =>
         isSameDay(new Date(booking.startDate), date) ||
         isSameDay(new Date(booking.endDate), date)
-    );
-
+    ); 
+  
     return !isAfterCutoff && !isPastDate && !isWeekend && isInNextWeek && !isAlreadyBooked;
   };
 
   const handleBookingTypeChange = (selectedOption) => {
     setIsSingleDayBooking(selectedOption.value === "single-day");
-
+  
     if (selectedOption.value === "single-day") {
       setStartDate(nextMonday);
-      setEndDate(nextMonday);
+      setEndDate(null); // Keep endDate blank for single-day bookings
     } else if (selectedOption.value === "weekly") {
       setStartDate(nextWeekStart);
       setEndDate(nextWeekEnd);
@@ -133,27 +134,22 @@ const ITDashboard = () => {
     if (isAfter(today, cutoffTime)) {
       return setConfirmationMessage("Booking is closed after 5 PM on Friday.");
     }
-
+  
     if (!startDate || !selectedShift) {
       return setConfirmationMessage("All fields must be filled.");
     }
-
-    // For single-day bookings, ensure startDate and endDate are the same
-    if (isSingleDayBooking && !isSameDay(startDate, endDate)) {
-      return setConfirmationMessage("Start and End Date must be the same for Single-Day booking.");
-    }
-
+  
     const formattedLeaveDay = leaveDay && leaveDay.length > 0 ? leaveDay.join(', ') : "No leave selected";
     const payload = {
       userId,
       startDate: format(startDate, "yyyy-MM-dd"),
-      endDate: format(endDate, "yyyy-MM-dd"),
+      endDate: format(isSingleDayBooking ? startDate : endDate, "yyyy-MM-dd"), // Ensure endDate is same as startDate for single-day bookings
       shiftId: selectedShift.id,
       leaveDay: formattedLeaveDay,
       shiftType: 0,
       bookingId: crypto.randomUUID(),
     };
-
+  
     try {
       const response = await axios.post(
         isSingleDayBooking
@@ -161,17 +157,17 @@ const ITDashboard = () => {
           : `${BASE_URL}/api/CabBooking/book-date-range`, // Weekly booking endpoint
         payload
       );
-
+  
       if (response.data.success) {
         const newBooking = {
           id: payload.bookingId,
           startDate: format(startDate, "yyyy-MM-dd"),
-          endDate: format(endDate, "yyyy-MM-dd"),
+          endDate: format(isSingleDayBooking ? startDate : endDate, "yyyy-MM-dd"), // Ensure endDate is same as startDate for single-day bookings
           shift: `${format(new Date(selectedShift.startTime), "hh:mm a")} - ${format(new Date(selectedShift.endTime), "hh:mm a")}`,
           leaveDay: formattedLeaveDay,
           status: "Confirmed",
         };
-
+  
         setBookings((prevBookings) => [...prevBookings, newBooking]);
         setBookingDetails(newBooking);
         setShowModal(true);
@@ -186,29 +182,32 @@ const ITDashboard = () => {
       setConfirmationMessage("Booking failed. Please try again.");
     }
   };
+
   const fetchBookings = async () => {
     setIsLoading(true);
     try {
       const response = await axios.get(`${BASE_URL}/api/CabBooking/listByUserId`, {
         params: { userId },
       });
-
-      console.log("API Response:", response.data);
-
+  
       if (response.status === 200 && Array.isArray(response.data) && response.data.length > 0) {
         const uniqueBookings = Array.from(new Map(response.data.map(b => [b.id, b])).values());
         const sortedBookings = uniqueBookings.sort((a, b) => new Date(b.startDate) - new Date(a.startDate));
-
-        console.log("Sorted Bookings:", sortedBookings);
-
+  
         if (sortedBookings.length > 0) {
           setBookings([sortedBookings[0]]);
           setBookingDetails(sortedBookings[0]);
         } else {
           setBookingDetails(null);
+          setBookingConfirmed(false); // Reset booking confirmation
+          localStorage.removeItem(`bookingConfirmed-${userId}`);
+          localStorage.removeItem(`lastBookingDate-${userId}`);
         }
       } else {
         setBookingDetails(null);
+        setBookingConfirmed(false); // Reset booking confirmation
+        localStorage.removeItem(`bookingConfirmed-${userId}`);
+        localStorage.removeItem(`lastBookingDate-${userId}`);
       }
     } catch (error) {
       console.error("Error fetching bookings:", error);
@@ -223,6 +222,14 @@ const ITDashboard = () => {
       fetchBookings();
     }
   }, [userId]);
+
+  const handleDeleteSuccess = (deletedBookingId) => {
+    setBookings((prevBookings) =>
+      prevBookings.filter((booking) => booking.bookingId !== deletedBookingId)
+    );
+    setBookingDetails(null);
+    setBookingConfirmed(false);
+  };
 
   return (
     <div>
@@ -267,7 +274,7 @@ const ITDashboard = () => {
                   maxDate={nextWeekEnd}
                   filterDate={filterAvailableDates}
                   selectsStart
-                  disabled={bookingConfirmed || isAfter(today, cutoffTime)} // Disable after cutoff
+                  disabled={bookingConfirmed || isAfter(today, cutoffTime)} // Disable after booking
                   openToDate={nextMonday}
                   popperPlacement="bottom-start"
                   className="booking-date-picker"
@@ -283,7 +290,7 @@ const ITDashboard = () => {
                   maxDate={nextWeekEnd}
                   filterDate={filterAvailableDates}
                   selectsEnd
-                  disabled={isSingleDayBooking || bookingConfirmed || isAfter(today, cutoffTime)} // Disable after cutoff
+                  disabled={isSingleDayBooking || bookingConfirmed || isAfter(today, cutoffTime)} // Disable for single-day bookings
                   openToDate={nextMonday}
                   popperPlacement="bottom-start"
                   className="booking-date-picker"
@@ -302,13 +309,13 @@ const ITDashboard = () => {
                     { value: "Wed", label: "Wednesday" },
                     { value: "Thu", label: "Thursday" },
                     { value: "Fri", label: "Friday" },
-                    { value: "N/A", label: "No Leave" }
+                    { value: "N/A", label: "No Leave"}
                   ]}
                   value={leaveDay ? leaveDay.map(day => ({ value: day, label: day })) : []}
                   onChange={(selected) => setLeaveDay(selected ? selected.map(day => day.value) : [])}
                   placeholder="Select one or more leave days"
                   className="leave-dropdown"
-                  isDisabled={!startDate || !endDate || bookingConfirmed || isAfter(today, cutoffTime)}
+                  isDisabled={!startDate || bookingConfirmed || isAfter(today, cutoffTime)}
                 />
               </div>
 
@@ -346,7 +353,7 @@ const ITDashboard = () => {
             <button
               onClick={handleBooking}
               className="book-btn"
-              disabled={bookingConfirmed || !startDate || !selectedShift || !!lastBookingDate || isAfter(today, cutoffTime)}
+              disabled={bookingConfirmed || !startDate || !selectedShift || !!lastBookingDate || isAfter(today, cutoffTime)} // Disable after booking
             >
               Book
             </button>
@@ -397,12 +404,10 @@ const ITDashboard = () => {
                   <p><strong>Status:</strong> {booking.status}</p>
                   <p><strong>Leave:</strong> {booking.leaveDay}</p>
                   <DeleteBooking
-                    className="delete-button-container"
                     bookingId={booking.bookingId}
                     userId={booking.userId}
-                    setBookingDetails={setBookingDetails}
+                    onDeleteSuccess={handleDeleteSuccess}
                     fetchBookings={fetchBookings}
-                    toast={toast}
                   />
                 </div>
               ))
@@ -410,34 +415,20 @@ const ITDashboard = () => {
               <p>No bookings found.</p>
             )}
           </div>
-
-        
           <div className="criteria-container">
-          <div className="bg-blue-600 text-white p-4 mb-6 text-center rounded">
-            <strong>Important Booking Criteria</strong>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-            <div className="text-sm text-gray-700 space-y-4">
-              <p><strong>✅ Weekdays Only:</strong> Bookings are allowed from Monday to Friday of the upcoming week.</p>
-              <p><strong>⏳ Deadline:</strong> Booking will close at 5 PM on Friday.</p>
-              <p><strong>🚫 No Weekends:</strong> Saturday and Sunday are blocked for booking.</p>
-              <p><strong>🛑 No Past Dates:</strong> Previous dates are not available for selection.</p>
+            <div className="bg-blue-600 text-white p-4 mb-6 text-center rounded">
+              <strong>Important Booking Criteria</strong>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <div className="text-sm text-gray-700 space-y-4">
+                <p><strong>✅ Weekdays Only:</strong> Bookings are allowed from Monday to Friday of the upcoming week.</p>
+                <p><strong>⏳ Deadline:</strong> Booking will close at 5 PM on Friday.</p>
+                <p><strong>🚫 No Weekends:</strong> Saturday and Sunday are blocked for booking.</p>
+                <p><strong>🛑 No Past Dates:</strong> Previous dates are not available for selection.</p>
+              </div>
             </div>
           </div>
-        </div>
-
-          <ToastContainer 
-          position="top-right"
-          autoClose={10000}
-          hideProgressBar={false}
-          newestOnTop={false}
-          closeOnClick
-          rtl={false}
-          pauseOnFocusLoss
-          draggable
-          pauseOnHover
-          theme="light"
-          />
+          <ToastContainer />
         </div>
       </div>
     </div>
