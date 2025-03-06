@@ -4,17 +4,18 @@ import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import { addDays, isSaturday, isSunday, startOfWeek, format, isBefore, isAfter } from "date-fns";
 import axios from "axios";
-import 'react-toastify/dist/ReactToastify.css';
+import "react-toastify/dist/ReactToastify.css";
 import ReactModal from "react-modal";
 import "../assets/styles/UserDashboard.css";
-import ReactSelect from 'react-select';
-import { Box, Typography } from '@mui/material';
+import ReactSelect from "react-select";
+import { Box, Typography } from "@mui/material";
 import DeleteBooking from "./DeleteBooking";
 import { ToastContainer, toast } from "react-toastify";
 
-ReactModal.setAppElement('#root');
+ReactModal.setAppElement("#root");
 
-const BASE_URL = 'http://localhost:5182';
+const BASE_URL = "http://localhost:5182";
+
 const UserDashboard = () => {
   const navigate = useNavigate();
   const today = useMemo(() => new Date(), []);
@@ -23,14 +24,16 @@ const UserDashboard = () => {
     []
   );
 
+  // Calculate the next Monday and the start/end of the upcoming week
   const nextMonday = addDays(today, 8 - today.getDay());
   const nextWeekStart = startOfWeek(nextMonday, { weekStartsOn: 1 });
   const nextWeekEnd = addDays(nextWeekStart, 4);
 
+  // Calculate the cutoff time (5 PM on Friday of the current week)
   const cutoffTime = useMemo(() => {
     const cutoff = new Date(today);
-    cutoff.setDate(today.getDate() + (5 - today.getDay()));
-    cutoff.setHours(17, 0, 0, 0);
+    cutoff.setDate(today.getDate() + (5 - today.getDay())); // Friday of the current week
+    cutoff.setHours(17, 0, 0, 0); // 5 PM
     return cutoff;
   }, [today]);
 
@@ -100,11 +103,11 @@ const UserDashboard = () => {
     }
   }, [lastBookingDate, today, nextWeekStart, userId]);
 
+  // Filter available dates based on the criteria
   const filterAvailableDates = (date) => {
-    const isValidDay = !isSaturday(date) && !isSunday(date);
-    const isWithinNextWeek = date >= nextWeekStart && date <= nextWeekEnd;
-    const isBeforeCutoff = today.getDay() !== 6 && today.getDay() !== 0 && isBefore(today, cutoffTime);
-
+    const isValidDay = !isSaturday(date) && !isSunday(date); // Block weekends
+    const isWithinNextWeek = date >= nextWeekStart && date <= nextWeekEnd; // Allow only upcoming week
+    const isBeforeCutoff = today.getDay() !== 6 && today.getDay() !== 0 && isBefore(today, cutoffTime); // Block after Friday 5 PM
     return isValidDay && isWithinNextWeek && isBeforeCutoff;
   };
 
@@ -117,7 +120,7 @@ const UserDashboard = () => {
       return setConfirmationMessage("End Date must be after Start Date.");
     }
 
-    const formattedLeaveDay = leaveDay && leaveDay.length > 0 ? leaveDay.join(', ') : "No leave selected";
+    const formattedLeaveDay = leaveDay && leaveDay.length > 0 ? leaveDay.join(", ") : "No leave selected";
     const payload = {
       userId,
       startDate: format(startDate, "yyyy-MM-dd"),
@@ -172,7 +175,7 @@ const UserDashboard = () => {
       console.log("API Response:", response.data);
 
       if (response.status === 200 && Array.isArray(response.data) && response.data.length > 0) {
-        const uniqueBookings = Array.from(new Map(response.data.map(b => [b.id, b])).values());
+        const uniqueBookings = Array.from(new Map(response.data.map((b) => [b.id, b])).values());
         const sortedBookings = uniqueBookings.sort((a, b) => new Date(b.startDate) - new Date(a.startDate));
 
         console.log("Sorted Bookings:", sortedBookings);
@@ -200,6 +203,15 @@ const UserDashboard = () => {
     }
   }, [userId]);
 
+  const handleDeleteSuccess = (deletedBookingId) => {
+    setBookings((prevBookings) => prevBookings.filter((booking) => booking.id !== deletedBookingId));
+    setBookingConfirmed(false); 
+    setStartDate(null); 
+    setEndDate(null); 
+    setSelectedShift(null); 
+    setLeaveDay(null); 
+  };
+
   return (
     <div>
       <div className="user-dashboard-header">
@@ -218,7 +230,6 @@ const UserDashboard = () => {
           <h3 className="choose-tag">Welcome, {userName}!</h3>
 
           <div className="UserDashboard-calendar-container">
-
             <div className="calendar-picker-group">
               <label htmlFor="start-date" style={{ display: "block", fontWeight: 100 }} className="calendar-label from-label-user">From</label>
               <DatePicker
@@ -237,7 +248,7 @@ const UserDashboard = () => {
               {startDate && (
                 <div className="selected-date-container">
                   <p className="selected-date">
-                    <strong>From:</strong> {format(startDate, 'yyyy-MM-dd')}
+                    <strong>From:</strong> {format(startDate, "yyyy-MM-dd")}
                   </p>
                 </div>
               )}
@@ -260,12 +271,11 @@ const UserDashboard = () => {
               />
               {endDate && (
                 <div className="selected-date-container-user">
-                  <p className="selected-date"><strong>To:</strong> {format(endDate, 'yyyy-MM-dd')}</p>
+                  <p className="selected-date"><strong>To:</strong> {format(endDate, "yyyy-MM-dd")}</p>
                 </div>
               )}
             </div>
           </div>
-
 
           <div className="leave-shift-container-user">
             <Box mb={4} style={{ flex: 1 }}>
@@ -280,10 +290,10 @@ const UserDashboard = () => {
                   { value: "Wed", label: "Wednesday" },
                   { value: "Thu", label: "Thursday" },
                   { value: "Fri", label: "Friday" },
-                  { value: "N/A", label: "No Leave" }
+                  { value: "N/A", label: "No Leave" },
                 ]}
-                value={leaveDay ? leaveDay.map(day => ({ value: day, label: day })) : []}
-                onChange={(selected) => setLeaveDay(selected ? selected.map(day => day.value) : [])}
+                value={leaveDay ? leaveDay.map((day) => ({ value: day, label: day })) : []}
+                onChange={(selected) => setLeaveDay(selected ? selected.map((day) => day.value) : [])}
                 placeholder="Select one or more leave days"
                 className="leave-drop-set-user"
                 isDisabled={!startDate || !endDate || bookingConfirmed || isAfter(today, cutoffTime)}
@@ -298,7 +308,6 @@ const UserDashboard = () => {
                   onChange={(e) => {
                     const shift = shifts.find((shift) => shift.id === Number(e.target.value));
                     setSelectedShift(shift);
-                    console.log("Selected shift:", shift);
                   }}
                   className="choose-shift-user"
                   disabled={!leaveDay || leaveDay.length === 0 || bookingConfirmed || isAfter(today, cutoffTime)}
@@ -323,11 +332,11 @@ const UserDashboard = () => {
               </div>
             </Box>
           </div>
+
           <button
             onClick={handleBooking}
             className="book-btn-user"
             disabled={bookingConfirmed || isAfter(today, cutoffTime) || today.getDay() === 6 || today.getDay() === 0}
-
           >
             Book
           </button>
@@ -354,10 +363,15 @@ const UserDashboard = () => {
             <p><strong>Leave Day:</strong> {bookingDetails?.leaveDay || "No leave selected"}</p>
           </div>
           <div className="modal-footer">
-            <button onClick={() => {
-              setShowModal(false);
-              fetchBookings();
-            }} className="modal-close-btn">Close</button>
+            <button
+              onClick={() => {
+                setShowModal(false);
+                fetchBookings();
+              }}
+              className="modal-close-btn"
+            >
+              Close
+            </button>
           </div>
         </ReactModal>
 
@@ -376,11 +390,12 @@ const UserDashboard = () => {
                   <p><strong>Shift:</strong> {bookingDetails?.shiftTime || "Not Available"}</p>
                   <p><strong>Status:</strong> {booking.status}</p>
                   <p><strong>Leave:</strong> {booking.leaveDay}</p>
-                  <DeleteBooking className="delete-button-container"
+                  <DeleteBooking
                     bookingId={booking.bookingId}
                     userId={booking.userId}
                     setBookingDetails={setBookingDetails}
                     fetchBookings={fetchBookings}
+                    onDeleteSuccess={() => handleDeleteSuccess(booking.id)}
                   />
                 </div>
               ))
@@ -390,23 +405,23 @@ const UserDashboard = () => {
           </div>
 
           <div className="criteria-container">
-          <div className="bg-blue-600 text-white p-4 mb-6 text-center rounded">
-            <strong>Important Booking Criteria</strong>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-            <div className="text-sm text-gray-700 space-y-4">
-              <p><strong>✅ Weekdays Only:</strong> Bookings are allowed from Monday to Friday of the upcoming week.</p>
-              <p><strong>⏳ Deadline:</strong> Booking will close at 5 PM on Friday.</p>
-              <p><strong>🚫 No Weekends:</strong> Saturday and Sunday are blocked for booking.</p>
-              <p><strong>🛑 No Past Dates:</strong> Previous dates are not available for selection.</p>
+            <div className="bg-blue-600 text-white p-4 mb-6 text-center rounded">
+              <strong>Important Booking Criteria</strong>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <div className="text-sm text-gray-700 space-y-4">
+                <p><strong>✅ Weekdays Only:</strong> Bookings are allowed from Monday to Friday of the upcoming week.</p>
+                <p><strong>⏳ Deadline:</strong> Booking will close at 5 PM on Friday.</p>
+                <p><strong>🚫 No Weekends:</strong> Saturday and Sunday are blocked for booking.</p>
+                <p><strong>🛑 No Past Dates:</strong> Previous dates are not available for selection.</p>
+              </div>
             </div>
           </div>
         </div>
-
-          <ToastContainer />
-        </div>
       </div>
+      <ToastContainer />
     </div>
   );
 };
+
 export default UserDashboard;
