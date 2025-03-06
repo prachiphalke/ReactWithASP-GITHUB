@@ -114,13 +114,14 @@ const CabBookingPage = () => {
       }
       acc[shiftKey].push({
         "Sr No": acc[shiftKey].length + 1, 
+        "Shift Type": booking.shiftType,
         "Booking Date": `${formatDate(booking.startDate)} - ${formatDate(booking.endDate)}`,
         User: booking.user,
         Address: booking.address || "Not provided",
         "Mobile Number": booking.mobileNumber || "Not provided",
         Status: booking.status,
         "Leave Request": booking.leaveDay || "No leave request",
-        "Shift Type": booking.shiftType || "Standard Shifts",
+       
         "Shift Time": booking.shiftTime || "Not specified",
       });
       return acc;
@@ -188,13 +189,13 @@ const CabBookingPage = () => {
                 <tr>
                   <th>Sr No</th>
                   <th>Booking Date</th>
-                  <th>Shift</th>
+                  <th>Shift Type</th>
                   <th>User</th>
                   <th>Address</th>
                   <th>Mobile Number</th>
                   <th>Status</th>
                   <th>Leave Request</th>
-                  <th>Shift Type</th>
+                
                   <th>Shift Time</th>
                 </tr>
               </thead>
@@ -210,7 +211,7 @@ const CabBookingPage = () => {
         <td>{booking.mobileNumber || "Not provided"}</td>
         <td className={`status ${booking.status.toLowerCase()}`}>{booking.status}</td>
         <td>{booking.leaveDay || "No leave request"}</td>
-        <td>{booking.shiftType}</td>
+       
         <td>{booking.shiftTime !== "Not specified" ? booking.shiftTime : "N/A"}</td>
       </tr>
     ))
