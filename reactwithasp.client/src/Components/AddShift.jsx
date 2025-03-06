@@ -161,7 +161,7 @@ const AddShift = () => {
                 <div className="shift-list-container">
                     <h3>Available Shifts</h3>
                     <div className="shift-column">
-                        <h4>Standard Shifts</h4>
+                        <h4 className='standard-shift-tag'>Standard Shifts</h4>
                         <ul>
                             {normalShifts.map(({ id, startTime, endTime }) => (
                                 <li key={id}>
@@ -175,7 +175,7 @@ const AddShift = () => {
                         </ul>
                     </div>
                     <div className="shift-column">
-                        <h4>Support Rotational Shifts</h4>
+                        <h4 className='support-rotational-tag'>Support Rotational Shifts</h4>
                         <ul>
                             {itShifts.map(({ id, startTime, endTime }) => (
                                 <li key={id}>
