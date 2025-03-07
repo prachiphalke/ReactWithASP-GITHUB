@@ -29,41 +29,41 @@ namespace ReactWithASP.Server.Data
         {
             base.OnModelCreating(modelBuilder);
 
-            // Seed shifts with logging
+          
             modelBuilder.Entity<Shift>().HasData(
-            // Adding Normal Shifts
-            // Normal Shifts
+            
+          
             new Shift { Id = 1, ShiftType = "Normal", StartTime = new DateTime(2024, 1, 1, 10, 0, 0), EndTime = new DateTime(2024, 1, 1, 19, 0, 0) },
             new Shift { Id = 2, ShiftType = "Normal", StartTime = new DateTime(2024, 1, 1, 12, 0, 0), EndTime = new DateTime(2024, 1, 1, 21, 0, 0) },
             new Shift { Id = 3, ShiftType = "Normal", StartTime = new DateTime(2024, 1, 1, 16, 0, 0), EndTime = new DateTime(2024, 1, 1, 1, 0, 0) },
             new Shift { Id = 4, ShiftType = "Normal", StartTime = new DateTime(2024, 1, 1, 18, 0, 0), EndTime = new DateTime(2024, 1, 1, 3, 0, 0) },
 
-            // IT Shifts
+           
             new Shift { Id = 5, ShiftType = "IT", StartTime = new DateTime(2024, 1, 1, 22, 0, 0), EndTime = new DateTime(2024, 1, 1, 8, 0, 0) },
             new Shift { Id = 6, ShiftType = "IT", StartTime = new DateTime(2024, 1, 1, 0, 0, 0), EndTime = new DateTime(2024, 1, 1, 9, 0, 0) }
             );
 
             _logger.LogInformation("Seed data for shifts completed.");
 
-            // Configure the User-Locality relationship
+           
 
             modelBuilder.Entity<CabBooking>()
                 .HasOne(cb => cb.Shift)
                 .WithMany()
                 .HasForeignKey(cb => cb.ShiftId)
-                .OnDelete(DeleteBehavior.Restrict); // or DeleteBehavior.NoAction
+                .OnDelete(DeleteBehavior.Restrict); 
 
             modelBuilder.Entity<CabBooking>()
                 .HasOne(cb => cb.User)
                 .WithMany()
                 .HasForeignKey(cb => cb.UserId)
-                .OnDelete(DeleteBehavior.Restrict); // or DeleteBehavior.NoAction
+                .OnDelete(DeleteBehavior.Restrict);
 
             modelBuilder.Entity<CabBooking>()
                 .HasOne(cb => cb.NodalPoint)
                 .WithMany()
                 .HasForeignKey(cb => cb.NodalPointId)
-                .OnDelete(DeleteBehavior.Restrict); // or DeleteBehavior.NoAction
+                .OnDelete(DeleteBehavior.Restrict); 
 
 
             modelBuilder.Entity<OtpDetails>()

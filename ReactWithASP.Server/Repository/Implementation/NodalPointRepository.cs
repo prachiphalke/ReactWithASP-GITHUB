@@ -19,7 +19,7 @@ namespace ReactWithASP.Server.Repository.Implementation
             _context = context;
         }
 
-        //Add Nodal Point
+       
         public async Task<string> AddNodalPoint(NodalPoint nodalPoint)
         {
             if (nodalPoint == null)
@@ -30,13 +30,13 @@ namespace ReactWithASP.Server.Repository.Implementation
             return "Nodal Point added successfully.";
         }
 
-        //Get All Nodal Points (Basic Model)
+        
         public async Task<List<NodalPoint>> GetNodalPoints()
         {
             return await _context.NodalPoints.AsNoTracking().ToListAsync();
         }
 
-        //Get All Nodal Points (DTO Response)
+      
         public async Task<List<NodalPointResponse>> GetAllNodalPoints()
         {
             return await _context.NodalPoints
@@ -49,7 +49,7 @@ namespace ReactWithASP.Server.Repository.Implementation
                 .ToListAsync();
         }
 
-        //Get All Nodal Points (Alternative Async Version)
+        
         public async Task<List<NodalPointResponse>> GetNodalPointsAsync()
         {
             return await _context.NodalPoints
@@ -62,7 +62,7 @@ namespace ReactWithASP.Server.Repository.Implementation
                 .ToListAsync();
         }
 
-        //Delete Nodal Point
+  
         public async Task<string> DeleteNodalPoint(int id)
         {
             var nodalPoint = await _context.NodalPoints.FindAsync(id);

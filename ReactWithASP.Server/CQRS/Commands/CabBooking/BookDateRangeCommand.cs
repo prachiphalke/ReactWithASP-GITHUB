@@ -8,7 +8,7 @@
         public DateTime EndDate { get; set; }
         public string LeaveDay { get; set; }
         public int ShiftType { get; set; }
-        public string BookingId { get; set; }  // Add BookingId
+        public string BookingId { get; set; }  
 
     }
 }

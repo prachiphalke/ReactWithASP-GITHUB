@@ -8,7 +8,7 @@ namespace ReactWithASP.Server.CQRS.Queries.CabBooking
 
         public async Task<IEnumerable<object>> Execute(ICabBookingRepository repository)
         {
-            // Fetch bookings for a specific user
+          
             return await repository.GetBookingsByUserIdAsync(UserId);
         }
     }

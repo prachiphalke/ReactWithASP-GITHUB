@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import '../assets/styles/registration.css';
 import { Link, useNavigate } from 'react-router-dom';
@@ -293,7 +294,7 @@ return (
             </div>
 
             {otpSent && (
-              <div className="form-group">
+              <div className="form-group Enter-OTP">
                 <label htmlFor="otp">Enter OTP</label>
                 <input
                   type="text"

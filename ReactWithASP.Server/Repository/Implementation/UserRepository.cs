@@ -57,7 +57,7 @@ namespace ReactWithASP.Server.Repository.Implementation
             return await _context.Users
                 .Select(u => new UserResponseDTO
                 {
-                    UserId = u.Id,  // <-- Ensure this maps IdentityUser.Id
+                    UserId = u.Id,  
                     Name = u.Name,
                     Email = u.Email,
                     MobileNumber = u.MobileNumber,

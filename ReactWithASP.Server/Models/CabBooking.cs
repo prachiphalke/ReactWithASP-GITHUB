@@ -5,32 +5,32 @@ namespace ReactWithASP.Server.Models
 {
     public class CabBooking
     {
-        public string UserId { get; set; }   // UserId as string if necessary
+        public string UserId { get; set; }   
         public int ShiftId { get; set; }
         public DateOnly BookingDate { get; set; }
         public string Status { get; set; }
-        public int? NodalPointId { get; set; } // Foreign key for NodalPoint
+        public int? NodalPointId { get; set; } 
 
-        // Navigation properties
-        public ApplicationUser User { get; set; }  // Navigation property to User
-        public Shift Shift { get; set; }           // Navigation to Shift
+        
+        public ApplicationUser User { get; set; }  
+        public Shift Shift { get; set; }          
 
-        // Optional, only keep if needed for business logic
-        // Your model for CabBooking (Database model)
+        
+       
         public DateTime StartDate { get; set; }
         public DateTime EndDate { get; set; }
 
-        // Assuming it's an integer primary key
+    
         public int Id { get; set; }
-        public string? LeaveDay { get; set; }  // Add leave status property
+        public string? LeaveDay { get; set; }  
         public NodalPoint NodalPoint { get; set; }
 
         public int ShiftType { get; set; }
-        public bool IsDeleted { get; set; } // Soft delete flag
+        public bool IsDeleted { get; set; } 
 
-        // Add CreatedAt field
+       
         public DateTime CreatedAt { get; set; }
 
-        public List<DateTime> BookingDates { get; set; } = new List<DateTime>();  // Initialize as an empty list
+        public List<DateTime> BookingDates { get; set; } = new List<DateTime>();  
     }
 }

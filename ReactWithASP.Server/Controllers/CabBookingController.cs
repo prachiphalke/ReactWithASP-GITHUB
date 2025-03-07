@@ -50,18 +50,18 @@ namespace ReactWithASP.Server.Controllers
         [HttpGet("list")]
         public async Task<IActionResult> GetBookings()
         {
-            // Retrieve the full CabBooking model, not the DTO
+           
             var bookings = await _repository.GetAllBookingsAsync();
 
-            // Select the necessary properties from CabBooking
+            
             var bookingData = bookings.Select(b => new
             {
                 b.UserId,
-                b.UserName,  // UserName is now part of CabBookingResponseDTO
-                b.Address,  // Include Address
-                b.MobileNumber,  // Include MobileNumber
-                b.BookingId,  // Include BookingId
-                b.BookingDates,  // BookingDates are already formatted in the DTO
+                b.UserName,  
+                b.Address, 
+                b.MobileNumber,  
+                b.BookingId, 
+                b.BookingDates,  
                 b.ShiftId,
                 b.ShiftTime,
                 b.StartDate,
@@ -73,10 +73,6 @@ namespace ReactWithASP.Server.Controllers
 
             return Ok(bookingData);
         }
-
-
-
-
 
 
 

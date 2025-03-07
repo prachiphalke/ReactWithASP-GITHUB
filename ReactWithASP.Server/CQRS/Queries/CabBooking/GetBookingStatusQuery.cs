@@ -10,8 +10,8 @@ namespace ReactWithASP.Server.CQRS.Queries.CabBooking
         {
             var booking = await repository.GetBookingByIdAsync(BookingId);
             if (booking == null)
-                return null; // If not found, return null or handle as needed
-            return booking.Status; // Return the status as expected
+                return null; 
+            return booking.Status;
         }
     }
 }

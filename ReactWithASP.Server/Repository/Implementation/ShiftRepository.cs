@@ -48,12 +48,12 @@ namespace ReactWithASP.Server.Repository.Implementation
             var shift = await _context.Shifts.FindAsync(id);
             if (shift == null)
             {
-                return false; // Instead of returning a string, return false
+                return false; 
             }
 
             _context.Shifts.Remove(shift);
             await _context.SaveChangesAsync();
-            return true; // Instead of returning a string, return true
+            return true; 
         }
     }
 }

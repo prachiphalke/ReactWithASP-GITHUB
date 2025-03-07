@@ -2,7 +2,7 @@
 {
     public class ShiftResponse
     {
-        public string ShiftType { get; set; } // Use ShiftType instead of ShiftName
+        public string ShiftType { get; set; } 
         public DateTime StartTime { get; set; }
         public DateTime EndTime { get; set; }
         public string Message { get; set; }

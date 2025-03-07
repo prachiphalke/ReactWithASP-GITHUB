@@ -12,11 +12,10 @@ using ReactWithASP.Server.CQRS.Commands.UserCommands;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Configure Entity Framework & Database
+
 builder.Services.AddDbContext<ReactWithASPDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-// Configure Identity
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {
     options.User.RequireUniqueEmail = true;
@@ -24,21 +23,21 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 .AddEntityFrameworkStores<ReactWithASPDbContext>()
 .AddDefaultTokenProviders();
 
-// Register MediatR for CQRS
+
 builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(Assembly.GetExecutingAssembly()));
 
-// Register Repositories
+
 builder.Services.AddScoped<ILoginRepository, LoginRepository>();
 builder.Services.AddScoped<IAdminRepository, AdminRepository>();
 builder.Services.AddScoped<IShiftRepository, ShiftRepository>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<ICabBookingRepository, CabBookingRepository>();
 
-// Register Services
+
 builder.Services.AddScoped<OtpService>();
 builder.Services.AddTransient<IEmailSender, EmailSender>();
 
-// Register Commands & Queries
+
 builder.Services.AddScoped<GetUserByIdQuery>();
 builder.Services.AddScoped<ReactWithASP.Server.CQRS.Queries.UserQueries.GetAllUsersQuery>();
 builder.Services.AddScoped<GetUsersByApprovalStatusQuery>();
@@ -49,7 +48,7 @@ builder.Services.AddScoped<UpdateUserProfileCommand>();
 builder.Services.AddScoped<INodalPointRepository, NodalPointRepository>();
 
 
-// Configure CORS
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAllOrigins", policy =>
@@ -58,19 +57,19 @@ builder.Services.AddCors(options =>
               .AllowAnyHeader());
 });
 
-// Configure Swagger for API documentation
+
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-// Add Authentication & Authorization
+
 builder.Services.AddAuthentication();
-builder.Services.AddAuthorization(); //Move this above builder.Build()
+builder.Services.AddAuthorization(); 
 builder.Services.AddControllers();
 
 
 var app = builder.Build();
 
-// Seed database with roles & admin user
+
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
@@ -81,7 +80,7 @@ using (var scope = app.Services.CreateScope())
     await SeedData.Initialize(services, userManager, roleManager, logger);
 }
 
-// Middleware setup
+
 app.UseHttpsRedirection();
 app.UseRouting();
 app.UseCors("AllowAllOrigins");
@@ -89,7 +88,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.UseStaticFiles();
 
-//Configure Swagger UI
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();

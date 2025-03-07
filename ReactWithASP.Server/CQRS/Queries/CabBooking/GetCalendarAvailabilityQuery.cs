@@ -6,7 +6,7 @@
 
         public object Execute()
         {
-            // Logic to return calendar availability
+            
             return new { StartDate = DateTime.UtcNow, EndDate = DateTime.UtcNow.AddDays(5), IsDisabled = false };
         }
     }

@@ -9,9 +9,9 @@ public interface ICabBookingRepository
     Task<CabBooking> GetBookingByIdAsync(int bookingId);
     Task<CabBookingResponseDTO> DeleteBookingAsync(int bookingId);
     Task<CabBookingResponseDTO> BookDateRangeAsync(BookDateRangeCommand command);
-    Task<IEnumerable<CabBookingResponseDTO>> GetBookingsByUserIdAsync(string userId);  // Change return type here
+    Task<IEnumerable<CabBookingResponseDTO>> GetBookingsByUserIdAsync(string userId); 
     Task<CabBookingResponseDTO> GetBookingStatusAsync(int bookingId);
-    Task<IEnumerable<CabBookingResponseDTO>> GetAllBookingsAsync(); // Change return type here
+    Task<IEnumerable<CabBookingResponseDTO>> GetAllBookingsAsync();
     Task<CabBookingResponseDTO> BookCabAsync(BookCabCommand command);
     Task<CalendarAvailabilityDTO> GetCalendarAvailabilityAsync(int shiftId);
 }

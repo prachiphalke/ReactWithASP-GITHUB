@@ -6,7 +6,7 @@ namespace ReactWithASP.Server.Models
     public class Shift
     {
         [Key]
-        [DatabaseGenerated(DatabaseGeneratedOption.Identity)] // Ensures automatic ID generation
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)] 
         public int Id { get; set; }
 
         [Required]

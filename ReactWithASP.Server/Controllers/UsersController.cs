@@ -116,7 +116,7 @@ namespace ReactWithASP.Server.Controllers
                 return StatusCode(500, "Error updating profile.");
             }
 
-            // Send email notification after successful profile update
+         
             var emailSender = new EmailSender();
             await emailSender.SendEmailAsync(request.Email, "Profile Updated Successfully", "Your profile has been updated successfully! Your approval is pending.");
 
