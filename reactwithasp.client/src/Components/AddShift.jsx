@@ -175,7 +175,7 @@ const AddShift = () => {
                         </ul>
                     </div>
                     <div className="shift-column">
-                        <h4 className='support-rotational-shift'>Support Rotational Shifts</h4>
+                        <h4>Support Rotational Shifts</h4>
                         <ul>
                             {itShifts.map(({ id, startTime, endTime }) => (
                                 <li key={id}>

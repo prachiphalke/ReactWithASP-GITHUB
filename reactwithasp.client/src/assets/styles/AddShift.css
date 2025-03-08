@@ -165,12 +165,13 @@ button[type="submit"]:hover {
     color: #333;
 }
 
-.delete-link{
-    color: #FF677D; 
+.delete-link {
+    color: #FF677D;
     font-size: 14px;
     cursor: pointer;
     transition: color 0.3s ease;
-    width: 20px;
+    width: 100px;
+    margin-bottom: 18px;
 }
 
     .delete-link:hover {

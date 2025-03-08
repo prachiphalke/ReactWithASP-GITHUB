@@ -42,27 +42,32 @@ const CabBookingPage = () => {
 
   const fetchBookings = async () => {
     try {
-        const response = await fetch(`${BASE_URL}/api/CabBooking/list`);
+      const response = await fetch(`${BASE_URL}/api/CabBooking/list`);
       if (!response.ok) {
         throw new Error("Failed to fetch bookings");
       }
       const data = await response.json();
-  
-      console.log("Fetched bookings:", data); 
+      console.log("Fetched bookings:", data); // Log the response
       data.sort((a, b) => b.id - a.id);
   
-      
       for (let booking of data) {
-     
-        booking.user = booking.userName || await fetchUserName(booking.userId) || "Unknown"; 
+        // Fetch user details including nodalPoint
+        const userResponse = await fetch(`${BASE_URL}/api/Users/${booking.userId}`);
+        if (!userResponse.ok) {
+          throw new Error("Failed to fetch user details");
+        }
+        const userData = await userResponse.json();
+  
+        // Assign user details to the booking
+        booking.user = userData.data.name || "Unknown";
+        booking.nodalPoint = userData.data.nodalPoint || "Not specified"; // Extract nodalPoint
         booking.leaveDay = booking.leaveDay || "No leave request";
-      
         booking.shiftType = booking.shiftType === 1 ? "Support Rotational Shifts" : "Standard Shifts";
         booking.shiftTime = booking.shiftTime || "Not specified";
       }
   
       setBookings(data);
-      setFilteredBookings(data);
+      setFilteredBookings(data); // Set filteredBookings to the fetched data
       setLoading(false);
     } catch (error) {
       console.error("Error fetching bookings:", error);
@@ -121,7 +126,7 @@ const CabBookingPage = () => {
         "Mobile Number": booking.mobileNumber || "Not provided",
         Status: booking.status,
         "Leave Request": booking.leaveDay || "No leave request",
-       
+        "Nodal Point": booking.nodalPoint ,
         "Shift Time": booking.shiftTime || "Not specified",
       });
       return acc;
@@ -195,7 +200,7 @@ const CabBookingPage = () => {
                   <th>Mobile Number</th>
                   <th>Status</th>
                   <th>Leave Request</th>
-                
+                  <th>Nodal Point</th>
                   <th>Shift Time</th>
                 </tr>
               </thead>
@@ -211,7 +216,7 @@ const CabBookingPage = () => {
         <td>{booking.mobileNumber || "Not provided"}</td>
         <td className={`status ${booking.status.toLowerCase()}`}>{booking.status}</td>
         <td>{booking.leaveDay || "No leave request"}</td>
-       
+        <td>{booking.nodalPoint || "Not specified"}</td>
         <td>{booking.shiftTime !== "Not specified" ? booking.shiftTime : "N/A"}</td>
       </tr>
     ))
