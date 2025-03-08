@@ -29,14 +29,14 @@ namespace ReactWithASP.Server.CQRS.Commands.UserCommands
         {
             _logger.LogInformation($"Starting registration for user: {model.Email}");
 
-            
+            // Validate shift type
             if (!Enum.IsDefined(typeof(ShiftType), model.ShiftType))
             {
                 _logger.LogError($"Invalid shift type provided: {model.ShiftType}");
                 return (false, "Invalid shift type provided.");
             }
 
-            
+            // Check if shift exists
             var shift = await _context.Shifts.FirstOrDefaultAsync(s => s.ShiftType == model.ShiftType.ToString());
             if (shift == null)
             {
@@ -44,7 +44,10 @@ namespace ReactWithASP.Server.CQRS.Commands.UserCommands
                 return (false, "Shift not found.");
             }
 
-            
+            // Assign ShiftId to the model
+            model.ShiftId = shift.Id; // Ensure ShiftId is assigned
+
+            // Check if email is already registered
             var existingUser = await _userManager.FindByEmailAsync(model.Email);
             if (existingUser != null)
             {
@@ -52,34 +55,10 @@ namespace ReactWithASP.Server.CQRS.Commands.UserCommands
                 return (false, "Email is already registered.");
             }
 
+   
+            TempDataStorage.TempRegistrationData[model.Email] = model;
+
            
-            var user = new ApplicationUser
-            {
-                UserName = model.Email,
-                Email = model.Email,
-                Name = model.Name,
-                MobileNumber = model.MobileNumber,
-                Address = model.Address,
-                NodalPoint = model.NodalPoint,
-                CustomNodalPoint = model.NodalPoint == "Other" ? model.CustomNodalPoint : null,
-                IsApproved = false,
-                IsRejected = false,
-                ShiftType = model.ShiftType,
-                ShiftId = shift.Id
-            };
-
-            var result = await _userManager.CreateAsync(user, model.Password);
-            if (!result.Succeeded)
-            {
-              
-                foreach (var error in result.Errors)
-                {
-                    _logger.LogError($"User creation failed for {model.Email}: {error.Description}");
-                }
-                return (false, $"Registration failed: {string.Join(", ", result.Errors.Select(e => e.Description))}");
-            }
-
-          
             var otpCode = new Random().Next(100000, 999999);
             _context.OtpDetails.Add(new OtpDetails
             {
@@ -90,8 +69,7 @@ namespace ReactWithASP.Server.CQRS.Commands.UserCommands
             });
             await _context.SaveChangesAsync();
             _logger.LogInformation($"OTP generated for {model.Email}: {otpCode}");
-
-          
+             
             try
             {
                 var smtpClient = new SmtpClient("smtp.gmail.com")
@@ -119,7 +97,7 @@ namespace ReactWithASP.Server.CQRS.Commands.UserCommands
                 return (false, $"Error sending OTP: {ex.Message}");
             }
 
-            return (true, "Registration successful. OTP sent to your email.");
+            return (true, "OTP sent to your email. Please verify to complete registration.");
         }
     }
 }
