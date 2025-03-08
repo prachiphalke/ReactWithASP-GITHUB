@@ -33,5 +33,7 @@ namespace ReactWithASP.Server.DTO
 
         public string? NodalPoint { get; set; }
         public string? CustomNodalPoint { get; set; }
+        public int ShiftId { get; set; }
+      
     }
 }

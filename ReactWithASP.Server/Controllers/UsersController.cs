@@ -92,7 +92,7 @@ namespace ReactWithASP.Server.Controllers
                 return StatusCode(500, new { Success = false, Message = "Registration failed." });
             }
 
-            return Ok(new { Success = true, Message = "Registration successful. OTP sent to your email." });
+            return Ok(new { Success = true, Message = " OTP sent to your email." });
         }
 
         [HttpPost("verify-otp")]
