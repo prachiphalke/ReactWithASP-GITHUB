@@ -19,7 +19,7 @@ const AdminDashboard = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    const isAdmin = localStorage.getItem('isAdmin');
+    const isAdmin = localStorage.getItem("isAdmin") === "true";
     if (!isAdmin) {
       navigate('/login'); 
     } else {
