@@ -4,10 +4,12 @@ using System.Threading.Tasks;
 using ReactWithASP.Server.CQRS.Queries.Admin;
 using ReactWithASP.Server.CQRS.Commands.Admin;
 using Newtonsoft.Json;
+using Microsoft.AspNetCore.Authorization;
 
 namespace ReactWithASP.Server.Controllers
 {
     [Route("api/[controller]")]
+    [Authorize(Roles ="Admin")]
     [ApiController]
     public class AdminController : ControllerBase
     {
@@ -77,6 +79,7 @@ namespace ReactWithASP.Server.Controllers
         }
 
         [HttpGet("get-all-users")]
+       
         public async Task<IActionResult> GetAllUsers()
         {
             var result = await _mediator.Send(new GetAllUsersQuery());
