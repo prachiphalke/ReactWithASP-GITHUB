@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Authorization;
 namespace ReactWithASP.Server.Controllers
 {
     [Route("api/[controller]")]
-    [Authorize(Roles ="Admin")]
+  
     [ApiController]
     public class AdminController : ControllerBase
     {
