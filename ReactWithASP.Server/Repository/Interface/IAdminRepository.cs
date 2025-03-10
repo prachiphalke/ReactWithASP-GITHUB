@@ -14,6 +14,8 @@ namespace ReactWithASP.Server.Repository.Interface
         Task<GetDashboardDataResponse> GetDashboardDataAsync();
         Task<bool> UpdateBookingStatusAsync(int bookingId, string status);
         Task<GetAllUsersResponse> GetAllUsersAsync();
+        
+        Task<bool> DeleteUserAsync(string userId);
 
     }
 }

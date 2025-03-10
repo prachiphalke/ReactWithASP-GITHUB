@@ -85,5 +85,18 @@ namespace ReactWithASP.Server.Controllers
             var result = await _mediator.Send(new GetAllUsersQuery());
             return Ok(result);
         }
+
+        [HttpDelete("delete-user/{userId}")]
+        public async Task<IActionResult> DeleteUser(string userId)
+        {
+            var result = await _mediator.Send(new DeleteUserCommand(userId));
+            if (!result) return NotFound("User not found");
+
+            return Ok("Rejected User deleted successfully");
+        }
+
+
+
+
     }
 }

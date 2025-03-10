@@ -9,6 +9,8 @@ using ReactWithASP.Server.Data;
 using ReactWithASP.Server.DTO;
 using ReactWithASP.Server.Repository.Implementation;
 using ReactWithASP.Server.Services;
+using System.Data.Common;
+using System.Data;
 
 
 namespace ReactWithASP.Server.Repository.Implementation
@@ -17,11 +19,13 @@ namespace ReactWithASP.Server.Repository.Implementation
     {
         private readonly ReactWithASPDbContext _context;
         private readonly IEmailSender _emailSender;
+       
 
         public AdminRepository(ReactWithASPDbContext context, IEmailSender emailSender)
         {
             _context = context;
             _emailSender = emailSender;
+            
         }
 
         public async Task<List<PendingCabBookingResponse>> GetPendingCabBookingsAsync()
@@ -113,6 +117,15 @@ namespace ReactWithASP.Server.Repository.Implementation
             }
 
             booking.Status = status;
+            await _context.SaveChangesAsync();
+            return true;
+        }
+        public async Task<bool> DeleteUserAsync(string userId)
+        {
+            var user = await _context.Users.FindAsync(userId);
+            if (user == null) return false;
+
+            _context.Users.Remove(user);
             await _context.SaveChangesAsync();
             return true;
         }

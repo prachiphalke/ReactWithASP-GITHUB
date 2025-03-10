@@ -9,6 +9,7 @@ using ReactWithASP.Server.Repository.Interface;
 using ReactWithASP.Server.Services;
 using ReactWithASP.Server.CQRS.Queries.UserQueries;
 using ReactWithASP.Server.CQRS.Commands.UserCommands;
+using ReactWithASP.Server.CQRS.Commands.Admin;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -32,6 +33,7 @@ builder.Services.AddScoped<IAdminRepository, AdminRepository>();
 builder.Services.AddScoped<IShiftRepository, ShiftRepository>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<ICabBookingRepository, CabBookingRepository>();
+builder.Services.AddScoped<IUserRepository, UserRepository>();
 
 
 builder.Services.AddScoped<OtpService>();
@@ -46,6 +48,7 @@ builder.Services.AddScoped<RegisterUserCommand>();
 builder.Services.AddScoped<VerifyOtpCommand>();
 builder.Services.AddScoped<UpdateUserProfileCommand>();
 builder.Services.AddScoped<INodalPointRepository, NodalPointRepository>();
+
 
 
 
