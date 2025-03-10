@@ -46,14 +46,14 @@ namespace ReactWithASP.Server.CQRS.Commands.UserCommands
                 return (false, "OTP has expired. Please request a new OTP.");
             }
 
-            // Retrieve temporary registration data
+          
             if (!TempDataStorage.TempRegistrationData.TryGetValue(request.Email, out var registrationData))
             {
                 _logger.LogError($"Registration data not found for email: {request.Email}");
                 return (false, "Registration data not found. Please register again.");
             }
 
-            // Check if ShiftId exists in the Shifts table
+            
             var shiftExists = await _context.Shifts.AnyAsync(s => s.Id == registrationData.ShiftId);
             if (!shiftExists)
             {
@@ -61,7 +61,7 @@ namespace ReactWithASP.Server.CQRS.Commands.UserCommands
                 return (false, "Invalid ShiftId. Please register again.");
             }
 
-            // Create new user after OTP verification
+            
             var user = new ApplicationUser
             {
                 UserName = registrationData.Email,
@@ -74,7 +74,7 @@ namespace ReactWithASP.Server.CQRS.Commands.UserCommands
                 IsApproved = false,
                 IsRejected = false,
                 ShiftType = registrationData.ShiftType,
-                ShiftId = registrationData.ShiftId // Ensure ShiftId is assigned
+                ShiftId = registrationData.ShiftId 
             };
 
             var result = await _userManager.CreateAsync(user, registrationData.Password);
@@ -87,11 +87,11 @@ namespace ReactWithASP.Server.CQRS.Commands.UserCommands
                 return (false, $"Registration failed: {string.Join(", ", result.Errors.Select(e => e.Description))}");
             }
 
-            // Update OTP details
+           
             otpDetails.IsVerified = true;
             _context.OtpDetails.Update(otpDetails);
 
-            // Remove temporary registration data
+          
             TempDataStorage.TempRegistrationData.Remove(request.Email);
 
             await _context.SaveChangesAsync();

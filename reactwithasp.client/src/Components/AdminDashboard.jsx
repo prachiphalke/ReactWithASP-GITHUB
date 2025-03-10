@@ -19,7 +19,7 @@ const AdminDashboard = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    const isAdmin = localStorage.getItem("isAdmin") === "true";
+    const isAdmin = localStorage.getItem('isAdmin');
     if (!isAdmin) {
       navigate('/login'); 
     } else {
@@ -68,6 +68,28 @@ const AdminDashboard = () => {
      handleError('An error occurred while approving the user.');
    }
  };
+ const deleteUser = async (userId) => {
+  try {
+    const response = await fetch(`${BASE_URL}/api/Admin/delete-user/${userId}`, {
+      method: 'DELETE',
+      headers: {
+        'accept': '*/*',
+      },
+    });
+
+    if (response.ok) {
+      toast.success('User deleted successfully!', { position: 'top-right', autoClose: 1000 });
+      setRejectedUsers((prev) => prev.filter((user) => user.id !== userId)); // Remove the user from the list
+    } else {
+      const errorData = await response.json(); // Parse error response
+      console.error('Error deleting user:', errorData); // Log the error
+      handleError(errorData.message || 'Failed to delete the user.');
+    }
+  } catch (error) {
+    console.error('Error deleting user:', error); // Log the error
+    handleError('An error occurred while deleting the user.');
+  }
+};
 
   
 
@@ -171,35 +193,42 @@ const AdminDashboard = () => {
             <th>Address</th>
             <th>Nodal Point</th>
             <th>Shift Type</th>
-            {(approveAction || rejectAction || deleteAction) && <th>Actions</th>} {/* ✅ Show actions if any exist */}
+            {approveAction && rejectAction && <th>Actions</th>}
+            {deleteAction && <th>Delete</th>} {/* Add Delete column for Rejected Users */}
           </tr>
         </thead>
         <tbody>
           {users.length > 0 ? (
-            users.map((user) => (
-              <tr key={user.id || user.email}>
-                <td>{user.name}</td>
-                <td>{user.email}</td>
-                <td>{user.mobileNumber}</td>
-                <td>{user.address}</td>
-                <td>{user.nodalPoint}</td>
-                <td>{user.shiftType || 'Normal'}</td>
-                <td>
+            users.map((user) => {
+              const shiftName = user.shiftType ? user.shiftType : 'Normal';
+  
+              return (
+                <tr key={user.id || user.email}>
+                  <td>{user.name}</td>
+                  <td>{user.email}</td>
+                  <td>{user.mobileNumber}</td>
+                  <td>{user.address}</td>
+                  <td>{user.nodalPoint}</td>
+                  <td>{shiftName}</td>
                   {approveAction && rejectAction && (
-                    <>
-                      <button onClick={() => approveAction(user.id)} className="approve-btn">Approve</button>
+                    <td>
+                      <button onClick={() => approveUser(user.id)} className='approve-btn'>Approve</button>
                       <button onClick={() => {
                         setUserIdToReject(user.id);
-                        setRejectionReason('');
-                      }} className="reject-btn">Reject</button>
-                    </>
+                        setRejectionReason(''); 
+                      }} className="reject-btn">
+                        Reject
+                      </button>
+                    </td>
                   )}
-                  {deleteAction && (
-                    <button onClick={() => deleteAction(user.id)} className="delete-btn">Delete</button>
+                  {deleteAction && ( // Add Delete button for Rejected Users
+                    <td>
+                      <button onClick={() => deleteUser(user.id)} className='delete-btn'>Delete</button>
+                    </td>
                   )}
-                </td>
-              </tr>
-            ))
+                </tr>
+              );
+            })
           ) : (
             <tr>
               <td colSpan="7">No users to display.</td>
@@ -209,25 +238,6 @@ const AdminDashboard = () => {
       </table>
     </div>
   );
-  
-
-  const deleteUser = async (userId) => {
-    try {
-      const response = await fetch(`${BASE_URL}/api/Admin/delete-user/${userId}`, {
-        method: 'DELETE',
-      });
-      
-      if (response.ok) {
-        toast.success('User deleted successfully!', { position: 'top-right', autoClose: 1000 });
-        setRejectedUsers((prev) => prev.filter((user) => user.id !== userId));
-      } else {
-        handleError('Failed to delete the user.');
-      }
-    } catch (error) {
-      handleError('An error occurred while deleting the user.');
-    }
-  };
-  
 
   return (
     <div className="admin-dashboard">
@@ -285,18 +295,17 @@ const AdminDashboard = () => {
         </div>
       )}
 
-      <Box sx={{ width: '1250px' }}>
-        <Tabs value={value} onChange={handleChange} aria-label="User Status Tabs">
-          <Tab label="Pending Users" />
-          <Tab label="Approved Users" />
-          <Tab label="Rejected Users" />
-        </Tabs>
+<Box sx={{ width: '1250px' }}>
+  <Tabs value={value} onChange={handleChange} aria-label="User Status Tabs">
+    <Tab label="Pending Users" />
+    <Tab label="Approved Users" />
+    <Tab label="Rejected Users" />
+  </Tabs>
 
-        {value === 0 && renderTable('Pending Users', pendingUsers, approveUser, rejectUser)}
-        {value === 1 && renderTable('Approved Users', approvedUsers, null, null)}
-        {value === 2 && renderTable('Rejected Users', rejectedUsers, null, null, deleteUser)}
-
-      </Box>
+  {value === 0 && renderTable('Pending Users', pendingUsers, approveUser, rejectUser, null)}
+  {value === 1 && renderTable('Approved Users', approvedUsers, null, null, null)}
+  {value === 2 && renderTable('Rejected Users', rejectedUsers, null, null, deleteUser)} {/* Pass deleteUser here */}
+</Box>
     </div>
   );
 };

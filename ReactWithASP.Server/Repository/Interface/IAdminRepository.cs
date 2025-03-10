@@ -17,5 +17,6 @@ namespace ReactWithASP.Server.Repository.Interface
         
         Task<bool> DeleteUserAsync(string userId);
 
+
     }
 }

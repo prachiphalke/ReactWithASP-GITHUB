@@ -123,9 +123,11 @@ namespace ReactWithASP.Server.Repository.Implementation
         public async Task<bool> DeleteUserAsync(string userId)
         {
             var user = await _context.Users.FindAsync(userId);
+           
             if (user == null) return false;
 
             _context.Users.Remove(user);
+           
             await _context.SaveChangesAsync();
             return true;
         }
