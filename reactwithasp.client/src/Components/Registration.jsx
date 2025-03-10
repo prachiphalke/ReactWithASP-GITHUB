@@ -176,7 +176,6 @@ const Registration = () => {
           <Link to="/" className="navbar-link">Home</Link>
           <Link to="/login" className="navbar-link">Login</Link>
           <Link to="/contact" className="navbar-link">Contact</Link>
-          <Link to="/about" className="navbar-link">About Us</Link>
         </div>
       </div>
 
