@@ -139,6 +139,9 @@ const Login = () => {
               Don't have an account? <Link to="/registration">Register</Link>
             </div>
           </p>
+          <p className="forgot-password">
+            <Link to="/forgot-password">Forgot Password?</Link>
+          </p>
         </div>
 
         <Snackbar

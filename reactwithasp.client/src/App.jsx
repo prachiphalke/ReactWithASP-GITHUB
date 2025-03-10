@@ -13,6 +13,7 @@ import NodalPoint from './Components/NodalPoint';
 import ProfileUpdate from './Components/ProfileUpdate';
 import ITShiftDashboard from './Components/ITShiftDashboard';
 import AddShift from './Components/AddShift';
+import ForgotPassword from './Components/ForgotPassword'
 
 function App() {
     return (
@@ -29,6 +30,7 @@ function App() {
                 <Route path="/profile-update" element={<ProfileUpdate />} />
                 <Route path="/ITShiftDashboard" element={<ITShiftDashboard />} />
                 <Route path="/add-shift" element={<AddShift />} />
+                <Route path="/forgot-password" element={<ForgotPassword />} />
             </Routes>
         </Router>
     );

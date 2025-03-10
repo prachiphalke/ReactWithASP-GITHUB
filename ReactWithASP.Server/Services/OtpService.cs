@@ -2,49 +2,76 @@
 using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Collections.Generic;
+using Microsoft.EntityFrameworkCore;
+using ReactWithASP.Server.Models;
+using ReactWithASP.Server.Data;
 
 namespace ReactWithASP.Server.Services
 {
     public class OtpService
     {
         private readonly Dictionary<string, (string Otp, DateTime Expiry)> _otpStore = new();
+        private readonly ReactWithASPDbContext _context;
         private const int OtpExpiryMinutes = 5;
 
-        public string GenerateAndSendOtp(string email)
+        public OtpService(ReactWithASPDbContext context)
         {
-            // Generate OTP
-            string otp = new Random().Next(100000, 999999).ToString();
+            _context = context ?? throw new ArgumentNullException(nameof(context));
+        }
+
+        public int GenerateAndSendOtp(string email)
+        {
+            int otp = new Random().Next(100000, 999999);
             DateTime expiry = DateTime.UtcNow.AddMinutes(OtpExpiryMinutes);
 
-            // Store OTP in memory
-            _otpStore[email] = (otp, expiry);
+            var existingOtp = _context.OtpDetails.FirstOrDefault(o => o.Email == email);
+            if (existingOtp != null)
+            {
+                _context.OtpDetails.Remove(existingOtp);
+            }
 
-            // Send OTP via email
-            if (!SendEmail(email, otp))
+            var otpRecord = new OtpDetails
+            {
+                Email = email,
+                OtpCode = otp,
+                GeneratedAt = DateTime.UtcNow,
+                IsVerified = false            
+            };
+
+            _context.OtpDetails.Add(otpRecord);
+            _context.SaveChanges();
+
+            if (!SendEmail(email, otp.ToString()))
                 throw new Exception("Failed to send OTP");
 
             return otp;
         }
 
-        public bool VerifyOtp(string email, string otp)
+
+
+        public bool VerifyOtp(string email, int otp)
         {
-            if (!_otpStore.ContainsKey(email))
-                throw new Exception("Email not found");
+            var otpRecord = _context.OtpDetails
+                .FirstOrDefault(o => o.Email == email && o.OtpCode == otp && !o.IsVerified);
 
-            var (storedOtp, expiry) = _otpStore[email];
+            if (otpRecord == null)
+                throw new Exception("Invalid OTP or already used.");
 
-            if (DateTime.UtcNow > expiry)
+            if (DateTime.UtcNow > otpRecord.GeneratedAt.AddMinutes(OtpExpiryMinutes))
             {
-                _otpStore.Remove(email); // Remove expired OTP
-                throw new Exception("OTP has expired");
+                _context.OtpDetails.Remove(otpRecord); 
+                _context.SaveChanges();
+                throw new Exception("OTP has expired. Please request a new one.");
             }
 
-            if (storedOtp != otp)
-                throw new Exception("Invalid OTP");
+            otpRecord.IsVerified = true; 
+            _context.SaveChanges();
 
-            _otpStore.Remove(email); // Remove valid OTP after use
             return true;
         }
+
+
+
 
         private bool SendEmail(string to, string otp)
         {
@@ -57,7 +84,7 @@ namespace ReactWithASP.Server.Services
                 mail.Body = $"Your OTP Code is {otp}. It is valid for {OtpExpiryMinutes} minutes.";
                 mail.IsBodyHtml = true;
 
-                using var smtp = new SmtpClient("your-smtp-server")
+                using var smtp = new SmtpClient("smtp.gmail.com")
                 {
                     Port = 587,
                     Credentials = new System.Net.NetworkCredential("prachi.intern092024@gmail.com", "kwrm uybt lgjo eusb"),
