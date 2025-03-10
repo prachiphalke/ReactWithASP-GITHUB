@@ -92,7 +92,6 @@ const Login = () => {
           <a href="/" className="navbar-link">Home</a>
           <a href="/registration" className="navbar-link">Register</a>
           <a href="/contact" className="navbar-link">Contact</a>
-          <a href="/about" className="navbar-link">About Us</a>
         </div>
       </div>
 
@@ -105,7 +104,7 @@ const Login = () => {
               onChange={(e) => setRole(e.target.value)}
               className="role-dropdown"
             >
-              <option value="user">User</option>
+              <option value="user">Employee</option>
               <option value="admin">Admin</option>
             </select>
           </div>

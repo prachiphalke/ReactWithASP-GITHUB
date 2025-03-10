@@ -27,7 +27,6 @@ const Header = () => {
             <a href="/login" className="navbar-link">Login</a>
             <a href="/registration" className="navbar-link">Register</a>
             <a href="/contact" className="navbar-link">Contact</a>
-            <a href="/about" className="navbar-link">About Us</a>
           </>
         )}
       </div>

@@ -13,12 +13,12 @@ const EditProfile = () => {
     address: "",
     nodalPoint: "",
   });
-  const [nodalPoints, setNodalPoints] = useState([]); // State for nodal points
+  const [nodalPoints, setNodalPoints] = useState([]); 
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
-  // Fetch user data on component load
+
   useEffect(() => {
     const userId = sessionStorage.getItem("userId") || localStorage.getItem("userId");
     if (!userId) {
@@ -45,7 +45,7 @@ const EditProfile = () => {
     fetchUserData();
   }, []);
 
-  // Fetch nodal points on component load
+
   useEffect(() => {
     const fetchNodalPoints = async () => {
       try {
@@ -60,13 +60,12 @@ const EditProfile = () => {
     fetchNodalPoints();
   }, []);
 
-  // Handle form field changes
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     setUserData({ ...userData, [name]: value });
   };
 
-  // Handle form submission
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -88,8 +87,8 @@ const EditProfile = () => {
         setTimeout(() => {
           sessionStorage.clear();
           localStorage.clear();
-          navigate("/"); // Navigate to home page after 2 seconds
-        }, 2000); // 2-second delay
+          navigate("/");
+        }, 2000); 
       }
     } catch (error) {
       console.error("Error updating profile:", error);
@@ -101,7 +100,7 @@ const EditProfile = () => {
 
   return (
     <div>
-      {/* Navbar */}
+
       <div className="navbar">
         <div className="navbar-left-edit" onClick={() => navigate("/")}>
         BizMove
@@ -123,7 +122,7 @@ const EditProfile = () => {
         </div>
       </div>
 
-      {/* Edit Profile Form */}
+
       <div className="edit-profile-page">
         <div className="edit-profile-container">
           <h2>Edit Profile</h2>

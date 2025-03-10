@@ -6,18 +6,16 @@ const BASE_URL = 'http://localhost:5182';
 const Home = () => {
   return (
     <div className="app-container">
-      {/* Navigation Bar */}
+
       <div className="user-dashboard-header">
         <div className="home-logo">BizMove</div>
         <div className="navbar-right">
           <a href="/login" className="navbar-link">Login</a>
           <a href="/registration" className="navbar-link">Register</a>
           <a href="/contact" className="navbar-link">Contact</a>
-          <a href="/about" className="navbar-link">About Us</a>
         </div>
       </div>
 
-      {/* Hero Section */}
       <div className="hero-section">
         <h1 className="hero-title">EVERSANA BizMove</h1>
         <p className="hero-description">
