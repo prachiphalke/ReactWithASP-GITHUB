@@ -104,7 +104,7 @@ const Login = () => {
               onChange={(e) => setRole(e.target.value)}
               className="role-dropdown"
             >
-              <option value="user">User</option>
+              <option value="user">Employee</option>
               <option value="admin">Admin</option>
             </select>
           </div>
