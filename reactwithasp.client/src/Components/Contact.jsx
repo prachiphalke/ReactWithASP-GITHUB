@@ -15,7 +15,6 @@ const Contact = () => {
         <a href="/" className="navbar-link">Home</a>
         <a href="/registration" className="navbar-link">Register</a>
         <a href="/login" className="navbar-link">Login</a>
-            <a href="/about" className="navbar-link">About Us</a>
         </div>
       </div>
 

@@ -274,7 +274,7 @@ const ITDashboard = () => {
                   maxDate={nextWeekEnd}
                   filterDate={filterAvailableDates}
                   selectsStart
-                  disabled={bookingConfirmed || isAfter(today, cutoffTime)} // Disable after booking
+                  disabled={bookingConfirmed || isAfter(today, cutoffTime)}
                   openToDate={nextMonday}
                   popperPlacement="bottom-start"
                   className="booking-date-picker"
@@ -290,7 +290,7 @@ const ITDashboard = () => {
                   maxDate={nextWeekEnd}
                   filterDate={filterAvailableDates}
                   selectsEnd
-                  disabled={isSingleDayBooking || bookingConfirmed || isAfter(today, cutoffTime)} // Disable for single-day bookings
+                  disabled={isSingleDayBooking || bookingConfirmed || isAfter(today, cutoffTime)} 
                   openToDate={nextMonday}
                   popperPlacement="bottom-start"
                   className="booking-date-picker"
