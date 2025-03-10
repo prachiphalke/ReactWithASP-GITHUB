@@ -37,7 +37,7 @@ const Registration = () => {
   useEffect(() => {
     const fetchNodalPoints = async () => {
       try {
-          const response = await fetch(`${BASE_URL}/api/NodalPoint/get-nodal-points`);
+        const response = await fetch(`${BASE_URL}/api/NodalPoint/get-nodal-points`);
         if (!response.ok) {
           throw new Error('Failed to fetch nodal points.');
         }
@@ -59,21 +59,41 @@ const Registration = () => {
     e.preventDefault();
     setLoading(true);
 
+    if (!formData.name.trim()) {
+      setAlertMessage("Please fill out this field.");
+      setAlertType("error");
+      setOpenSnackbar(true);
+      setLoading(false);
+      return;
+    }
+
+    if (!formData.nodalPoint) {
+      setAlertMessage("Please select an item in the list.");
+      setAlertType("error");
+      setOpenSnackbar(true);
+      setLoading(false);
+      return;
+    }
+
     if (!formData.password || !formData.confirmPassword) {
-      setErrorMessage('Password fields cannot be empty.');
+      setAlertMessage("Password fields cannot be empty.");
+      setAlertType("error");
+      setOpenSnackbar(true);
       setLoading(false);
       return;
     }
 
     if (formData.password !== formData.confirmPassword) {
-      setErrorMessage('Passwords do not match.');
+      setAlertMessage("Passwords do not match.");
+      setAlertType("error");
+      setOpenSnackbar(true);
       setLoading(false);
       return;
     }
 
     if (!formData.shiftType) {
-      setAlertMessage('Please select a shift type.');
-      setAlertType('error');
+      setAlertMessage("Please select a shift type.");
+      setAlertType("error");
       setOpenSnackbar(true);
       setLoading(false);
       return;
@@ -85,8 +105,9 @@ const Registration = () => {
       shiftType: formData.shiftType === 'IT' ? 1 : 0,
       nodalPoint: formData.nodalPoint === 'Other' ? formData.customNodalPoint : formData.nodalPoint,
     };
-try {
-    const response = await fetch(`${BASE_URL}/api/Users/register`, {
+    
+    try {
+      const response = await fetch(`${BASE_URL}/api/Users/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -117,7 +138,7 @@ try {
     setLoading(true);
 
     try {
-        const response = await fetch(`${ BASE_URL }/api/Users/verify-otp`, {
+      const response = await fetch(`${BASE_URL}/api/Users/verify-otp`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: formData.email, otpCode: otp }),
@@ -146,7 +167,7 @@ try {
   };
 
   const handleCloseSnackbar = () => setOpenSnackbar(false);
-return (
+  return (
     <div className='app-container'>
       <div className="user-dashboard-header">
         <div className="navbar-left-logo">BizMove</div>
@@ -253,7 +274,7 @@ return (
             </div>
 
             {formData.nodalPoint === 'Other' && (
-                        <div className="form-group reg-custom-nodal">
+              <div className="form-group reg-custom-nodal">
                 <label htmlFor="customNodalPoint" >Enter Custom Nodal Point</label>
                 <input
                   type="text"
