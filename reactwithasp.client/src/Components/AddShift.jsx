@@ -125,8 +125,8 @@ const AddShift = () => {
                         <label>Shift Type:</label>
                         <select value={shiftType} onChange={(e) => setShiftType(e.target.value)} required>
                             <option value="">Select Shift Type</option>
-                            <option value="Normal">Normal Shift</option>
-                            <option value="IT">IT Shift</option>
+                            <option value="Normal">Standard Shifts</option>
+                            <option value="IT">Support Rotational Shifts</option>
                         </select>
 
                         <div className="form-group-shift">
@@ -161,7 +161,7 @@ const AddShift = () => {
                 <div className="shift-list-container">
                     <h3>Available Shifts</h3>
                     <div className="shift-column">
-                        <h4>Normal Shifts</h4>
+                        <h4 className='standard-shift-tag'>Standard Shifts</h4>
                         <ul>
                             {normalShifts.map(({ id, startTime, endTime }) => (
                                 <li key={id}>
@@ -175,7 +175,7 @@ const AddShift = () => {
                         </ul>
                     </div>
                     <div className="shift-column">
-                        <h4>IT Shifts</h4>
+                        <h4 className='support-rotational-tag'>Support Rotational Shifts</h4>
                         <ul>
                             {itShifts.map(({ id, startTime, endTime }) => (
                                 <li key={id}>

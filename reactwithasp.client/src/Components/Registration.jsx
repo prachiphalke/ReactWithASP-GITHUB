@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import '../assets/styles/registration.css';
 import { Link, useNavigate } from 'react-router-dom';
@@ -6,8 +7,8 @@ import { Alert, AlertTitle, Snackbar, CircularProgress } from '@mui/material';
 const BASE_URL = 'http://localhost:5182';
 const Registration = () => {
   const shiftCategories = [
-    { id: 'normal', name: 'Normal Shift' },
-    { id: 'IT', name: 'IT Shift' },
+    { id: 'normal', name: 'Standard Shifts' },
+    { id: 'IT', name: 'Support Rotational Shifts' },
   ];
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
@@ -314,7 +315,7 @@ const Registration = () => {
             </div>
 
             {otpSent && (
-              <div className="form-group">
+              <div className="form-group Enter-OTP">
                 <label htmlFor="otp">Enter OTP</label>
                 <input
                   type="text"

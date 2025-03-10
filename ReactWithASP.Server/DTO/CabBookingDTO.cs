@@ -7,6 +7,6 @@
         public List<DateOnly> BookingDates { get; set; }
         public DateTime StartDate { get; set; }
         public DateTime EndDate { get; set; }
-        public string? LeaveDay { get; set; }  // Nullable leave day
+        public string? LeaveDay { get; set; }  
     }
 }

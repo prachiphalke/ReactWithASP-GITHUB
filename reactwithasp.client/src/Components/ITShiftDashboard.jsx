@@ -245,7 +245,7 @@ const ITDashboard = () => {
 
       <div className="dashboard-container">
         <div className="booking-container">
-          <h2 className="heading2-tagg">Book Your Cab for IT Shift - Next Week</h2>
+          <h2 className="heading2-tagg">Book Your Cab for Support Rotational Shifts - Next Week</h2>
           <h3 className="choose-tag">Welcome, {userName}!</h3>
 
           <div className="form-container">

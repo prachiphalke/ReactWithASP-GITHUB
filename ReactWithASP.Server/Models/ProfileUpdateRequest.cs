@@ -16,6 +16,6 @@ namespace ReactWithASP.Server.Models
         [Required]
         public string Address { get; set; }
 
-        public string NodalPoint { get; set; }  // Add nodal point
+        public string NodalPoint { get; set; }  
     }
 }

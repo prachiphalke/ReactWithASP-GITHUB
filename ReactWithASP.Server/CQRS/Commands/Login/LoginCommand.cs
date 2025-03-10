@@ -22,7 +22,7 @@ namespace ReactWithASP.Server.CQRS.Commands.Login
             Role = role;
         }
 
-        // Handler is now inside the same file
+
         public class Handler : IRequestHandler<LoginCommand, LoginResponse>
         {
             private readonly UserManager<ApplicationUser> _userManager;
@@ -38,11 +38,11 @@ namespace ReactWithASP.Server.CQRS.Commands.Login
             {
                 var user = await _userManager.FindByEmailAsync(request.Email);
                 if (user == null || !user.IsApproved)
-                    return null; // User not found or not approved
+                    return null; 
 
                 var passwordResult = await _signInManager.CheckPasswordSignInAsync(user, request.Password, false);
                 if (!passwordResult.Succeeded)
-                    return null; // Incorrect password
+                    return null; 
 
                 var userRoles = await _userManager.GetRolesAsync(user);
                 var isAdmin = userRoles.Contains("Admin");
@@ -50,10 +50,10 @@ namespace ReactWithASP.Server.CQRS.Commands.Login
                 if ((request.Role.Equals("Admin", System.StringComparison.OrdinalIgnoreCase) && !isAdmin) ||
                     (request.Role.Equals("User", System.StringComparison.OrdinalIgnoreCase) && isAdmin))
                 {
-                    return null; // Incorrect role selected
+                    return null; 
                 }
 
-                string shiftType = user.ShiftType == ShiftType.IT ? "IT" : "Normal";
+                string shiftType = user.ShiftType == ShiftType.Support_Rotational_Shifts ? "IT" : "Normal";
 
                 return new LoginResponse
                 {
@@ -61,7 +61,7 @@ namespace ReactWithASP.Server.CQRS.Commands.Login
                     UserName = user.Name,
                     Email = user.Email,
                     IsAdmin = isAdmin,
-                    //ShiftTime = user.Shift?.ShiftTime ?? "Not assigned",
+                   
                     ShiftType = shiftType
                 };
             }

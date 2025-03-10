@@ -10,7 +10,7 @@ namespace ReactWithASP.Server.Repository.Interface
         Task<List<PendingCabBookingResponse>> GetPendingCabBookingsAsync();
         Task<bool> ApproveUserAsync(string userId);
         Task<bool> RejectUserAsync(string userId, string reason);
-        Task<List<GetAllEmployeesResponse>> GetAllEmployeesAsync();  //Match correct DTO name
+        Task<List<GetAllEmployeesResponse>> GetAllEmployeesAsync();  
         Task<GetDashboardDataResponse> GetDashboardDataAsync();
         Task<bool> UpdateBookingStatusAsync(int bookingId, string status);
         Task<GetAllUsersResponse> GetAllUsersAsync();

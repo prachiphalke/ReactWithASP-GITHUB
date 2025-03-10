@@ -29,7 +29,9 @@ const DeleteBooking = ({ bookingId, userId, onDeleteSuccess, fetchBookings }) =>
       );
 
       if (response.status === 200) {
-        toast.success(`Booking ${bookingId} deleted successfully!`, {
+
+        toast.success(`Booking deleted successfully!`, {
+
           position: "top-right",
           autoClose: 2000,
         });

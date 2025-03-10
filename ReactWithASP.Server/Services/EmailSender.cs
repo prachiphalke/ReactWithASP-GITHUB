@@ -27,7 +27,7 @@ namespace ReactWithASP.Server.Services
             var bodyBuilder = new BodyBuilder { HtmlBody = body };
             message.Body = bodyBuilder.ToMessageBody();
 
-            using (var client = new SmtpClient()) // ✅ Use MailKit's SmtpClient
+            using (var client = new SmtpClient()) 
             {
                 await client.ConnectAsync(_smtpServer, _smtpPort, SecureSocketOptions.StartTls);
                 await client.AuthenticateAsync(_senderEmail, _senderPassword);

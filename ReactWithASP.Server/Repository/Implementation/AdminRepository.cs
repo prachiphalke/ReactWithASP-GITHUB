@@ -6,19 +6,22 @@ using ReactWithASP.Server.Repository.Interface;
 using Microsoft.EntityFrameworkCore;
 using System.Threading.Tasks;
 using ReactWithASP.Server.Data;
-//using ReactWithASP.Server.DTO.Responses;
 using ReactWithASP.Server.DTO;
 using ReactWithASP.Server.Repository.Implementation;
+using ReactWithASP.Server.Services;
+
 
 namespace ReactWithASP.Server.Repository.Implementation
 {
     public class AdminRepository : IAdminRepository
     {
         private readonly ReactWithASPDbContext _context;
+        private readonly IEmailSender _emailSender;
 
-        public AdminRepository(ReactWithASPDbContext context)
+        public AdminRepository(ReactWithASPDbContext context, IEmailSender emailSender)
         {
             _context = context;
+            _emailSender = emailSender;
         }
 
         public async Task<List<PendingCabBookingResponse>> GetPendingCabBookingsAsync()
@@ -44,6 +47,12 @@ namespace ReactWithASP.Server.Repository.Implementation
 
             user.IsApproved = true;
             await _context.SaveChangesAsync();
+
+            string subject = "Account Approved";
+            string body = $"<p>Dear {user.Name},</p><p>Your account has been <b>approved</b>. You can now log in.</p><p>Regards,<br>Admin</p>";
+
+            await _emailSender.SendEmailAsync(user.Email, subject, body);
+
             return true;
         }
 
@@ -55,6 +64,11 @@ namespace ReactWithASP.Server.Repository.Implementation
             user.IsRejected = true;
             user.ReasonForRejection = reason;
             await _context.SaveChangesAsync();
+
+            string subject = "Account Rejected";
+            string body = $"<p>Dear {user.Name},</p><p>Unfortunately, your account was <b>rejected</b> for the following reason:</p><p><i>{reason}</i></p><p>Regards,<br>Admin</p>";
+
+            await _emailSender.SendEmailAsync(user.Email, subject, body);
             return true;
         }
 
@@ -109,13 +123,13 @@ namespace ReactWithASP.Server.Repository.Implementation
                 .Where(u => !u.IsApproved && !u.IsRejected)
                 .Select(u => new UserDetails
                 {
-                    Id = u.Id,  // Add UserId
+                    Id = u.Id,  
                     Name = u.Name,
                     Email = u.Email,
                     MobileNumber = u.MobileNumber,
                     Address = u.Address,
                     NodalPoint = u.NodalPoint,
-                    ShiftType = u.ShiftType == ShiftType.IT ? "IT Shift" : "Non-IT Shift"
+                    ShiftType = u.ShiftType == ShiftType.Support_Rotational_Shifts ? "Standard Shifts" : "Support Rotational Shifts"
                 })
                 .ToListAsync();
 
@@ -123,13 +137,13 @@ namespace ReactWithASP.Server.Repository.Implementation
                 .Where(u => u.IsApproved)
                 .Select(u => new UserDetails
                 {
-                    Id = u.Id,  // Add UserId
+                    Id = u.Id,  
                     Name = u.Name,
                     Email = u.Email,
                     MobileNumber = u.MobileNumber,
                     Address = u.Address,
                     NodalPoint = u.NodalPoint,
-                    ShiftType = u.ShiftType == ShiftType.IT ? "IT Shift" : "Non-IT Shift"
+                    ShiftType = u.ShiftType == ShiftType.Support_Rotational_Shifts ? "Standard Shifts" : "Support Rotational Shifts"
                 })
                 .ToListAsync();
 
@@ -137,13 +151,13 @@ namespace ReactWithASP.Server.Repository.Implementation
                 .Where(u => u.IsRejected)
                 .Select(u => new UserDetails
                 {
-                    Id = u.Id,  // Add UserId
+                    Id = u.Id,  
                     Name = u.Name,
                     Email = u.Email,
                     MobileNumber = u.MobileNumber,
                     Address = u.Address,
                     NodalPoint = u.NodalPoint,
-                    ShiftType = u.ShiftType == ShiftType.IT ? "IT Shift" : "Non-IT Shift"
+                    ShiftType = u.ShiftType == ShiftType.Support_Rotational_Shifts ? "Standard Shifts" : "Support Rotational Shifts"
                 })
                 .ToListAsync();
 
