@@ -30,7 +30,7 @@ namespace ReactWithASP.Server.CQRS.Queries.UserQueries
                 MobileNumber = user.MobileNumber,
                 Address = user.Address,
                 NodalPoint = user.NodalPoint,
-                ShiftType = user.ShiftType,
+                //ShiftType = user.ShiftType,
                 IsApproved = user.IsApproved,
                 IsRejected = user.IsRejected
             };

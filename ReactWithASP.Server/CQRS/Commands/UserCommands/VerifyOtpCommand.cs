@@ -74,7 +74,7 @@ namespace ReactWithASP.Server.CQRS.Commands.UserCommands
                 CustomNodalPoint = registrationData.NodalPoint == "Other" ? registrationData.CustomNodalPoint : null,
                 IsApproved = false,
                 IsRejected = false,
-                ShiftType = registrationData.ShiftType,
+                //ShiftType = registrationData.ShiftType,
                 ShiftId = registrationData.ShiftId
             };
 

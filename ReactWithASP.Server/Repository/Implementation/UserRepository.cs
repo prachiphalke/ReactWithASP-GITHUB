@@ -64,7 +64,7 @@ namespace ReactWithASP.Server.Repository.Implementation
                     MobileNumber = u.MobileNumber,
                     Address = u.Address,
                     NodalPoint = u.NodalPoint,
-                    ShiftType = u.ShiftType
+                    //ShiftType = u.ShiftType
                 })
                 .ToListAsync();
         }
