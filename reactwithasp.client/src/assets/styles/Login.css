@@ -159,3 +159,39 @@
 }
 
 
+.rejected-user-section {
+  margin-top: 15px;
+  padding: 12px;
+  background-color: #fff3cd;
+  border: 1px solid #ffeeba;
+  border-radius: 5px;
+  text-align: center;
+}
+
+.rejected-message {
+  color: #856404;
+  margin-bottom: 10px;
+  font-size: 14px;
+}
+
+.re-register-btn {
+  width: 100%;
+  padding: 10px;
+  margin-top: 5px;
+  background-color: #007bff;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: background-color 0.2s;
+}
+
+.re-register-btn:hover {
+  background-color: #0069d9;
+}
+
+.re-register-btn:disabled {
+  background-color: #6c757d;
+  cursor: not-allowed;
+}

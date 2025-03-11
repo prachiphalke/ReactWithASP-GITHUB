@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { Alert, AlertTitle, Snackbar, CircularProgress } from '@mui/material';
 import '../assets/styles/Login.css';
@@ -13,6 +13,7 @@ const Login = () => {
   const [openSnackbar, setOpenSnackbar] = useState(false);
   const [role, setRole] = useState('user');
   const [isRejected, setIsRejected] = useState(false);
+  const [rejectedEmail, setRejectedEmail] = useState('');
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
@@ -38,19 +39,24 @@ const Login = () => {
         const data = await response.json();
         console.log('Response from backend:', data);
 
-        if (!response.ok) {
-          if (data.isRejected) {
-            setIsRejected(true); 
-            setAlertType('error');
-            setAlertMessage('Your registration was rejected. You can re-register.');
-            return;
-          }
+        // Handle rejection case first, regardless of response status
+        if (data.isRejected) {
+          setIsRejected(true);
+          setRejectedEmail(email);
+          setAlertType('error');
+          setAlertMessage('Your registration was rejected. You can re-register with updated information.');
+          setOpenSnackbar(true);
+          setLoading(false);
+          return; // Exit early
+        }
 
+        // Then handle other error cases
+        if (!response.ok) {
           const errors = data.errors ? Object.values(data.errors).flat().join(", ") : "Unexpected error occurred";
           throw new Error(errors);
         }
 
-
+        // Success case
         if (data.userId && data.userName) {
           localStorage.setItem('userId', data.userId);
           localStorage.setItem('isAdmin', data.isAdmin);
@@ -73,7 +79,6 @@ const Login = () => {
           setAlertMessage('Invalid credentials. Please try again.');
         }
       } else {
-       
         const errorText = await response.text();
         throw new Error(errorText || 'Invalid credentials. Please try again.');
       }
@@ -90,36 +95,67 @@ const Login = () => {
   const handleReRegister = async () => {
     setLoading(true);
     try {
-      const response = await fetch(`${BASE_URL}/api/Login/re-register`, {
+      console.log("Starting re-registration process for email:", email);
+      
+      // Step 1: Get registration details
+      console.log("Fetching registration details from:", `${BASE_URL}/api/Users/get-registration-details/${email}`);
+      const detailsResponse = await fetch(`${BASE_URL}/api/Users/get-registration-details/${email}`);
+      
+      console.log("Details response status:", detailsResponse.status);
+      
+      if (!detailsResponse.ok) {
+        const errorText = await detailsResponse.text();
+        console.error('Details response error:', errorText);
+        throw new Error('Could not retrieve your registration details. Please try again.');
+      }
+      
+      const detailsData = await detailsResponse.text();
+      console.log("Registration details retrieved:", detailsData.substring(0, 100) + "...");
+      
+      // Step 2: Send OTP for re-registration
+      console.log("Sending OTP request to:", `${BASE_URL}/api/Users/send-otp-re-registration`);
+      console.log("Request body:", JSON.stringify({ email }));
+      
+      const otpResponse = await fetch(`${BASE_URL}/api/Users/send-otp-re-registration`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          'Accept': '*/*'
         },
         body: JSON.stringify({ email }),
       });
-
-      const data = await response.json();
-      if (response.ok) {
-        setAlertType('success');
-        setAlertMessage(data.message || 'Re-registration started. Verify OTP.');
-        
-        // Redirect to registration with pre-filled details
-        setTimeout(() => {
-          navigate('/registration', { state: { email } });
-        }, 1500);
-      } else {
-        throw new Error(data.message || 'Re-registration failed. Please try again.');
+  
+      console.log("OTP response received. Status:", otpResponse.status);
+      console.log("Response headers:", Object.fromEntries([...otpResponse.headers]));
+      
+      if (!otpResponse.ok) {
+        const errorText = await otpResponse.text();
+        console.error('OTP response error:', errorText);
+        throw new Error(errorText || 'Failed to start re-registration process. Please try again.');
       }
+      
+      const responseText = await otpResponse.text();
+      console.log('OTP response text:', responseText);
+      
+      // Success path
+      setAlertType('success');
+      setAlertMessage('Re-registration process started. Please check your email for OTP.');
+      
+      setTimeout(() => {
+        console.log("Navigating to re-register page with email:", email);
+        navigate('/re-register', { state: { email } });
+      }, 1500);
     } catch (error) {
+      console.error('Re-registration detailed error:', error);
+      console.error('Error stack:', error.stack);
       setAlertType('error');
-      setAlertMessage(error.message);
-      console.error('Re-registration error:', error);
+      setAlertMessage(error.message || 'An error occurred while sending OTP.');
     } finally {
       setOpenSnackbar(true);
       setLoading(false);
     }
   };
-
+  
   const handleCloseSnackbar = () => {
     setOpenSnackbar(false);
   };
@@ -176,9 +212,12 @@ const Login = () => {
           </form>
 
           {isRejected && (
-            <button className="re-register-btn" onClick={handleReRegister} disabled={loading}>
-              {loading ? <CircularProgress size={20} /> : 'Re-Register'}
-            </button>
+            <div className="rejected-user-section">
+              <p className="rejected-message">Your registration was rejected by the admin.</p>
+              <button className="re-register-btn" onClick={handleReRegister} disabled={loading}>
+                {loading ? <CircularProgress size={20} /> : 'Re-Register with Updated Information'}
+              </button>
+            </div>
           )}
 
           <p className="register-link">
@@ -193,7 +232,7 @@ const Login = () => {
 
         <Snackbar
           open={openSnackbar}
-          autoHideDuration={1000}
+          autoHideDuration={6000}
           onClose={handleCloseSnackbar}
           anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
           className="custom-snackbar"

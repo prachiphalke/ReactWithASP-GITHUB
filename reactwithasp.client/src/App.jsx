@@ -1,7 +1,6 @@
 import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 import './App.css';
 
-// Import components
 import Home from './Components/Home'
 import Login from './Components/Login'
 import Registration from './Components/Registration';
@@ -13,7 +12,8 @@ import NodalPoint from './Components/NodalPoint';
 import ProfileUpdate from './Components/ProfileUpdate';
 import ITShiftDashboard from './Components/ITShiftDashboard';
 import AddShift from './Components/AddShift';
-import ForgotPassword from './Components/ForgotPassword'
+import ForgotPassword from './Components/ForgotPassword';
+import ReRegistration from "./Components/ReRegistration";
 
 function App() {
     return (
@@ -31,6 +31,8 @@ function App() {
                 <Route path="/ITShiftDashboard" element={<ITShiftDashboard />} />
                 <Route path="/add-shift" element={<AddShift />} />
                 <Route path="/forgot-password" element={<ForgotPassword />} />
+                <Route path="/re-register" element={<ReRegistration />} />
+
             </Routes>
         </Router>
     );

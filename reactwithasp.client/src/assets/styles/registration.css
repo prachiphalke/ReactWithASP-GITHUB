@@ -62,7 +62,7 @@ input {
   align-items: center;
   padding: 120px 0 50px 0;
   margin-top: 0px;
-  background-color: #f5f5f5 font-family: 'Sofia', sans-serif;
+  background-color: #f5f5f5 font-family, 'Sofia', sans-serif;
 }
 
 .registration-box {
@@ -188,7 +188,6 @@ input {
   font-size: 14px;
   color: #fff;
   background-color: #f44336;
-  /* red for error */
 }
 
 .custom-snackbar .MuiSnackbarContent-root.success {
@@ -277,3 +276,73 @@ input {
 .form-submit-button:hover {
   background-color: rgb(102, 194, 102);
 } 
+
+/* Rejected user notice on login page */
+.rejected-user-notice {
+  margin-top: 20px;
+  padding: 15px;
+  background-color: #fff3cd;
+  border: 1px solid #ffeeba;
+  border-radius: 5px;
+  text-align: center;
+}
+
+.re-register-button {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 8px 16px;
+  background-color: #007bff;
+  color: white;
+  border-radius: 4px;
+  text-decoration: none;
+  font-weight: 500;
+  transition: background-color 0.2s;
+}
+
+.re-register-button:hover {
+  background-color: #0069d9;
+  text-decoration: none;
+  color: white;
+}
+
+/* Re-registration specific styles */
+.readonly-input {
+  background-color: #f8f9fa;
+  cursor: not-allowed;
+}
+
+.otp-verification-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.otp-buttons {
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+}
+
+.resend-otp-button {
+  padding: 10px 15px;
+  background-color: #6c757d;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.resend-otp-button:hover {
+  background-color: #5a6268;
+}
+
+.success-message {
+  text-align: center;
+  padding: 20px;
+}
+
+.success-message h3 {
+  color: #28a745;
+  margin-bottom: 15px;
+}
