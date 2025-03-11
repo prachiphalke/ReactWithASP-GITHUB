@@ -9,6 +9,7 @@ using ReactWithASP.Server.Repository.Interface;
 using ReactWithASP.Server.DTO;
 
 
+
 namespace ReactWithASP.Server.Repository.Implementation
 {
     public class UserRepository : IUserRepository
@@ -67,6 +68,19 @@ namespace ReactWithASP.Server.Repository.Implementation
                 })
                 .ToListAsync();
         }
+
+
+        public async Task<ApplicationUser> GetByEmail(string email)
+        {
+            return await _context.Users.FirstOrDefaultAsync(u => u.Email == email);
+        }
+
+        public async Task UpdateUser(ApplicationUser user)
+        {
+            _context.Users.Update(user);
+            await _context.SaveChangesAsync();
+        }
+
 
     }
 }

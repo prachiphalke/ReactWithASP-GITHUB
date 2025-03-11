@@ -113,7 +113,7 @@ const AdminDashboard = () => {
 
 
       if (response.ok) {
-        toast.info('User rejected successfully!', { position: 'top-right', autoClose: 1000 });
+        toast.info('User rejected successfully!', { position: 'top-right', autoClose: 500 });
         updateUserLists(userId, 'reject');
         setRejectionReason(''); 
         setUserIdToReject(null); 
@@ -181,7 +181,7 @@ const AdminDashboard = () => {
     navigate('/login');
   };
 
-  const renderTable = (title, users, approveAction, rejectAction, deleteAction) => (
+  const renderTable = (title, users, approveAction, rejectAction) => (
     <div className="user-list">
       <h3>{title}</h3>
       <table>
@@ -194,7 +194,6 @@ const AdminDashboard = () => {
             <th>Nodal Point</th>
             <th>Shift Type</th>
             {approveAction && rejectAction && <th>Actions</th>}
-            {deleteAction && <th>Delete</th>} {/* Add Delete column for Rejected Users */}
           </tr>
         </thead>
         <tbody>
@@ -219,11 +218,6 @@ const AdminDashboard = () => {
                       }} className="reject-btn">
                         Reject
                       </button>
-                    </td>
-                  )}
-                  {deleteAction && ( // Add Delete button for Rejected Users
-                    <td>
-                      <button onClick={() => deleteUser(user.id)} className='delete-btn'>Delete</button>
                     </td>
                   )}
                 </tr>
@@ -304,7 +298,7 @@ const AdminDashboard = () => {
 
   {value === 0 && renderTable('Pending Users', pendingUsers, approveUser, rejectUser, null)}
   {value === 1 && renderTable('Approved Users', approvedUsers, null, null, null)}
-  {value === 2 && renderTable('Rejected Users', rejectedUsers, null, null, deleteUser)} {/* Pass deleteUser here */}
+  {value === 2 && renderTable('Rejected Users', rejectedUsers, null, null)}
 </Box>
     </div>
   );

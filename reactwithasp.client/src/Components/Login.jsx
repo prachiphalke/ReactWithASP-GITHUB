@@ -12,12 +12,14 @@ const Login = () => {
   const [alertType, setAlertType] = useState('');
   const [openSnackbar, setOpenSnackbar] = useState(false);
   const [role, setRole] = useState('user');
+  const [isRejected, setIsRejected] = useState(false);
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
     setAlertMessage(null);
+    setIsRejected(false);
 
     const loginData = { email, password, role };
     console.log('Login Data:', loginData);
@@ -31,25 +33,30 @@ const Login = () => {
         body: JSON.stringify(loginData),
       });
 
-      // Check if the response is JSON
       const contentType = response.headers.get('content-type');
       if (contentType && contentType.includes('application/json')) {
         const data = await response.json();
         console.log('Response from backend:', data);
 
         if (!response.ok) {
-          // Handle JSON errors
+          if (data.isRejected) {
+            setIsRejected(true); 
+            setAlertType('error');
+            setAlertMessage('Your registration was rejected. You can re-register.');
+            return;
+          }
+
           const errors = data.errors ? Object.values(data.errors).flat().join(", ") : "Unexpected error occurred";
           throw new Error(errors);
         }
 
+
         if (data.userId && data.userName) {
-          // Save user data to localStorage
           localStorage.setItem('userId', data.userId);
           localStorage.setItem('isAdmin', data.isAdmin);
           localStorage.setItem('username', data.userName);
+          localStorage.setItem('email', email);
 
-          // Show success message and navigate
           setAlertType('success');
           setAlertMessage(data.isAdmin ? 'Admin login successful!' : 'Login successful!');
           setTimeout(() => {
@@ -66,7 +73,7 @@ const Login = () => {
           setAlertMessage('Invalid credentials. Please try again.');
         }
       } else {
-        // Handle non-JSON responses (e.g., plain text errors)
+       
         const errorText = await response.text();
         throw new Error(errorText || 'Invalid credentials. Please try again.');
       }
@@ -74,6 +81,39 @@ const Login = () => {
       setAlertType('error');
       setAlertMessage(error.message === 'Invalid credentials' ? 'User Not Found' : error.message || 'An error occurred. Please try again later.');
       console.error('Login error:', error);
+    } finally {
+      setOpenSnackbar(true);
+      setLoading(false);
+    }
+  };
+
+  const handleReRegister = async () => {
+    setLoading(true);
+    try {
+      const response = await fetch(`${BASE_URL}/api/Login/re-register`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email }),
+      });
+
+      const data = await response.json();
+      if (response.ok) {
+        setAlertType('success');
+        setAlertMessage(data.message || 'Re-registration started. Verify OTP.');
+        
+        // Redirect to registration with pre-filled details
+        setTimeout(() => {
+          navigate('/registration', { state: { email } });
+        }, 1500);
+      } else {
+        throw new Error(data.message || 'Re-registration failed. Please try again.');
+      }
+    } catch (error) {
+      setAlertType('error');
+      setAlertMessage(error.message);
+      console.error('Re-registration error:', error);
     } finally {
       setOpenSnackbar(true);
       setLoading(false);
@@ -134,6 +174,13 @@ const Login = () => {
               {loading ? <CircularProgress size={20} /> : 'Login'}
             </button>
           </form>
+
+          {isRejected && (
+            <button className="re-register-btn" onClick={handleReRegister} disabled={loading}>
+              {loading ? <CircularProgress size={20} /> : 'Re-Register'}
+            </button>
+          )}
+
           <p className="register-link">
             <div className="account">
               Don't have an account? <Link to="/registration">Register</Link>

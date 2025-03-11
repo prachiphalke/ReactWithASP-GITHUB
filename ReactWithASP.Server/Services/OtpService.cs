@@ -8,15 +8,17 @@ using ReactWithASP.Server.Data;
 
 namespace ReactWithASP.Server.Services
 {
-    public class OtpService
+    public class OtpService : IOtpService
     {
         private readonly Dictionary<string, (string Otp, DateTime Expiry)> _otpStore = new();
         private readonly ReactWithASPDbContext _context;
         private const int OtpExpiryMinutes = 5;
+        private readonly IEmailSender _emailSender;
 
-        public OtpService(ReactWithASPDbContext context)
+        public OtpService(ReactWithASPDbContext context, IEmailSender emailSender)
         {
             _context = context ?? throw new ArgumentNullException(nameof(context));
+            _emailSender = emailSender;
         }
 
         public int GenerateAndSendOtp(string email)
@@ -100,5 +102,49 @@ namespace ReactWithASP.Server.Services
                 return false;
             }
         }
+
+
+        public async Task<OtpResponseDTO> ResendOtpForReRegistration(string email)
+        {
+            var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == email);
+            if (user == null)
+            {
+                return new OtpResponseDTO { Success = false, Message = "User not found." };
+            }
+
+            // Check if the user requested OTP too recently (e.g., within last 1 minute)
+            var existingOtp = await _context.OtpDetails.FirstOrDefaultAsync(o => o.Email == email);
+            if (existingOtp != null && (DateTime.UtcNow - existingOtp.GeneratedAt).TotalMinutes < 1)
+            {
+                return new OtpResponseDTO { Success = false, Message = "You can request a new OTP after 1 minute." };
+            }
+
+            var newOtp = new Random().Next(100000, 999999);  // Generates an int instead of string
+
+            if (existingOtp != null)
+            {
+                existingOtp.OtpCode = newOtp;  // No conversion issue
+            }
+
+            else
+            {
+                _context.OtpDetails.Add(new OtpDetails
+                {
+                    Email = email,
+                    OtpCode = newOtp,
+                    GeneratedAt = DateTime.UtcNow
+                });
+            }
+
+            await _context.SaveChangesAsync();
+
+            // Send OTP via email
+            await _emailSender.SendEmailAsync(email, "Your New OTP for Re-Registration",
+                $"Your OTP is: {newOtp}. It will expire in 5 minutes.");
+
+            return new OtpResponseDTO { Success = true, Message = "A new OTP has been sent to your email." };
+        }
+
+
     }
 }

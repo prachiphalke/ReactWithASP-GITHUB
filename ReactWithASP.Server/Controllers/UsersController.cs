@@ -29,6 +29,7 @@ namespace ReactWithASP.Server.Controllers
         private readonly RegisterUserCommand _registerUserCommand;
         private readonly VerifyOtpCommand _verifyOtpCommand;
         private readonly UpdateUserProfileCommand _updateUserProfileCommand;
+        private readonly IOtpService _otpService;
 
         public UsersController(
             IUserRepository userRepository,
@@ -38,6 +39,7 @@ namespace ReactWithASP.Server.Controllers
             RegisterUserCommand registerUserCommand,
             VerifyOtpCommand verifyOtpCommand,
             UpdateUserProfileCommand updateUserProfileCommand,
+            IOtpService otpService,
             ILogger<UsersController> logger)
         {
             _userRepository = userRepository;
@@ -47,6 +49,7 @@ namespace ReactWithASP.Server.Controllers
             _registerUserCommand = registerUserCommand;
             _verifyOtpCommand = verifyOtpCommand;
             _updateUserProfileCommand = updateUserProfileCommand;
+            _otpService = otpService ?? throw new ArgumentNullException(nameof(otpService));
             _logger = logger;
         }
 
@@ -123,8 +126,6 @@ namespace ReactWithASP.Server.Controllers
             return Ok(new { Success = true, Message = "Profile updated successfully." });
         }
 
-
-
         [HttpGet("{userId}")]
         public async Task<IActionResult> GetUserById(string userId)
         {
@@ -136,5 +137,81 @@ namespace ReactWithASP.Server.Controllers
 
             return Ok(new { Success = true, Data = user });
         }
+
+        [HttpPost("re-register")]
+        public async Task<IActionResult> ReRegisterUser([FromBody] ReRegisterUserDto request)
+        {
+            var user = await _userRepository.GetByEmail(request.Email);
+
+            if (user == null)
+                return BadRequest("User not found.");
+
+            if (user.IsApproved)
+                return BadRequest("User is already approved and cannot be re-registered.");
+
+            user.IsApproved = false;
+            user.IsRejected = false;
+
+
+            _otpService.GenerateAndSendOtp(request.Email);
+
+            await _userRepository.UpdateUser(user);
+
+            return Ok("User re-registration request accepted. Please verify OTP.");
+        }
+
+        [HttpPost("send-otp-re-registration")]
+        public IActionResult SendOtpForReRegistration([FromBody] ReRegisterUserDto request)
+        {
+            var user = _userRepository.GetByEmail(request.Email).Result;
+
+            if (user == null)
+                return BadRequest("User not found.");
+
+            if (user.IsApproved)
+                return BadRequest("User is already approved and cannot be re-registered.");
+
+            // Generate and send a new OTP for re-registration
+            _otpService.GenerateAndSendOtp(request.Email);
+
+            return Ok("OTP sent successfully for re-registration.");
+        }
+
+        [HttpPost("verify-otp-re-registration")]
+        public async Task<IActionResult> VerifyOtpForReRegistration([FromBody] VerifyOtpRequestDTO request)
+        {
+            if (!_otpService.VerifyOtp(request.Email, request.OtpCode))
+                return BadRequest("Invalid OTP or OTP expired.");
+
+            var user = await _userRepository.GetByEmail(request.Email);
+
+            if (user == null)
+                return BadRequest("User not found.");
+
+            await _userRepository.UpdateUser(user);
+
+            return Ok("OTP verified successfully. You can now re-register.");
+        }
+
+
+        [HttpPost("resend-otp-re-registration")]
+        public async Task<IActionResult> ResendOtpReRegistration([FromBody] ResendOtpRequestDTO request)
+        {
+            if (string.IsNullOrEmpty(request.Email))
+            {
+                return BadRequest("Email is required.");
+            }
+
+            var result = await _otpService.ResendOtpForReRegistration(request.Email);
+
+            if (!result.Success)
+            {
+                return BadRequest(result.Message);
+            }
+
+            return Ok(result.Message);
+        }
+
+
     }
 }

@@ -12,5 +12,8 @@ namespace ReactWithASP.Server.Repository.Interface
         Task AddAsync(ApplicationUser user);
         Task UpdateAsync(ApplicationUser user);
         Task SaveAsync();
+
+        Task<ApplicationUser> GetByEmail(string email);
+        Task UpdateUser(ApplicationUser user);
     }
 }

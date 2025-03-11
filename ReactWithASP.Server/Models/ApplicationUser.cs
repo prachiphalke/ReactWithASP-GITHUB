@@ -26,12 +26,7 @@ namespace ReactWithASP.Server.Models
 
     public enum ShiftType
     {
-        
-
         Standard_Shifts = 0,
         Support_Rotational_Shifts = 1,
-
-
-
     }
 }
