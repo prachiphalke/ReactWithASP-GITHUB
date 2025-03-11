@@ -14,6 +14,7 @@ import ITShiftDashboard from './Components/ITShiftDashboard';
 import AddShift from './Components/AddShift';
 import ForgotPassword from './Components/ForgotPassword';
 import ReRegistration from "./Components/ReRegistration";
+import BookingDashboard from './Components/BookingDashboard';
 
 function App() {
     return (
@@ -32,6 +33,7 @@ function App() {
                 <Route path="/add-shift" element={<AddShift />} />
                 <Route path="/forgot-password" element={<ForgotPassword />} />
                 <Route path="/re-register" element={<ReRegistration />} />
+                <Route path="/bookingDashboard" element={<BookingDashboard />} />
 
             </Routes>
         </Router>

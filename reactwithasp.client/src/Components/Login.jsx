@@ -39,7 +39,6 @@ const Login = () => {
         const data = await response.json();
         console.log('Response from backend:', data);
 
-        // Handle rejection case first, regardless of response status
         if (data.isRejected) {
           setIsRejected(true);
           setRejectedEmail(email);
@@ -47,7 +46,7 @@ const Login = () => {
           setAlertMessage('Your registration was rejected. You can re-register with updated information.');
           setOpenSnackbar(true);
           setLoading(false);
-          return; // Exit early
+          return; 
         }
 
         // Then handle other error cases
@@ -66,13 +65,7 @@ const Login = () => {
           setAlertType('success');
           setAlertMessage(data.isAdmin ? 'Admin login successful!' : 'Login successful!');
           setTimeout(() => {
-            if (data.shiftType === "IT") {
-              navigate('/ITShiftDashboard');
-            } else if (role === 'admin') {
-              navigate('/AdminDashboard');
-            } else {
-              navigate('/UserDashboard');
-            }
+            navigate(data.isAdmin ? '/AdminDashboard' : '/BookingDashboard');
           }, 1500);
         } else {
           setAlertType('error');
@@ -178,8 +171,7 @@ const Login = () => {
             <select
               value={role}
               onChange={(e) => setRole(e.target.value)}
-              className="role-dropdown"
-            >
+              className="role-dropdown" >
               <option value="user">Employee</option>
               <option value="admin">Admin</option>
             </select>
