@@ -38,6 +38,8 @@ builder.Services.AddScoped<IUserRepository, UserRepository>();
 
 builder.Services.AddScoped<IOtpService, OtpService>();
 
+builder.Services.AddScoped<OtpService>();
+
 builder.Services.AddTransient<IEmailSender, EmailSender>();
 
 

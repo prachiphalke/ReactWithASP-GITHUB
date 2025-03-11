@@ -37,8 +37,20 @@ namespace ReactWithASP.Server.CQRS.Commands.Login
             public async Task<LoginResponse> Handle(LoginCommand request, CancellationToken cancellationToken)
             {
                 var user = await _userManager.FindByEmailAsync(request.Email);
-                if (user == null || !user.IsApproved)
-                    return null; 
+                if (user == null)
+                {
+                    return null;
+                }
+
+                if (!user.IsApproved)
+                {
+                    return new LoginResponse
+                    {
+                        IsRejected = true,
+                        Message = "Your registration was rejected."
+                    };
+                }
+
 
                 var passwordResult = await _signInManager.CheckPasswordSignInAsync(user, request.Password, false);
                 if (!passwordResult.Succeeded)
@@ -62,7 +74,9 @@ namespace ReactWithASP.Server.CQRS.Commands.Login
                     Email = user.Email,
                     IsAdmin = isAdmin,
                    
-                    ShiftType = shiftType
+                    ShiftType = shiftType,
+
+                    IsRejected = false
                 };
             }
         }

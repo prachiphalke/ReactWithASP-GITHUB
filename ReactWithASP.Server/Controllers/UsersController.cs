@@ -212,6 +212,37 @@ namespace ReactWithASP.Server.Controllers
             return Ok(result.Message);
         }
 
+        [HttpGet("get-registration-details/{email}")]
+        public async Task<IActionResult> GetRegistrationDetails(string email)
+        {
+            var user = await _userRepository.GetByEmail(email); // Use repository instead of userManager
+
+            if (user == null)
+            {
+                return NotFound(new { message = "User not found." });
+            }
+
+            if (user.IsApproved)
+            {
+                return BadRequest(new { message = "User is already approved. Cannot re-register." });
+            }
+
+            var response = new
+            {
+                Name = user.Name,
+                Email = user.Email,
+                MobileNumber = user.MobileNumber,
+                Address = user.Address,
+                ShiftType = user.ShiftType,
+                NodalPoint = user.NodalPoint,
+                CustomNodalPoint = user.CustomNodalPoint,
+                ShiftId = user.ShiftId
+            };
+
+            return Ok(response);
+        }
+
+
 
     }
 }
