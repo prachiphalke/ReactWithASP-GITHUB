@@ -40,7 +40,7 @@ namespace ReactWithASP.Server.Repository.Implementation
                 Id = c.Id,
                 UserId = c.UserId,
                 BookingDate = c.BookingDate.ToDateTime(TimeOnly.MinValue).ToString("yyyy-MM-dd"),
-                ShiftType = c.ShiftType.ToString()
+                //ShiftType = c.ShiftType.ToString()
             }).ToList();
         }
 
@@ -144,7 +144,7 @@ namespace ReactWithASP.Server.Repository.Implementation
                     MobileNumber = u.MobileNumber,
                     Address = u.Address,
                     NodalPoint = u.NodalPoint,
-                    ShiftType = u.ShiftType == ShiftType.Support_Rotational_Shifts ? "Standard Shifts" : "Support Rotational Shifts"
+                    //ShiftType = u.ShiftType == ShiftType.Support_Rotational_Shifts ? "Standard Shifts" : "Support Rotational Shifts"
                 })
                 .ToListAsync();
 
@@ -158,7 +158,7 @@ namespace ReactWithASP.Server.Repository.Implementation
                     MobileNumber = u.MobileNumber,
                     Address = u.Address,
                     NodalPoint = u.NodalPoint,
-                    ShiftType = u.ShiftType == ShiftType.Support_Rotational_Shifts ? "Standard Shifts" : "Support Rotational Shifts"
+                    //ShiftType = u.ShiftType == ShiftType.Support_Rotational_Shifts ? "Standard Shifts" : "Support Rotational Shifts"
                 })
                 .ToListAsync();
 
@@ -172,7 +172,7 @@ namespace ReactWithASP.Server.Repository.Implementation
                     MobileNumber = u.MobileNumber,
                     Address = u.Address,
                     NodalPoint = u.NodalPoint,
-                    ShiftType = u.ShiftType == ShiftType.Support_Rotational_Shifts ? "Standard Shifts" : "Support Rotational Shifts"
+                    //ShiftType = u.ShiftType == ShiftType.Support_Rotational_Shifts ? "Standard Shifts" : "Support Rotational Shifts"
                 })
                 .ToListAsync();
 

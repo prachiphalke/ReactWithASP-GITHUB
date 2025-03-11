@@ -27,8 +27,8 @@ namespace ReactWithASP.Server.Controllers
 
             try
             {
-                int otp = _otpService.GenerateAndSendOtp(request.Email); // OTP is now an int
-                return Ok("OTP sent successfully."); // No need to return the OTP to the user
+                int otp = _otpService.GenerateAndSendOtp(request.Email); 
+                return Ok("OTP sent successfully."); 
             }
             catch (Exception ex)
             {
