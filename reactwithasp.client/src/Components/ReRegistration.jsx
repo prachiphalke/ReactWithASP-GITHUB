@@ -12,10 +12,6 @@ const ReRegistration = () => {
     const [step, setStep] = useState('email'); // email -> details -> otp -> verified
     const [otpCooldown, setOtpCooldown] = useState(0); // Cooldown for resend OTP
 
-    const shiftCategories = [
-        { id: 'normal', name: 'Standard Shifts' },
-        { id: 'IT', name: 'Support Rotational Shifts' },
-    ];
 
     const [formData, setFormData] = useState({
         name: '',
@@ -26,7 +22,6 @@ const ReRegistration = () => {
         address: '',
         password: '',
         confirmPassword: '',
-        shiftType: '',
     });
 
     const [nodalPoints, setNodalPoints] = useState([]);
@@ -81,11 +76,11 @@ const ReRegistration = () => {
             const data = await response.json();
             setFormData({
                 ...data,
-                shiftType: data.shiftType === 1 ? 'IT' : 'normal',
                 email: emailToFetch,
                 password: '',
                 confirmPassword: '',
             });
+
 
             setStep('details');
         } catch (error) {
@@ -133,7 +128,7 @@ const ReRegistration = () => {
         setLoading(true);
 
         // Validation checks
-        if (!formData.name.trim() || !formData.nodalPoint || !formData.password || !formData.confirmPassword || !formData.shiftType) {
+        if (!formData.name.trim() || !formData.nodalPoint || !formData.password || !formData.confirmPassword) {
             setAlertMessage('Please fill all required fields.');
             setAlertType('error');
             setOpenSnackbar(true);
@@ -228,7 +223,7 @@ const ReRegistration = () => {
 
     const handleVerifyOtp = async () => {
         setLoading(true);
-    
+
         if (!otp) {
             setAlertMessage('Please enter the OTP.');
             setAlertType('error');
@@ -236,7 +231,7 @@ const ReRegistration = () => {
             setLoading(false);
             return;
         }
-    
+
         try {
             // First verify the OTP
             const response = await fetch(`${BASE_URL}/api/Users/verify-otp-re-registration`, {
@@ -244,7 +239,7 @@ const ReRegistration = () => {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ email: formData.email, otpCode: otp }),
             });
-    
+
             if (!response.ok) {
                 const errorData = await response.json();
                 setAlertMessage(errorData.error || 'OTP verification failed.');
@@ -253,7 +248,7 @@ const ReRegistration = () => {
                 setLoading(false);
                 return; // Exit early if OTP verification fails
             }
-    
+
             // If OTP verification succeeds, proceed with re-registration
             try {
                 const reRegisterResponse = await fetch(`${BASE_URL}/api/Users/re-register`, {
@@ -261,23 +256,23 @@ const ReRegistration = () => {
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         ...formData,
-                        shiftType: formData.shiftType === 'IT' ? 1 : 0,
                         nodalPoint: formData.nodalPoint === 'Other' ? formData.customNodalPoint : formData.nodalPoint,
                     }),
                 });
-    
+
                 if (reRegisterResponse.ok) {
                     // Set verified state first
                     setStep('verified');
                     setAlertMessage('Re-registration successful! Your application is pending approval.');
                     setAlertType('success');
                     setOpenSnackbar(true);
-                    
+
                     // Use a reliable timeout for redirection
                     setTimeout(() => {
                         navigate('/login');
                     }, 3000);
                 } else {
+
                     const reRegisterData = await reRegisterResponse.json();
                     setAlertMessage(reRegisterData.error || 'Re-registration failed.');
                     setAlertType('error');
@@ -295,7 +290,7 @@ const ReRegistration = () => {
             setAlertType('error');
             setOpenSnackbar(true);
         }
-    
+
         setLoading(false);
     };
 
@@ -324,23 +319,7 @@ const ReRegistration = () => {
     // Details form
     const renderDetailsStep = () => (
         <form onSubmit={handleSubmitDetails} className="registration-form">
-            <div className="form-group">
-                <label htmlFor="shiftType"><h5 className='reg-sel-shift'>Select Shift Type</h5></label>
-                <select
-                    id="shiftType"
-                    name="shiftType"
-                    value={formData.shiftType}
-                    onChange={handleChange}
-                    required
-                >
-                    <option value="" disabled>Choose a shift type</option>
-                    {shiftCategories.map((type) => (
-                        <option key={type.id} value={type.id}>
-                            {type.name}
-                        </option>
-                    ))}
-                </select>
-            </div>
+
 
             <div className="form-group full-name">
                 <label htmlFor="name">Full Name</label>
@@ -473,7 +452,7 @@ const ReRegistration = () => {
                     required
                 />
             </div>
-    
+
             <div className="otp-buttons">
                 <button
                     type="button"
@@ -483,7 +462,7 @@ const ReRegistration = () => {
                 >
                     {loading ? <CircularProgress size={20} /> : 'Verify OTP'}
                 </button>
-    
+
                 <button
                     type="button"
                     className="resend-otp-button"
@@ -501,7 +480,7 @@ const ReRegistration = () => {
             </div>
         </div>
     );
-    
+
 
     // Success message
     const renderVerifiedStep = () => (

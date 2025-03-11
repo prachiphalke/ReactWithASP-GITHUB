@@ -78,7 +78,6 @@ namespace ReactWithASP.Server.Controllers
                 MobileNumber = userStatus.MobileNumber,
                 Address = userStatus.Address,
                 NodalPoint = userStatus.NodalPoint,
-                //ShiftType = userStatus.ShiftType,
                 IsApproved = userStatus.IsApproved,
                 IsRejected = userStatus.IsRejected
             };
@@ -271,7 +270,7 @@ namespace ReactWithASP.Server.Controllers
                 Email = user.Email,
                 MobileNumber = user.MobileNumber,
                 Address = user.Address,
-                ShiftType = user.ShiftType,
+                //ShiftType = user.ShiftType,
                 NodalPoint = user.NodalPoint,
                 CustomNodalPoint = user.CustomNodalPoint,
                 ShiftId = user.ShiftId
