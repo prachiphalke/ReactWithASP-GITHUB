@@ -44,8 +44,7 @@ namespace ReactWithASP.Server.CQRS.Commands.UserCommands
                 return (false, "Shift not found.");
             }
 
-            // Assign ShiftId to the model
-            model.ShiftId = shift.Id; // Ensure ShiftId is assigned
+            model.ShiftId = shift.Id;
 
             // Check if email is already registered
             var existingUser = await _userManager.FindByEmailAsync(model.Email);

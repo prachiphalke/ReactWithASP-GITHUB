@@ -36,7 +36,8 @@ builder.Services.AddScoped<ICabBookingRepository, CabBookingRepository>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 
 
-builder.Services.AddScoped<OtpService>();
+builder.Services.AddScoped<IOtpService, OtpService>();
+
 builder.Services.AddTransient<IEmailSender, EmailSender>();
 
 

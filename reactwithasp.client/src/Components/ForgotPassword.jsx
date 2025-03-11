@@ -123,8 +123,6 @@ const ForgotPassword = () => {
             setLoading(false);
         }
     };
-    
-    
 
     return (
         <div className="app-container">

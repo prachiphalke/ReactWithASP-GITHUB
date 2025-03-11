@@ -46,14 +46,16 @@ namespace ReactWithASP.Server.CQRS.Commands.UserCommands
                 return (false, "OTP has expired. Please request a new OTP.");
             }
 
-          
+            otpDetails.IsVerified = true;
+            _context.OtpDetails.Update(otpDetails);
+            await _context.SaveChangesAsync();
+
             if (!TempDataStorage.TempRegistrationData.TryGetValue(request.Email, out var registrationData))
             {
                 _logger.LogError($"Registration data not found for email: {request.Email}");
                 return (false, "Registration data not found. Please register again.");
             }
 
-            
             var shiftExists = await _context.Shifts.AnyAsync(s => s.Id == registrationData.ShiftId);
             if (!shiftExists)
             {
@@ -61,7 +63,6 @@ namespace ReactWithASP.Server.CQRS.Commands.UserCommands
                 return (false, "Invalid ShiftId. Please register again.");
             }
 
-            
             var user = new ApplicationUser
             {
                 UserName = registrationData.Email,
@@ -74,32 +75,28 @@ namespace ReactWithASP.Server.CQRS.Commands.UserCommands
                 IsApproved = false,
                 IsRejected = false,
                 ShiftType = registrationData.ShiftType,
-                ShiftId = registrationData.ShiftId 
+                ShiftId = registrationData.ShiftId
             };
 
             var result = await _userManager.CreateAsync(user, registrationData.Password);
             if (!result.Succeeded)
             {
-                foreach (var error in result.Errors)
-                {
-                    _logger.LogError($"User creation failed for {registrationData.Email}: {error.Description}");
-                }
+                _logger.LogError($"User creation failed for {registrationData.Email}: {string.Join(", ", result.Errors.Select(e => e.Description))}");
+
+                otpDetails.IsVerified = false;
+                _context.OtpDetails.Update(otpDetails);
+                await _context.SaveChangesAsync(); // Save rollback
+
                 return (false, $"Registration failed: {string.Join(", ", result.Errors.Select(e => e.Description))}");
             }
 
-           
-            otpDetails.IsVerified = true;
-            _context.OtpDetails.Update(otpDetails);
-
-          
             TempDataStorage.TempRegistrationData.Remove(request.Email);
 
-            await _context.SaveChangesAsync();
-
-            _logger.LogInformation($"OTP verified for user: {user.Email}");
+            _logger.LogInformation($"OTP verified and user created: {user.Email}");
             _logger.LogInformation($"User status updated: IsApproved = {user.IsApproved}");
 
             return (true, "Registration successful. Please wait for admin approval.");
         }
+
     }
 }
