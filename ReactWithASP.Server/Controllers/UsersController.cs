@@ -14,6 +14,8 @@ using Microsoft.AspNetCore.Identity.UI.Services;
 using ReactWithASP.Server.Repository.Interface;
 using ReactWithASP.Server.CQRS.Queries.UserQueries;
 using ReactWithASP.Server.CQRS.Commands.UserCommands;
+using Microsoft.EntityFrameworkCore;
+using ReactWithASP.Server.Data;
 
 namespace ReactWithASP.Server.Controllers
 {
@@ -30,6 +32,7 @@ namespace ReactWithASP.Server.Controllers
         private readonly VerifyOtpCommand _verifyOtpCommand;
         private readonly UpdateUserProfileCommand _updateUserProfileCommand;
         private readonly IOtpService _otpService;
+        private readonly ReactWithASPDbContext _context;
 
         public UsersController(
             IUserRepository userRepository,
@@ -40,6 +43,7 @@ namespace ReactWithASP.Server.Controllers
             VerifyOtpCommand verifyOtpCommand,
             UpdateUserProfileCommand updateUserProfileCommand,
             IOtpService otpService,
+            ReactWithASPDbContext context,
             ILogger<UsersController> logger)
         {
             _userRepository = userRepository;
@@ -51,6 +55,7 @@ namespace ReactWithASP.Server.Controllers
             _updateUserProfileCommand = updateUserProfileCommand;
             _otpService = otpService ?? throw new ArgumentNullException(nameof(otpService));
             _logger = logger;
+            _context = context;
         }
 
         [HttpGet]
@@ -101,14 +106,45 @@ namespace ReactWithASP.Server.Controllers
         [HttpPost("verify-otp")]
         public async Task<IActionResult> VerifyOtp([FromBody] VerifyOtpRequestDTO request)
         {
-            var result = await _verifyOtpCommand.ExecuteAsync(request);
-            if (!result.Success)
+            var otpRecord = await _context.OtpDetails
+                .Where(o => o.Email == request.Email)
+                .OrderByDescending(o => o.GeneratedAt)
+                .FirstOrDefaultAsync();
+
+            if (otpRecord == null)
             {
+                Console.WriteLine("No OTP found for this email.");
+                return BadRequest(new { Success = false, Message = "No OTP found for this email." });
+            }
+
+            Console.WriteLine($"Stored OTP: {otpRecord.OtpCode}, Entered OTP: {request.OtpCode}");
+
+            if (otpRecord.OtpCode != request.OtpCode)
+            {
+                Console.WriteLine("Invalid OTP entered.");
                 return BadRequest(new { Success = false, Message = "Invalid OTP." });
             }
 
+            if (otpRecord.GeneratedAt.AddMinutes(5) < DateTime.UtcNow)
+            {
+                Console.WriteLine("OTP has expired.");
+                return BadRequest(new { Success = false, Message = "OTP has expired." });
+            }
+
+            otpRecord.IsVerified = true;
+            await _context.SaveChangesAsync();
+
+            var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == request.Email);
+            if (user != null)
+            {
+                user.IsApproved = true;
+                await _context.SaveChangesAsync();
+            }
+
+            Console.WriteLine("OTP verified successfully.");
             return Ok(new { Success = true, Message = "OTP verified successfully." });
         }
+
 
         [HttpPut("edit-profile")]
         public async Task<IActionResult> EditProfile([FromBody] ProfileUpdateDTO request)
@@ -241,5 +277,47 @@ namespace ReactWithASP.Server.Controllers
 
             return Ok(response);
         }
+
+        [HttpPost("resend-otp")]
+        public async Task<IActionResult> ResendOtp([FromBody] ResendOtpRequestDTO request)
+        {
+            if (string.IsNullOrEmpty(request.Email))
+            {
+                return BadRequest(new { Success = false, Message = "Email is required." });
+            }
+
+            var existingOtps = await _context.OtpDetails
+                .Where(o => o.Email == request.Email && !o.IsVerified)
+                .ToListAsync();
+
+            if (!existingOtps.Any())
+            {
+                return BadRequest(new { Success = false, Message = "No pending OTP found. Please register first." });
+            }
+
+          
+            var mostRecentOtp = existingOtps.OrderByDescending(o => o.GeneratedAt).First();
+
+       
+            foreach (var otp in existingOtps.Where(o => o.Id != mostRecentOtp.Id))
+            {
+                _context.OtpDetails.Remove(otp);
+            }
+
+            var newOtp = new Random().Next(100000, 999999);
+            mostRecentOtp.OtpCode = newOtp;
+            mostRecentOtp.GeneratedAt = DateTime.Now;
+
+            await _context.SaveChangesAsync();
+
+       
+            var emailSender = new EmailSender();
+            await emailSender.SendEmailAsync(request.Email, "New OTP Code", $"Your new OTP is {newOtp}. It is valid for 5 minutes.");
+
+            return Ok(new { Success = true, Message = "New OTP sent successfully." });
+        }
+
+
+
     }
 }

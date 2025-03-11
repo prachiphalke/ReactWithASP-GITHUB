@@ -346,3 +346,47 @@ input {
   color: #28a745;
   margin-bottom: 15px;
 }
+
+.otp-container {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+.otp-buttons {
+  display: flex;
+  gap: 10px;
+}
+
+.verify-otp-button {
+  flex: 1;
+  background-color: #4caf50;
+}
+
+.resend-otp-button {
+  flex: 1;
+  background-color: #2196f3;
+  color: white;
+  border: none;
+  padding: 10px 15px;
+  cursor: pointer;
+  border-radius: 4px;
+  font-weight: 500;
+  transition: background-color 0.3s;
+}
+
+.resend-otp-button:hover {
+  background-color: #0b7dda;
+}
+
+.resend-otp-button:disabled {
+  background-color: #cccccc;
+  cursor: not-allowed;
+}
+
+input:disabled, select:disabled {
+  background-color: #f5f5f5;
+  color: #888;
+  cursor: not-allowed;
+}

@@ -47,14 +47,25 @@ namespace ReactWithASP.Server.CQRS.Commands.UserCommands
             model.ShiftId = shift.Id;
 
             // Check if email is already registered
+          
             var existingUser = await _userManager.FindByEmailAsync(model.Email);
             if (existingUser != null)
             {
-                _logger.LogError($"Email already registered: {model.Email}");
+                var existingOtp = await _context.OtpDetails
+                    .FirstOrDefaultAsync(o => o.Email == model.Email && !o.IsVerified);
+
+                if (existingOtp != null)
+                {
+                    _logger.LogWarning($"User {model.Email} already registered but OTP not verified.");
+                    return (false, "You have already registered. Please verify your OTP.");
+                }
+
+                _logger.LogError($"Email already verified and registered: {model.Email}");
                 return (false, "Email is already registered.");
             }
 
-   
+
+
             TempDataStorage.TempRegistrationData[model.Email] = model;
 
            
@@ -74,7 +85,7 @@ namespace ReactWithASP.Server.CQRS.Commands.UserCommands
                 var smtpClient = new SmtpClient("smtp.gmail.com")
                 {
                     Port = 587,
-                    Credentials = new NetworkCredential("prachi.intern092024@gmail.com", "kwrm uybt lgjo eusb"), // Replace with actual password
+                    Credentials = new NetworkCredential("prachi.intern092024@gmail.com", "kwrm uybt lgjo eusb"), 
                     EnableSsl = true
                 };
 
