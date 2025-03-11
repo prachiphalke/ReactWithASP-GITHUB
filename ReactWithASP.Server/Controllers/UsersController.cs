@@ -78,7 +78,7 @@ namespace ReactWithASP.Server.Controllers
                 MobileNumber = userStatus.MobileNumber,
                 Address = userStatus.Address,
                 NodalPoint = userStatus.NodalPoint,
-                ShiftType = userStatus.ShiftType,
+                //ShiftType = userStatus.ShiftType,
                 IsApproved = userStatus.IsApproved,
                 IsRejected = userStatus.IsRejected
             };
@@ -94,13 +94,15 @@ namespace ReactWithASP.Server.Controllers
                 return BadRequest(new { Success = false, Error = "Invalid input." });
             }
 
+            _logger.LogInformation($"Received registration request for {model.Email}. ShiftId: {model.ShiftId}");
+
             var result = await _registerUserCommand.ExecuteAsync(model);
             if (!result.Success)
             {
-                return StatusCode(500, new { Success = false, Message = "Registration failed." });
+                return StatusCode(500, new { Success = false, Message = result.Message });
             }
 
-            return Ok(new { Success = true, Message = " OTP sent to your email." });
+            return Ok(new { Success = true, Message = "OTP sent to your email." });
         }
 
         [HttpPost("verify-otp")]

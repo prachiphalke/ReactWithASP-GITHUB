@@ -28,8 +28,8 @@ namespace ReactWithASP.Server.DTO
         [Compare("Password", ErrorMessage = "Password and confirmation password do not match.")]
         public string ConfirmPassword { get; set; }
 
-        [Required(ErrorMessage = "Shift category is required.")]
-        public ShiftType ShiftType { get; set; }
+        //[Required(ErrorMessage = "Shift category is required.")]
+        //public ShiftType ShiftType { get; set; }
 
         public string? NodalPoint { get; set; }
         public string? CustomNodalPoint { get; set; }

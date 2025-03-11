@@ -10,7 +10,8 @@ namespace ReactWithASP.Server.DTO
         public string MobileNumber { get; set; }
         public string Address { get; set; }
         public string NodalPoint { get; set; }
-        public ShiftType ShiftType { get; set; }
+
+        //public ShiftType ShiftType { get; set; }
         public bool IsApproved { get; set; }
         public bool IsRejected { get; set; }
     }

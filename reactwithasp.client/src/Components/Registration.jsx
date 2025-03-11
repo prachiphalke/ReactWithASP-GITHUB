@@ -4,11 +4,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Alert, AlertTitle, Snackbar, CircularProgress } from '@mui/material';
 
 const BASE_URL = 'http://localhost:5182';
+
 const Registration = () => {
-  const shiftCategories = [
-    { id: 'normal', name: 'Standard Shifts' },
-    { id: 'IT', name: 'Support Rotational Shifts' },
-  ];
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
     name: '',
@@ -19,7 +16,6 @@ const Registration = () => {
     address: '',
     password: '',
     confirmPassword: '',
-    shiftType: '',
   });
 
   const [nodalPoints, setNodalPoints] = useState([]);
@@ -29,7 +25,6 @@ const Registration = () => {
   const [alertMessage, setAlertMessage] = useState('');
   const [alertType, setAlertType] = useState('');
   const [openSnackbar, setOpenSnackbar] = useState(false);
-  const [selectedCategory, setSelectedCategory] = useState('');
   const [otpSent, setOtpSent] = useState(false);
   const [otp, setOtp] = useState('');
   const [otpVerified, setOtpVerified] = useState(false);
@@ -110,18 +105,9 @@ const Registration = () => {
       return;
     }
 
-    if (!formData.shiftType) {
-      setAlertMessage("Please select a shift type.");
-      setAlertType("error");
-      setOpenSnackbar(true);
-      setLoading(false);
-      return;
-    }
-
     // Prepare the payload including the custom nodal point if 'Other' is selected
     const payload = {
       ...formData,
-      shiftType: formData.shiftType === 'IT' ? 1 : 0,
       nodalPoint: formData.nodalPoint === 'Other' ? formData.customNodalPoint : formData.nodalPoint,
     };
 
@@ -195,8 +181,6 @@ const Registration = () => {
     setLoading(false);
   };
 
-
-
   const handleResendOtp = async () => {
     setResendLoading(true);
 
@@ -247,26 +231,6 @@ const Registration = () => {
         <div className="registration-box">
           <h2 className="registration-title">Create an Account</h2>
 
-          {/* Shift Section */}
-          <div className="form-group">
-            <label htmlFor="shiftType"><h5 className='reg-sel-shift'>Select Shift Type</h5></label>
-            <select
-              id="shiftType"
-              name="shiftType"
-              value={formData.shiftType}
-              onChange={handleChange}
-              required
-              disabled={otpSent}
-            >
-              <option value="" disabled >Choose a shift type</option>
-              {shiftCategories.map((type) => (
-                <option key={type.id} value={type.id}>
-                  {type.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
           <form onSubmit={handleSubmit} className="registration-form">
             <div className="form-group full-name">
               <label htmlFor="name">Full Name</label>
@@ -309,6 +273,7 @@ const Registration = () => {
                 disabled={otpSent}
               />
             </div>
+
             <div className="form-group reg-add-lab">
               <label htmlFor="address">Address</label>
               <input
@@ -345,7 +310,7 @@ const Registration = () => {
 
             {formData.nodalPoint === 'Other' && (
               <div className="form-group reg-custom-nodal">
-                <label htmlFor="customNodalPoint" >Enter Custom Nodal Point</label>
+                <label htmlFor="customNodalPoint">Enter Custom Nodal Point</label>
                 <input
                   type="text"
                   id="customNodalPoint"
@@ -372,6 +337,7 @@ const Registration = () => {
                 disabled={otpSent}
               />
             </div>
+
             <div className="form-group">
               <label htmlFor="confirmPassword">Confirm Password</label>
               <input

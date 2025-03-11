@@ -29,24 +29,6 @@ namespace ReactWithASP.Server.CQRS.Commands.UserCommands
         {
             _logger.LogInformation($"Starting registration for user: {model.Email}");
 
-            // Validate shift type
-            if (!Enum.IsDefined(typeof(ShiftType), model.ShiftType))
-            {
-                _logger.LogError($"Invalid shift type provided: {model.ShiftType}");
-                return (false, "Invalid shift type provided.");
-            }
-
-            // Check if shift exists
-            var shift = await _context.Shifts.FirstOrDefaultAsync(s => s.ShiftType == model.ShiftType.ToString());
-            if (shift == null)
-            {
-                _logger.LogError($"Shift not found for type: {model.ShiftType}");
-                return (false, "Shift not found.");
-            }
-
-            model.ShiftId = shift.Id;
-
-            // Check if email is already registered
           
             var existingUser = await _userManager.FindByEmailAsync(model.Email);
             if (existingUser != null)
@@ -65,10 +47,6 @@ namespace ReactWithASP.Server.CQRS.Commands.UserCommands
             }
 
 
-
-            TempDataStorage.TempRegistrationData[model.Email] = model;
-
-           
             var otpCode = new Random().Next(100000, 999999);
             _context.OtpDetails.Add(new OtpDetails
             {
@@ -79,13 +57,14 @@ namespace ReactWithASP.Server.CQRS.Commands.UserCommands
             });
             await _context.SaveChangesAsync();
             _logger.LogInformation($"OTP generated for {model.Email}: {otpCode}");
-             
+
+
             try
             {
                 var smtpClient = new SmtpClient("smtp.gmail.com")
                 {
                     Port = 587,
-                    Credentials = new NetworkCredential("prachi.intern092024@gmail.com", "kwrm uybt lgjo eusb"), 
+                    Credentials = new NetworkCredential("prachi.intern092024@gmail.com", "kwrm uybt lgjo eusb"),
                     EnableSsl = true
                 };
 
