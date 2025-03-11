@@ -5,6 +5,6 @@
         public int Id { get; set; }
         public string UserId { get; set; }
         public string BookingDate { get; set; }
-        public string ShiftType { get; set; }
+        //public string ShiftType { get; set; }
     }
 }
