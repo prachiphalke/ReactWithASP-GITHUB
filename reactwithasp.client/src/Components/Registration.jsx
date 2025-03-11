@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import '../assets/styles/registration.css';
 import { Link, useNavigate } from 'react-router-dom';
@@ -25,6 +24,7 @@ const Registration = () => {
 
   const [nodalPoints, setNodalPoints] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [resendLoading, setResendLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [alertMessage, setAlertMessage] = useState('');
   const [alertType, setAlertType] = useState('');
@@ -33,6 +33,8 @@ const Registration = () => {
   const [otpSent, setOtpSent] = useState(false);
   const [otp, setOtp] = useState('');
   const [otpVerified, setOtpVerified] = useState(false);
+  const [resendDisabled, setResendDisabled] = useState(false);
+  const [resendCountdown, setResendCountdown] = useState(0);
 
   // Fetch nodal points
   useEffect(() => {
@@ -50,6 +52,22 @@ const Registration = () => {
     };
     fetchNodalPoints();
   }, []);
+
+  // Countdown timer for resend OTP button
+  useEffect(() => {
+    let timer;
+    if (resendCountdown > 0) {
+      timer = setTimeout(() => {
+        setResendCountdown(resendCountdown - 1);
+      }, 1000);
+    } else {
+      setResendDisabled(false);
+    }
+
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [resendCountdown]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -106,7 +124,7 @@ const Registration = () => {
       shiftType: formData.shiftType === 'IT' ? 1 : 0,
       nodalPoint: formData.nodalPoint === 'Other' ? formData.customNodalPoint : formData.nodalPoint,
     };
-    
+
     try {
       const response = await fetch(`${BASE_URL}/api/Users/register`, {
         method: 'POST',
@@ -121,8 +139,11 @@ const Registration = () => {
         setAlertMessage('OTP sent to your email.');
         setAlertType('success');
         setOpenSnackbar(true);
+        // Start resend cooldown
+        setResendDisabled(true);
+        setResendCountdown(60); // 60 seconds cooldown
       } else {
-        setAlertMessage(data.error || 'Registration failed.');
+        setAlertMessage(data.message || data.error || 'Registration failed.');
         setAlertType('error');
         setOpenSnackbar(true);
       }
@@ -136,6 +157,13 @@ const Registration = () => {
   };
 
   const handleVerifyOtp = async () => {
+    if (!otp.trim()) {
+      setAlertMessage("Please enter the OTP.");
+      setAlertType("error");
+      setOpenSnackbar(true);
+      return;
+    }
+
     setLoading(true);
 
     try {
@@ -167,7 +195,43 @@ const Registration = () => {
     setLoading(false);
   };
 
+
+
+  const handleResendOtp = async () => {
+    setResendLoading(true);
+
+    try {
+      const response = await fetch(`${BASE_URL}/api/Users/resend-otp`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: formData.email }),
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        setAlertMessage('New OTP sent to your email.');
+        setAlertType('success');
+        setOpenSnackbar(true);
+        // Start resend cooldown
+        setResendDisabled(true);
+        setResendCountdown(60); // 60 seconds cooldown
+      } else {
+        setAlertMessage(data.message || 'Failed to resend OTP.');
+        setAlertType('error');
+        setOpenSnackbar(true);
+      }
+    } catch (error) {
+      setAlertMessage('An error occurred while resending OTP.');
+      setAlertType('error');
+      setOpenSnackbar(true);
+    }
+
+    setResendLoading(false);
+  };
+
   const handleCloseSnackbar = () => setOpenSnackbar(false);
+
   return (
     <div className='app-container'>
       <div className="user-dashboard-header">
@@ -192,6 +256,7 @@ const Registration = () => {
               value={formData.shiftType}
               onChange={handleChange}
               required
+              disabled={otpSent}
             >
               <option value="" disabled >Choose a shift type</option>
               {shiftCategories.map((type) => (
@@ -213,6 +278,7 @@ const Registration = () => {
                 onChange={handleChange}
                 placeholder="Enter your name"
                 required
+                disabled={otpSent}
               />
             </div>
 
@@ -226,6 +292,7 @@ const Registration = () => {
                 onChange={handleChange}
                 placeholder="Enter your email"
                 required
+                disabled={otpSent}
               />
             </div>
 
@@ -239,6 +306,7 @@ const Registration = () => {
                 onChange={handleChange}
                 placeholder="Enter your mobile number"
                 required
+                disabled={otpSent}
               />
             </div>
             <div className="form-group reg-add-lab">
@@ -251,6 +319,7 @@ const Registration = () => {
                 onChange={handleChange}
                 placeholder="Enter your address"
                 required
+                disabled={otpSent}
               />
             </div>
 
@@ -262,6 +331,7 @@ const Registration = () => {
                 value={formData.nodalPoint}
                 onChange={handleChange}
                 required
+                disabled={otpSent}
               >
                 <option value="" disabled className='reg-nodal-drop'>Select your nodal point</option>
                 {nodalPoints.map((point) => (
@@ -284,6 +354,7 @@ const Registration = () => {
                   onChange={handleChange}
                   placeholder="Enter your custom nodal point"
                   required
+                  disabled={otpSent}
                 />
               </div>
             )}
@@ -298,6 +369,7 @@ const Registration = () => {
                 onChange={handleChange}
                 placeholder="Enter your password"
                 required
+                disabled={otpSent}
               />
             </div>
             <div className="form-group">
@@ -310,28 +382,42 @@ const Registration = () => {
                 onChange={handleChange}
                 placeholder="Re-enter your password"
                 required
+                disabled={otpSent}
               />
             </div>
 
             {otpSent && (
               <div className="form-group Enter-OTP">
                 <label htmlFor="otp">Enter OTP</label>
-                <input
-                  type="text"
-                  id="otp"
-                  value={otp}
-                  onChange={(e) => setOtp(e.target.value)}
-                  placeholder="Enter OTP"
-                  required
-                />
-                <button
-                  type="button"
-                  className="form-submit-button"
-                  onClick={handleVerifyOtp}
-                  disabled={loading}
-                >
-                  {loading ? <CircularProgress size={20} /> : 'Verify OTP'}
-                </button>
+                <div className="otp-container">
+                  <input
+                    type="text"
+                    id="otp"
+                    value={otp}
+                    onChange={(e) => setOtp(e.target.value)}
+                    placeholder="Enter OTP"
+                    required
+                  />
+                  <div className="otp-buttons">
+                    <button
+                      type="button"
+                      className="form-submit-button verify-otp-button"
+                      onClick={handleVerifyOtp}
+                      disabled={loading}
+                    >
+                      {loading ? <CircularProgress size={20} /> : 'Verify OTP'}
+                    </button>
+                    <button
+                      type="button"
+                      className="resend-otp-button"
+                      onClick={handleResendOtp}
+                      disabled={resendDisabled || resendLoading}
+                    >
+                      {resendLoading ? <CircularProgress size={20} /> :
+                        resendDisabled ? `Resend OTP (${resendCountdown}s)` : 'Resend OTP'}
+                    </button>
+                  </div>
+                </div>
               </div>
             )}
 
