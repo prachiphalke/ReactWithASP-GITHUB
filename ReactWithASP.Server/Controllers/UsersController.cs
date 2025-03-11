@@ -171,7 +171,6 @@ namespace ReactWithASP.Server.Controllers
             if (user.IsApproved)
                 return BadRequest("User is already approved and cannot be re-registered.");
 
-            // Generate and send a new OTP for re-registration
             _otpService.GenerateAndSendOtp(request.Email);
 
             return Ok("OTP sent successfully for re-registration.");
@@ -190,7 +189,8 @@ namespace ReactWithASP.Server.Controllers
 
             await _userRepository.UpdateUser(user);
 
-            return Ok("OTP verified successfully. You can now re-register.");
+            return Ok(new { message = "OTP verified successfully. You can now re-register." });
+
         }
 
 
@@ -241,8 +241,5 @@ namespace ReactWithASP.Server.Controllers
 
             return Ok(response);
         }
-
-
-
     }
 }
