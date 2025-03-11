@@ -6,7 +6,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using ReactWithASP.Server.DTO;
 
-
 namespace ReactWithASP.Server.CQRS.Commands.Login
 {
     public class LoginCommand : IRequest<LoginResponse>
@@ -21,7 +20,6 @@ namespace ReactWithASP.Server.CQRS.Commands.Login
             Password = password;
             Role = role;
         }
-
 
         public class Handler : IRequestHandler<LoginCommand, LoginResponse>
         {
@@ -51,10 +49,9 @@ namespace ReactWithASP.Server.CQRS.Commands.Login
                     };
                 }
 
-
                 var passwordResult = await _signInManager.CheckPasswordSignInAsync(user, request.Password, false);
                 if (!passwordResult.Succeeded)
-                    return null; 
+                    return null;
 
                 var userRoles = await _userManager.GetRolesAsync(user);
                 var isAdmin = userRoles.Contains("Admin");
@@ -62,10 +59,8 @@ namespace ReactWithASP.Server.CQRS.Commands.Login
                 if ((request.Role.Equals("Admin", System.StringComparison.OrdinalIgnoreCase) && !isAdmin) ||
                     (request.Role.Equals("User", System.StringComparison.OrdinalIgnoreCase) && isAdmin))
                 {
-                    return null; 
+                    return null;
                 }
-
-                string shiftType = user.ShiftType == ShiftType.Support_Rotational_Shifts ? "IT" : "Normal";
 
                 return new LoginResponse
                 {
@@ -73,9 +68,6 @@ namespace ReactWithASP.Server.CQRS.Commands.Login
                     UserName = user.Name,
                     Email = user.Email,
                     IsAdmin = isAdmin,
-                   
-                    ShiftType = shiftType,
-
                     IsRejected = false
                 };
             }
