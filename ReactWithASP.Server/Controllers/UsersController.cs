@@ -79,7 +79,8 @@ namespace ReactWithASP.Server.Controllers
                 Address = userStatus.Address,
                 NodalPoint = userStatus.NodalPoint,
                 IsApproved = userStatus.IsApproved,
-                IsRejected = userStatus.IsRejected
+                IsRejected = userStatus.IsRejected,
+            
             };
 
             return Ok(new { Success = true, Data = userResponse });
@@ -93,7 +94,8 @@ namespace ReactWithASP.Server.Controllers
                 return BadRequest(new { Success = false, Error = "Invalid input." });
             }
 
-            _logger.LogInformation($"Received registration request for {model.Email}. ShiftId: {model.ShiftId}");
+            _logger.LogInformation($"Received registration request for {model.Email}.");
+
 
             var result = await _registerUserCommand.ExecuteAsync(model);
             if (!result.Success)
@@ -107,45 +109,18 @@ namespace ReactWithASP.Server.Controllers
         [HttpPost("verify-otp")]
         public async Task<IActionResult> VerifyOtp([FromBody] VerifyOtpRequestDTO request)
         {
-            var otpRecord = await _context.OtpDetails
-                .Where(o => o.Email == request.Email)
-                .OrderByDescending(o => o.GeneratedAt)
-                .FirstOrDefaultAsync();
+            _logger.LogInformation($"Received OTP verification request for {request.Email}");
 
-            if (otpRecord == null)
+            var result = await _verifyOtpCommand.ExecuteAsync(request);
+            if (!result.Success)
             {
-                Console.WriteLine("No OTP found for this email.");
-                return BadRequest(new { Success = false, Message = "No OTP found for this email." });
+                _logger.LogWarning($"OTP verification failed for {request.Email}: {result.Message}");
+                return BadRequest(new { Success = false, Message = result.Message });
             }
 
-            Console.WriteLine($"Stored OTP: {otpRecord.OtpCode}, Entered OTP: {request.OtpCode}");
-
-            if (otpRecord.OtpCode != request.OtpCode)
-            {
-                Console.WriteLine("Invalid OTP entered.");
-                return BadRequest(new { Success = false, Message = "Invalid OTP." });
-            }
-
-            if (otpRecord.GeneratedAt.AddMinutes(5) < DateTime.UtcNow)
-            {
-                Console.WriteLine("OTP has expired.");
-                return BadRequest(new { Success = false, Message = "OTP has expired." });
-            }
-
-            otpRecord.IsVerified = true;
-            await _context.SaveChangesAsync();
-
-            var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == request.Email);
-            if (user != null)
-            {
-                user.IsApproved = true;
-                await _context.SaveChangesAsync();
-            }
-
-            Console.WriteLine("OTP verified successfully.");
-            return Ok(new { Success = true, Message = "OTP verified successfully." });
+            _logger.LogInformation($"OTP verification successful for {request.Email}");
+            return Ok(new { Success = true, Message = result.Message });
         }
-
 
         [HttpPut("edit-profile")]
         public async Task<IActionResult> EditProfile([FromBody] ProfileUpdateDTO request)

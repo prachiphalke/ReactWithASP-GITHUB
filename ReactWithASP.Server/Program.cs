@@ -81,7 +81,7 @@ using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
     var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
-   
+
     //rahul sir told to add for instant migration
     var dbContext = services.GetRequiredService<ReactWithASPDbContext>();
 
@@ -93,7 +93,6 @@ using (var scope = app.Services.CreateScope())
 
     await SeedData.Initialize(services, userManager, roleManager, logger);
 }
-
 
 app.UseHttpsRedirection();
 app.UseRouting();

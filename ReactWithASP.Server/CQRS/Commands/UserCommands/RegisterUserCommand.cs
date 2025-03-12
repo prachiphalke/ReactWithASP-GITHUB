@@ -9,6 +9,7 @@ using System.Net;
 using System.Net.Mail;
 using System.Threading.Tasks;
 using ReactWithASP.Server.Data;
+using System.Collections.Generic;
 
 namespace ReactWithASP.Server.CQRS.Commands.UserCommands
 {
@@ -29,23 +30,23 @@ namespace ReactWithASP.Server.CQRS.Commands.UserCommands
         {
             _logger.LogInformation($"Starting registration for user: {model.Email}");
 
-          
             var existingUser = await _userManager.FindByEmailAsync(model.Email);
             if (existingUser != null)
             {
                 var existingOtp = await _context.OtpDetails
                     .FirstOrDefaultAsync(o => o.Email == model.Email && !o.IsVerified);
-
                 if (existingOtp != null)
                 {
                     _logger.LogWarning($"User {model.Email} already registered but OTP not verified.");
                     return (false, "You have already registered. Please verify your OTP.");
                 }
-
                 _logger.LogError($"Email already verified and registered: {model.Email}");
                 return (false, "Email is already registered.");
             }
 
+            // Store registration data in TempDataStorage
+            TempDataStorage.TempRegistrationData[model.Email] = model;
+            _logger.LogInformation($"Registration data stored in TempDataStorage for {model.Email}");
 
             var otpCode = new Random().Next(100000, 999999);
             _context.OtpDetails.Add(new OtpDetails
@@ -57,7 +58,6 @@ namespace ReactWithASP.Server.CQRS.Commands.UserCommands
             });
             await _context.SaveChangesAsync();
             _logger.LogInformation($"OTP generated for {model.Email}: {otpCode}");
-
 
             try
             {
@@ -76,7 +76,6 @@ namespace ReactWithASP.Server.CQRS.Commands.UserCommands
                     IsBodyHtml = true
                 };
                 mailMessage.To.Add(model.Email);
-
                 smtpClient.Send(mailMessage);
                 _logger.LogInformation($"OTP email successfully sent to {model.Email}");
             }
