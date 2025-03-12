@@ -1,0 +1,67 @@
+.booking-dashboard {
+    padding: 20px;
+    text-align: center;
+  }
+  
+  .week-view {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  
+  .day-card {
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    padding: 10px;
+    cursor: pointer;
+    width: 18%;
+    text-align: center;
+  }
+  
+  .day-card.selected {
+    background-color: #e0f7fa;
+    border-color: #00bcd4;
+  }
+  
+  .day-number {
+    font-size: 24px;
+    font-weight: bold;
+  }
+  
+  .day-name {
+    font-size: 16px;
+    color: #555;
+  }
+  
+  .time-slots {
+    margin: 20px 0;
+  }
+  
+  .time-slot {
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    padding: 10px;
+    margin: 10px 0;
+    cursor: pointer;
+    text-align: center;
+  }
+  
+  .time-slot.selected {
+    background-color: #e0f7fa;
+    border-color: #00bcd4;
+  }
+  
+  .submit-button {
+    background-color: #00bcd4;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-size: 16px;
+    cursor: pointer;
+  }
+  
+  .submit-button:disabled {
+    background-color: #ccc;
+    cursor: not-allowed;
+  }
