@@ -28,7 +28,6 @@ namespace ReactWithASP.Server.CQRS.Bookings
             {
                 Id = b.Id,
                 UserId = b.UserId,
-                NodalPointId = b.NodalPointId,
                 From = b.From,
                 To = b.To,
                 MondaySlotId = b.MondaySlotId,

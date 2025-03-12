@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace ReactWithASP.Server.Migrations
 {
     /// <inheritdoc />
-    public partial class Initial : Migration
+    public partial class AddTimeSlotTable : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -69,6 +69,20 @@ namespace ReactWithASP.Server.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Shifts", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "TimeSlots",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    StartTime = table.Column<TimeSpan>(type: "time", nullable: false),
+                    EndTime = table.Column<TimeSpan>(type: "time", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_TimeSlots", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -220,6 +234,65 @@ namespace ReactWithASP.Server.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "Bookings",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    UserId = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    From = table.Column<DateOnly>(type: "date", nullable: false),
+                    To = table.Column<DateOnly>(type: "date", nullable: false),
+                    NodalPointId = table.Column<int>(type: "int", nullable: true),
+                    MondaySlotId = table.Column<int>(type: "int", nullable: true),
+                    TuesdaySlotId = table.Column<int>(type: "int", nullable: true),
+                    WednesdaySlotId = table.Column<int>(type: "int", nullable: true),
+                    ThursdaySlotId = table.Column<int>(type: "int", nullable: true),
+                    FridaySlotId = table.Column<int>(type: "int", nullable: true),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Bookings", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Bookings_AspNetUsers_UserId",
+                        column: x => x.UserId,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_Bookings_NodalPoints_NodalPointId",
+                        column: x => x.NodalPointId,
+                        principalTable: "NodalPoints",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_Bookings_TimeSlots_FridaySlotId",
+                        column: x => x.FridaySlotId,
+                        principalTable: "TimeSlots",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_Bookings_TimeSlots_MondaySlotId",
+                        column: x => x.MondaySlotId,
+                        principalTable: "TimeSlots",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_Bookings_TimeSlots_ThursdaySlotId",
+                        column: x => x.ThursdaySlotId,
+                        principalTable: "TimeSlots",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_Bookings_TimeSlots_TuesdaySlotId",
+                        column: x => x.TuesdaySlotId,
+                        principalTable: "TimeSlots",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_Bookings_TimeSlots_WednesdaySlotId",
+                        column: x => x.WednesdaySlotId,
+                        principalTable: "TimeSlots",
+                        principalColumn: "Id");
+                });
+
+            migrationBuilder.CreateTable(
                 name: "CabBookings",
                 columns: table => new
                 {
@@ -340,6 +413,41 @@ namespace ReactWithASP.Server.Migrations
                 filter: "[NormalizedUserName] IS NOT NULL");
 
             migrationBuilder.CreateIndex(
+                name: "IX_Bookings_FridaySlotId",
+                table: "Bookings",
+                column: "FridaySlotId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Bookings_MondaySlotId",
+                table: "Bookings",
+                column: "MondaySlotId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Bookings_NodalPointId",
+                table: "Bookings",
+                column: "NodalPointId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Bookings_ThursdaySlotId",
+                table: "Bookings",
+                column: "ThursdaySlotId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Bookings_TuesdaySlotId",
+                table: "Bookings",
+                column: "TuesdaySlotId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Bookings_UserId",
+                table: "Bookings",
+                column: "UserId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Bookings_WednesdaySlotId",
+                table: "Bookings",
+                column: "WednesdaySlotId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_CabBookings_NodalPointId",
                 table: "CabBookings",
                 column: "NodalPointId");
@@ -379,6 +487,9 @@ namespace ReactWithASP.Server.Migrations
                 name: "AspNetUserTokens");
 
             migrationBuilder.DropTable(
+                name: "Bookings");
+
+            migrationBuilder.DropTable(
                 name: "CabBookings");
 
             migrationBuilder.DropTable(
@@ -389,6 +500,9 @@ namespace ReactWithASP.Server.Migrations
 
             migrationBuilder.DropTable(
                 name: "AspNetRoles");
+
+            migrationBuilder.DropTable(
+                name: "TimeSlots");
 
             migrationBuilder.DropTable(
                 name: "NodalPoints");

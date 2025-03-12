@@ -49,27 +49,40 @@ namespace ReactWithASP.Server.Repositories.Implementation
 
         public async Task<Booking> CreateBookingAsync(Booking booking)
         {
+            booking.MondaySlotId = booking.MondaySlotId == 0 ? null : booking.MondaySlotId;
+            booking.TuesdaySlotId = booking.TuesdaySlotId == 0 ? null : booking.TuesdaySlotId;
+            booking.WednesdaySlotId = booking.WednesdaySlotId == 0 ? null : booking.WednesdaySlotId;
+            booking.ThursdaySlotId = booking.ThursdaySlotId == 0 ? null : booking.ThursdaySlotId;
+            booking.FridaySlotId = booking.FridaySlotId == 0 ? null : booking.FridaySlotId;
+
             _context.Bookings.Add(booking);
             await _context.SaveChangesAsync();
-            return booking; // Return the created booking instead of bool
+            return booking;
         }
+
 
 
         public async Task<bool> UpdateBookingAsync(int id, Booking booking)
         {
-            var existingBooking = await _context.Bookings.FindAsync(id);
+            var existingBooking = await _context.Bookings
+                .Include(b => b.MondaySlot)
+                .Include(b => b.TuesdaySlot)
+                .Include(b => b.WednesdaySlot)
+                .Include(b => b.ThursdaySlot)
+                .Include(b => b.FridaySlot)
+                .FirstOrDefaultAsync(b => b.Id == id);
+
             if (existingBooking == null) return false;
 
             // Update fields
             existingBooking.UserId = booking.UserId;
-            existingBooking.NodalPointId = booking.NodalPointId;
             existingBooking.From = booking.From;
             existingBooking.To = booking.To;
-            existingBooking.MondaySlotId = booking.MondaySlotId;
-            existingBooking.TuesdaySlotId = booking.TuesdaySlotId;
-            existingBooking.WednesdaySlotId = booking.WednesdaySlotId;
-            existingBooking.ThursdaySlotId = booking.ThursdaySlotId;
-            existingBooking.FridaySlotId = booking.FridaySlotId;
+            existingBooking.MondaySlotId = booking.MondaySlotId == 0 ? null : booking.MondaySlotId;
+            existingBooking.TuesdaySlotId = booking.TuesdaySlotId == 0 ? null : booking.TuesdaySlotId;
+            existingBooking.WednesdaySlotId = booking.WednesdaySlotId == 0 ? null : booking.WednesdaySlotId;
+            existingBooking.ThursdaySlotId = booking.ThursdaySlotId == 0 ? null : booking.ThursdaySlotId;
+            existingBooking.FridaySlotId = booking.FridaySlotId == 0 ? null : booking.FridaySlotId;
 
             return await _context.SaveChangesAsync() > 0;
         }

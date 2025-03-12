@@ -11,7 +11,6 @@ namespace ReactWithASP.Server.DTOs
         public DateOnly From { get; set; } 
         [Required]
         public DateOnly To { get; set; }
-        public int? NodalPointId { get; set; }
         public int? MondaySlotId { get; set; }
         public int? TuesdaySlotId { get; set; }
         public int? WednesdaySlotId { get; set; }

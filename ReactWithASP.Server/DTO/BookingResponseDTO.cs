@@ -8,7 +8,6 @@ namespace ReactWithASP.Server.DTOs
         public string UserId { get; set; }
         public DateOnly From { get; set; }
         public DateOnly To { get; set; }
-        public int? NodalPointId { get; set; }
         public int? MondaySlotId { get; set; }
         public int? TuesdaySlotId { get; set; }
         public int? WednesdaySlotId { get; set; }

@@ -18,7 +18,7 @@ namespace ReactWithASP.Server.Models
         [Required]
         public DateOnly To { get; set; }    
 
-        public int? NodalPointId { get; set; }
+       
 
         public int? MondaySlotId { get; set; }
         public int? TuesdaySlotId { get; set; }
@@ -32,9 +32,6 @@ namespace ReactWithASP.Server.Models
 
         [ForeignKey("UserId")]
         public ApplicationUser User { get; set; }
-
-        [ForeignKey("NodalPointId")]
-        public NodalPoint NodalPoint { get; set; }
 
         [ForeignKey("MondaySlotId")]
         public TimeSlot MondaySlot { get; set; }

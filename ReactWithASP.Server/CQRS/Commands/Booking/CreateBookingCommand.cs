@@ -34,15 +34,14 @@ namespace ReactWithASP.Server.CQRS.Bookings
         {
             var bookingEntity = new Booking
             {
-                UserId = request.Booking.UserId,
-                NodalPointId = request.Booking.NodalPointId,
+                UserId = request.Booking.UserId,             
                 From = request.Booking.From,
                 To = request.Booking.To,
-                MondaySlotId = request.Booking.MondaySlotId,
-                TuesdaySlotId = request.Booking.TuesdaySlotId,
-                WednesdaySlotId = request.Booking.WednesdaySlotId,
-                ThursdaySlotId = request.Booking.ThursdaySlotId,
-                FridaySlotId = request.Booking.FridaySlotId
+                MondaySlotId = request.Booking.MondaySlotId == 0 ? null : request.Booking.MondaySlotId,
+                TuesdaySlotId = request.Booking.TuesdaySlotId == 0 ? null : request.Booking.TuesdaySlotId,
+                WednesdaySlotId = request.Booking.WednesdaySlotId == 0 ? null : request.Booking.WednesdaySlotId,
+                ThursdaySlotId = request.Booking.ThursdaySlotId == 0 ? null : request.Booking.ThursdaySlotId,
+                FridaySlotId = request.Booking.FridaySlotId == 0 ? null : request.Booking.FridaySlotId
             };
 
             var createdBooking = await _bookingRepository.CreateBookingAsync(bookingEntity);
@@ -56,7 +55,6 @@ namespace ReactWithASP.Server.CQRS.Bookings
             {
                 Id = createdBooking.Id,
                 UserId = createdBooking.UserId,
-                NodalPointId = createdBooking.NodalPointId,
                 From = createdBooking.From,
                 To = createdBooking.To,
                 MondaySlotId = createdBooking.MondaySlotId,

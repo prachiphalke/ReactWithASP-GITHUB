@@ -12,8 +12,8 @@ using ReactWithASP.Server.Data;
 namespace ReactWithASP.Server.Migrations
 {
     [DbContext(typeof(ReactWithASPDbContext))]
-    [Migration("20250223055156_Initial10")]
-    partial class Initial10
+    [Migration("20250312124208_AddTimeSlotTable1")]
+    partial class AddTimeSlotTable1
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -262,6 +262,67 @@ namespace ReactWithASP.Server.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("ReactWithASP.Server.Models.Booking", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("FridaySlotId")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly>("From")
+                        .HasColumnType("date");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("MondaySlotId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("NodalPointId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ThursdaySlotId")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly>("To")
+                        .HasColumnType("date");
+
+                    b.Property<int?>("TuesdaySlotId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int?>("WednesdaySlotId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FridaySlotId");
+
+                    b.HasIndex("MondaySlotId");
+
+                    b.HasIndex("NodalPointId");
+
+                    b.HasIndex("ThursdaySlotId");
+
+                    b.HasIndex("TuesdaySlotId");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("WednesdaySlotId");
+
+                    b.ToTable("Bookings");
+                });
+
             modelBuilder.Entity("ReactWithASP.Server.Models.CabBooking", b =>
                 {
                     b.Property<int>("Id")
@@ -462,6 +523,25 @@ namespace ReactWithASP.Server.Migrations
                         });
                 });
 
+            modelBuilder.Entity("ReactWithASP.Server.Models.TimeSlot", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<TimeSpan>("EndTime")
+                        .HasColumnType("time");
+
+                    b.Property<TimeSpan>("StartTime")
+                        .HasColumnType("time");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("TimeSlots");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -522,6 +602,55 @@ namespace ReactWithASP.Server.Migrations
                         .IsRequired();
 
                     b.Navigation("Shift");
+                });
+
+            modelBuilder.Entity("ReactWithASP.Server.Models.Booking", b =>
+                {
+                    b.HasOne("ReactWithASP.Server.Models.TimeSlot", "FridaySlot")
+                        .WithMany()
+                        .HasForeignKey("FridaySlotId");
+
+                    b.HasOne("ReactWithASP.Server.Models.TimeSlot", "MondaySlot")
+                        .WithMany()
+                        .HasForeignKey("MondaySlotId");
+
+                    b.HasOne("ReactWithASP.Server.Models.NodalPoint", "NodalPoint")
+                        .WithMany()
+                        .HasForeignKey("NodalPointId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ReactWithASP.Server.Models.TimeSlot", "ThursdaySlot")
+                        .WithMany()
+                        .HasForeignKey("ThursdaySlotId");
+
+                    b.HasOne("ReactWithASP.Server.Models.TimeSlot", "TuesdaySlot")
+                        .WithMany()
+                        .HasForeignKey("TuesdaySlotId");
+
+                    b.HasOne("ReactWithASP.Server.Models.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ReactWithASP.Server.Models.TimeSlot", "WednesdaySlot")
+                        .WithMany()
+                        .HasForeignKey("WednesdaySlotId");
+
+                    b.Navigation("FridaySlot");
+
+                    b.Navigation("MondaySlot");
+
+                    b.Navigation("NodalPoint");
+
+                    b.Navigation("ThursdaySlot");
+
+                    b.Navigation("TuesdaySlot");
+
+                    b.Navigation("User");
+
+                    b.Navigation("WednesdaySlot");
                 });
 
             modelBuilder.Entity("ReactWithASP.Server.Models.CabBooking", b =>
