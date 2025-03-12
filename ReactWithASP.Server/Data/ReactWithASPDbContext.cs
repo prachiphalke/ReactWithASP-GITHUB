@@ -25,6 +25,7 @@ namespace ReactWithASP.Server.Data
         public DbSet<ProfileUpdateRequest> ProfileUpdateRequests { get; set; }
         public DbSet<OtpDetails> OtpDetails { get; set; }
         public DbSet<TimeSlot> TimeSlots { get; set; }
+        public DbSet<Booking> Bookings { get; set; }
 
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
