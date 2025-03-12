@@ -24,6 +24,8 @@ namespace ReactWithASP.Server.Data
         public DbSet<NodalPoint> NodalPoints { get; set; }
         public DbSet<ProfileUpdateRequest> ProfileUpdateRequests { get; set; }
         public DbSet<OtpDetails> OtpDetails { get; set; }
+        public DbSet<TimeSlot> TimeSlots { get; set; }
+
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

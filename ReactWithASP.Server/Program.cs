@@ -52,6 +52,7 @@ builder.Services.AddScoped<VerifyOtpCommand>();
 builder.Services.AddScoped<UpdateUserProfileCommand>();
 builder.Services.AddScoped<INodalPointRepository, NodalPointRepository>();
 
+builder.Services.AddScoped<ITimeSlotRepository, TimeSlotRepository>();
 
 
 

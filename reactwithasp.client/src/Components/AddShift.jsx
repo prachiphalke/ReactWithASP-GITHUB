@@ -1,115 +1,88 @@
 import React, { useState, useEffect } from 'react';
-import { toast , ToastContainer} from 'react-toastify';
+import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { TimePicker } from "@mui/x-date-pickers";
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
-import TextField from '@mui/material/TextField';  
+import TextField from '@mui/material/TextField';
 import dayjs from 'dayjs';
-import customParseFormat from 'dayjs/plugin/customParseFormat';
 import Header from "../Components/Header";
 import '../assets/styles/AddShift.css';
 
 const BASE_URL = 'http://localhost:5182';
 
-dayjs.extend(customParseFormat);
-
-
 const AddShift = () => {
-    const [shiftType, setShiftType] = useState('');
     const [startTime, setStartTime] = useState(null);
     const [endTime, setEndTime] = useState(null);
-    const [normalShifts, setNormalShifts] = useState([]);
-    const [itShifts, setItShifts] = useState([]);
-    const [isModalOpen, setIsModalOpen] = useState(false);
-    const [shiftToDelete, setShiftToDelete] = useState(null);
+    const [timeSlots, setTimeSlots] = useState([]);
 
     useEffect(() => {
-        fetchShifts();
+        fetchTimeSlots();
     }, []);
 
-    const fetchShifts = async () => {
+    const fetchTimeSlots = async () => {
         try {
-            const [normalResponse, itResponse] = await Promise.all([
-                fetch(`${BASE_URL}/api/Shifts/get-normal-shifts`),
-                fetch(`${BASE_URL}/api/Shifts/get-it-shifts`)
-            ]);
-
-            if (normalResponse.ok && itResponse.ok) {
-                const normalData = await normalResponse.json();
-                const itData = await itResponse.json();
-                setNormalShifts(normalData);
-                setItShifts(itData);
+            const response = await fetch(`${BASE_URL}/api/timeslot`);
+            if (response.ok) {
+                const data = await response.json();
+                setTimeSlots(data);
             } else {
-                toast.error('Failed to load shifts');
+                toast.error('Failed to load time slots');
             }
         } catch (error) {
-            toast.error('Error fetching shifts');
+            toast.error('Error fetching time slots');
         }
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        if (!shiftType || !startTime || !endTime) {
-            toast.error('All fields are required');
+        if (!startTime || !endTime) {
+            toast.error('Both start time and end time are required');
             return;
         }
 
-        const newShift = {
-            shiftType,
-            startTime: dayjs(startTime).format('YYYY-MM-DDTHH:mm:ss'),
-            endTime: dayjs(endTime).format('YYYY-MM-DDTHH:mm:ss')
+        const newSlot = {
+            startTime: dayjs(startTime).format('HH:mm'),
+            endTime: dayjs(endTime).format('HH:mm')
         };
 
         try {
-            const response = await fetch(`${BASE_URL}/api/Shifts/add-shift`, {
+            const response = await fetch(`${BASE_URL}/api/timeslot`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(newShift),
+                body: JSON.stringify(newSlot),
             });
 
             if (response.ok) {
-                toast.success('Shift added successfully!', {
-                    position: 'top-right',
-                    autoClose: 3000,
-                    hideProgressBar: false,
-                    closeOnClick: true,
-                    pauseOnHover: true,
-                    draggable: true
-                });
-
+                toast.success('Time slot added successfully!');
                 setTimeout(() => {
-                    setShiftType('');
                     setStartTime(null);
                     setEndTime(null);
-                    fetchShifts();
-                }, 500); 
+                    fetchTimeSlots();
+                }, 500);
             } else {
-                toast.error('Failed to add shift');
+                toast.error('Failed to add time slot');
             }
-
         } catch (error) {
-            toast.error('Error adding shift');
+            toast.error('Error adding time slot');
         }
     };
 
-    const handleDeleteShift = async (id) => {
+    const handleDeleteSlot = async (id) => {
         try {
-            const response = await fetch(`${BASE_URL}/api/Shifts/delete-shift/${id}`, {
+            const response = await fetch(`${BASE_URL}/api/timeslot/${id}`, {
                 method: 'DELETE',
-                headers: {
-                    'Accept': '*/*',
-                },
+                headers: { 'Accept': '*/*' },
             });
 
             if (response.ok) {
-                toast.success('Shift deleted successfully');
-                fetchShifts(); 
+                toast.success('Time slot deleted successfully');
+                fetchTimeSlots();
             } else {
-                toast.error('Failed to delete shift');
+                toast.error('Failed to delete time slot');
             }
         } catch (error) {
-            toast.error('Error deleting shift');
+            toast.error('Error deleting time slot');
         }
     };
 
@@ -117,25 +90,18 @@ const AddShift = () => {
         <div className="add-shift-page">
             <ToastContainer />
             <Header />
-            <h2 className="add-shift-heading">Add Shifts</h2>
+            <h2 className="add-shift-heading">Manage Time Slots</h2>
             <div className="add-shift-container-wrapper">
                 <div className="add-shift-container">
-                    <h3>Add New Shift</h3>
+                    <h3>Add New Time Slot</h3>
                     <form onSubmit={handleSubmit} className="add-shift-form">
-                        <label>Shift Type:</label>
-                        <select value={shiftType} onChange={(e) => setShiftType(e.target.value)} required>
-                            <option value="">Select Shift Type</option>
-                            <option value="Normal">Standard Shifts</option>
-                            <option value="IT">Support Rotational Shifts</option>
-                        </select>
-
                         <div className="form-group-shift">
                             <label>Start Time:</label>
                             <LocalizationProvider dateAdapter={AdapterDayjs}>
                                 <TimePicker
                                     value={startTime}
                                     onChange={setStartTime}
-                                    renderInput={(params) => <TextField {...params} />} 
+                                    renderInput={(params) => <TextField {...params} />}
                                     ampm={false}
                                     required
                                 />
@@ -148,46 +114,28 @@ const AddShift = () => {
                                 <TimePicker
                                     value={endTime}
                                     onChange={setEndTime}
-                                    renderInput={(params) => <TextField {...params} />} 
+                                    renderInput={(params) => <TextField {...params} />}
                                     ampm={false}
                                     required
                                 />
                             </LocalizationProvider>
                         </div>
 
-                        <button type="submit" className='submit-btn-shift'>Add Shift</button>
+                        <button type="submit" className='submit-btn-shift'>Add Time Slot</button>
                     </form>
                 </div>
                 <div className="shift-list-container">
-                    <h3>Available Shifts</h3>
-                    <div className="shift-column">
-                        <h4 className='standard-shift-tag'>Standard Shifts</h4>
-                        <ul>
-                            {normalShifts.map(({ id, startTime, endTime }) => (
-                                <li key={id}>
-                                    <div className="shift-details">
-                                        <span>{dayjs(startTime).format('hh:mm A')}</span> -
-                                        <span>{dayjs(endTime).format('hh:mm A')}</span>
-                                    </div>
-                                    <button onClick={() => handleDeleteShift(id)} className="delete-link">Delete</button>
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
-                    <div className="shift-column">
-                        <h4 className='support-rotational-tag'>Support Rotational Shifts</h4>
-                        <ul>
-                            {itShifts.map(({ id, startTime, endTime }) => (
-                                <li key={id}>
-                                    <div className="shift-details">
-                                        <span>{dayjs(startTime).format('hh:mm A')}</span> -
-                                        <span>{dayjs(endTime).format('hh:mm A')}</span>
-                                    </div>
-                                    <button onClick={() => handleDeleteShift(id)} className="delete-link">Delete</button>
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
+                    <h3>Available Time Slots</h3>
+                    <ul>
+                        {timeSlots.map(({ id, startTime, endTime }) => (
+                            <li key={id}>
+                                <div className="shift-details">
+                                    {startTime} - {endTime}
+                                </div>
+                                <button onClick={() => handleDeleteSlot(id)} className="delete-link">Delete</button>
+                            </li>
+                        ))}
+                    </ul>
                 </div>
             </div>
         </div>
