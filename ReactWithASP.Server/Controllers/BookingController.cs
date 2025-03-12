@@ -1,0 +1,64 @@
+﻿using MediatR;
+using Microsoft.AspNetCore.Mvc;
+using ReactWithASP.Server.CQRS.Bookings;
+using ReactWithASP.Server.DTOs;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+
+namespace ReactWithASP.Server.Controllers
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    public class BookingController : ControllerBase
+    {
+        private readonly IMediator _mediator;
+
+        public BookingController(IMediator mediator)
+        {
+            _mediator = mediator;
+        }
+
+
+        [HttpGet]
+        public async Task<ActionResult<List<BookingResponseDTO>>> GetAllBookings()
+        {
+            var result = await _mediator.Send(new GetAllBookingsQuery());
+            return Ok(result);
+        }
+
+        [HttpGet("{id}")]
+        public async Task<ActionResult<BookingResponseDTO>> GetBookingById(int id)
+        {
+            var result = await _mediator.Send(new GetBookingByIdQuery(id));
+            if (result == null)
+                return NotFound("Booking not found.");
+            return Ok(result);
+        }
+
+
+        [HttpPost]
+        public async Task<ActionResult<BookingResponseDTO>> CreateBooking([FromBody] BookingDTO booking)
+        {
+            var result = await _mediator.Send(new CreateBookingCommand(booking));
+            return CreatedAtAction(nameof(GetBookingById), new { id = result.Id }, result);
+        }
+
+        [HttpPut("{id}")]
+        public async Task<IActionResult> UpdateBooking(int id, [FromBody] BookingDTO booking)
+        {
+            var result = await _mediator.Send(new UpdateBookingCommand(id, booking));
+            if (!result)
+                return NotFound("Booking not found or update failed.");
+            return NoContent();
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeleteBooking(int id)
+        {
+            var result = await _mediator.Send(new DeleteBookingCommand(id));
+            if (!result)
+                return NotFound("Booking not found.");
+            return NoContent();
+        }
+    }
+}

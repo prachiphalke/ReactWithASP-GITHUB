@@ -10,6 +10,8 @@ using ReactWithASP.Server.Services;
 using ReactWithASP.Server.CQRS.Queries.UserQueries;
 using ReactWithASP.Server.CQRS.Commands.UserCommands;
 using ReactWithASP.Server.CQRS.Commands.Admin;
+using ReactWithASP.Server.Repositories.Implementation;
+using ReactWithASP.Server.Repositories.Interfaces;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -53,8 +55,7 @@ builder.Services.AddScoped<UpdateUserProfileCommand>();
 builder.Services.AddScoped<INodalPointRepository, NodalPointRepository>();
 
 builder.Services.AddScoped<ITimeSlotRepository, TimeSlotRepository>();
-
-
+builder.Services.AddScoped<IBookingRepository, BookingRepository>();
 
 builder.Services.AddCors(options =>
 {
