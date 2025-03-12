@@ -58,7 +58,7 @@ namespace ReactWithASP.Server.Controllers
             var result = await _mediator.Send(new DeleteBookingCommand(id));
             if (!result)
                 return NotFound("Booking not found.");
-            return NoContent();
+            return Ok(new { message = "Booking deleted successfully." });
         }
     }
 }

@@ -282,9 +282,6 @@ namespace ReactWithASP.Server.Migrations
                     b.Property<int?>("MondaySlotId")
                         .HasColumnType("int");
 
-                    b.Property<int?>("NodalPointId")
-                        .HasColumnType("int");
-
                     b.Property<int?>("ThursdaySlotId")
                         .HasColumnType("int");
 
@@ -306,8 +303,6 @@ namespace ReactWithASP.Server.Migrations
                     b.HasIndex("FridaySlotId");
 
                     b.HasIndex("MondaySlotId");
-
-                    b.HasIndex("NodalPointId");
 
                     b.HasIndex("ThursdaySlotId");
 
@@ -611,10 +606,6 @@ namespace ReactWithASP.Server.Migrations
                         .WithMany()
                         .HasForeignKey("MondaySlotId");
 
-                    b.HasOne("ReactWithASP.Server.Models.NodalPoint", "NodalPoint")
-                        .WithMany()
-                        .HasForeignKey("NodalPointId");
-
                     b.HasOne("ReactWithASP.Server.Models.TimeSlot", "ThursdaySlot")
                         .WithMany()
                         .HasForeignKey("ThursdaySlotId");
@@ -636,8 +627,6 @@ namespace ReactWithASP.Server.Migrations
                     b.Navigation("FridaySlot");
 
                     b.Navigation("MondaySlot");
-
-                    b.Navigation("NodalPoint");
 
                     b.Navigation("ThursdaySlot");
 
