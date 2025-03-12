@@ -24,7 +24,11 @@ namespace ReactWithASP.Server.CQRS.Commands.UserCommands
 
         public async Task<(bool Success, string Message)> ExecuteAsync(VerifyOtpRequestDTO request)
         {
-            var otpDetails = await _context.OtpDetails.FirstOrDefaultAsync(o => o.Email == request.Email);
+            var otpDetails = await _context.OtpDetails
+    .Where(o => o.Email == request.Email && !o.IsVerified)
+    .OrderByDescending(o => o.GeneratedAt)
+    .FirstOrDefaultAsync();
+
             if (otpDetails == null)
             {
                 _logger.LogError($"OTP not found for email: {request.Email}");
@@ -52,16 +56,13 @@ namespace ReactWithASP.Server.CQRS.Commands.UserCommands
 
             if (!TempDataStorage.TempRegistrationData.TryGetValue(request.Email, out var registrationData))
             {
-                _logger.LogError($"Registration data not found for email: {request.Email}");
+                _logger.LogError($"Temp registration data not found for email: {request.Email}");
                 return (false, "Registration data not found. Please register again.");
             }
+            _logger.LogInformation($"Found temp registration data for {request.Email}");
 
-            var shiftExists = await _context.Shifts.AnyAsync(s => s.Id == registrationData.ShiftId);
-            if (!shiftExists)
-            {
-                _logger.LogError($"ShiftId {registrationData.ShiftId} not found in the Shifts table.");
-                return (false, "Invalid ShiftId. Please register again.");
-            }
+
+            var defaultShiftId = _context.Shifts.FirstOrDefault()?.Id ?? throw new Exception("No valid shifts available");
 
             var user = new ApplicationUser
             {
@@ -74,8 +75,8 @@ namespace ReactWithASP.Server.CQRS.Commands.UserCommands
                 CustomNodalPoint = registrationData.NodalPoint == "Other" ? registrationData.CustomNodalPoint : null,
                 IsApproved = false,
                 IsRejected = false,
-                //ShiftType = registrationData.ShiftType,
-                ShiftId = registrationData.ShiftId
+                ShiftId = defaultShiftId
+
             };
 
             var result = await _userManager.CreateAsync(user, registrationData.Password);

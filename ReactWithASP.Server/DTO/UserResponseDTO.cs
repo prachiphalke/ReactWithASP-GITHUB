@@ -14,5 +14,6 @@ namespace ReactWithASP.Server.DTO
         //public ShiftType ShiftType { get; set; }
         public bool IsApproved { get; set; }
         public bool IsRejected { get; set; }
+        
     }
 }

@@ -194,7 +194,7 @@ const ReRegistration = () => {
 
         setLoading(true);
         try {
-            const response = await fetch(`${BASE_URL}/api/Users/resend-otp-re-registration`, {
+            const response = await fetch(`${BASE_URL}/api/Users/resend-otp`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ email: formData.email }),

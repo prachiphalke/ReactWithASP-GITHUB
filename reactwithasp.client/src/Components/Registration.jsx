@@ -31,7 +31,7 @@ const Registration = () => {
   const [resendDisabled, setResendDisabled] = useState(false);
   const [resendCountdown, setResendCountdown] = useState(0);
 
-  // Fetch nodal points
+ 
   useEffect(() => {
     const fetchNodalPoints = async () => {
       try {
@@ -48,7 +48,7 @@ const Registration = () => {
     fetchNodalPoints();
   }, []);
 
-  // Countdown timer for resend OTP button
+  
   useEffect(() => {
     let timer;
     if (resendCountdown > 0) {
@@ -66,7 +66,11 @@ const Registration = () => {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+      ...(name === "nodalPoint" && value !== "Other" ? { customNodalPoint: "" } : {}),
+    }));
   };
 
   const handleSubmit = async (e) => {
@@ -110,7 +114,7 @@ const Registration = () => {
       ...formData,
       nodalPoint: formData.nodalPoint === 'Other' ? formData.customNodalPoint : formData.nodalPoint,
     };
-
+    
     try {
       const response = await fetch(`${BASE_URL}/api/Users/register`, {
         method: 'POST',
@@ -289,40 +293,39 @@ const Registration = () => {
             </div>
 
             <div className="form-group">
-              <label htmlFor="nodalPoint">Select Nodal Point</label>
-              <select
-                className="nodalPoint"
-                name="nodalPoint"
-                value={formData.nodalPoint}
-                onChange={handleChange}
-                required
-                disabled={otpSent}
-              >
-                <option value="" disabled className='reg-nodal-drop'>Select your nodal point</option>
-                {nodalPoints.map((point) => (
-                  <option key={point.id} value={point.locationName}>
-                    {point.locationName}
-                  </option>
-                ))}
-                <option value="Other">Other</option>
-              </select>
-            </div>
+  <label htmlFor="nodalPoint">Select Nodal Point</label>
+  <select
+    className="nodalPoint"
+    name="nodalPoint"
+    value={formData.nodalPoint}
+    onChange={handleChange}
+    required
+  >
+    <option value="" disabled>Select your nodal point</option>
+    {nodalPoints.map((point) => (
+      <option key={point.id} value={point.locationName}>
+        {point.locationName}
+      </option>
+    ))}
+    <option value="Other">Other</option>
+  </select>
+</div>
 
             {formData.nodalPoint === 'Other' && (
-              <div className="form-group reg-custom-nodal">
-                <label htmlFor="customNodalPoint">Enter Custom Nodal Point</label>
-                <input
-                  type="text"
-                  id="customNodalPoint"
-                  name="customNodalPoint"
-                  value={formData.customNodalPoint}
-                  onChange={handleChange}
-                  placeholder="Enter your custom nodal point"
-                  required
-                  disabled={otpSent}
-                />
-              </div>
-            )}
+  <div className="form-group reg-custom-nodal">
+    <label htmlFor="customNodalPoint">Enter Custom Nodal Point</label>
+    <input
+      type="text"
+      id="customNodalPoint"
+      name="customNodalPoint"
+      value={formData.customNodalPoint}
+      onChange={handleChange}
+      placeholder="Enter your custom nodal point"
+      required
+    />
+  </div>
+)}
+
 
             <div className="form-group reg-pass">
               <label htmlFor="password">Password</label>
