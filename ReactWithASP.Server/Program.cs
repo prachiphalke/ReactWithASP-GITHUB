@@ -52,6 +52,7 @@ builder.Services.AddScoped<VerifyOtpCommand>();
 builder.Services.AddScoped<UpdateUserProfileCommand>();
 builder.Services.AddScoped<INodalPointRepository, NodalPointRepository>();
 
+builder.Services.AddScoped<ITimeSlotRepository, TimeSlotRepository>();
 
 
 
@@ -80,8 +81,15 @@ using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
     var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
+   
+    //rahul sir told to add for instant migration
+    var dbContext = services.GetRequiredService<ReactWithASPDbContext>();
+
     var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
     var logger = services.GetRequiredService<ILoggerFactory>().CreateLogger("SeedData");
+
+    //rahul sir told to add for instant migration
+    await dbContext.Database.MigrateAsync();
 
     await SeedData.Initialize(services, userManager, roleManager, logger);
 }
