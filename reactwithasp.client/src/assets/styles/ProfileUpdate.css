@@ -6,6 +6,15 @@ body {
   color: #333;
 }
 
+.logo-container {
+  display: flex;
+  align-items: center;
+}
+
+.logo {
+  height: 75px;
+  width: auto; 
+}
 
 .navbar {
   position: fixed;

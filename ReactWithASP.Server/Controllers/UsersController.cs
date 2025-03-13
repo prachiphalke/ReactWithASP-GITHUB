@@ -96,7 +96,6 @@ namespace ReactWithASP.Server.Controllers
 
             _logger.LogInformation($"Received registration request for {model.Email}.");
 
-            // Check if the user is already registered
             var existingUser = await _userRepository.GetByEmail(model.Email);
             if (existingUser != null)
             {
@@ -141,9 +140,6 @@ namespace ReactWithASP.Server.Controllers
             return Ok(new { Success = true, Message = result.Message });
         }
 
-
-
-
         [HttpPut("edit-profile")]
         public async Task<IActionResult> EditProfile([FromBody] ProfileUpdateDTO request)
         {
@@ -184,27 +180,28 @@ namespace ReactWithASP.Server.Controllers
                 return BadRequest("User not found.");
             }
 
-            if (user.IsApproved)
+            // Allow re-registration only for rejected users
+            if (!user.IsRejected)
             {
-                return BadRequest("User is already approved and cannot be re-registered.");
-            }
-
-            if (user.IsRejected)
-            {
-                return BadRequest("User registration was rejected. Please contact admin.");
+                return BadRequest("Your registration is still pending approval. Please wait for admin action.");
             }
 
             user.IsApproved = false;
             user.IsRejected = false;
 
-            _otpService.GenerateAndSendOtp(request.Email);
+            try
+            {
+                _otpService.GenerateAndSendOtp(request.Email);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
 
             await _userRepository.UpdateUser(user);
 
             return Ok("User re-registration request accepted. Please verify OTP.");
         }
-
-
 
 
         [HttpPost("send-otp-re-registration")]
@@ -280,7 +277,6 @@ namespace ReactWithASP.Server.Controllers
                 Email = user.Email,
                 MobileNumber = user.MobileNumber,
                 Address = user.Address,
-                //ShiftType = user.ShiftType,
                 NodalPoint = user.NodalPoint,
                 CustomNodalPoint = user.CustomNodalPoint,
                 ShiftId = user.ShiftId
@@ -327,8 +323,5 @@ namespace ReactWithASP.Server.Controllers
 
             return Ok(new { Success = true, Message = "New OTP sent successfully." });
         }
-
-
-
     }
 }

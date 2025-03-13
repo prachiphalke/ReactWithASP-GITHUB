@@ -1,5 +1,6 @@
 import React from 'react';
 import '../assets/styles/Contact.css';
+import BizMoveLogo from "../assets/images/BizMoveLogo.png";
 
 const BASE_URL = 'http://localhost:5182';
 
@@ -10,7 +11,7 @@ const Contact = () => {
     <div className='app-container'>
      
      <div className="user-dashboard-header">
-        <div className="navbar-left-logo">BizMove</div>
+        <img src={BizMoveLogo} alt="BizMove Logo" className="logo" />
         <div className="navbar-right">
         <a href="/" className="navbar-link">Home</a>
         <a href="/registration" className="navbar-link">Register</a>

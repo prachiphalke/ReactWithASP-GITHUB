@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import "../assets/styles/ProfileUpdate.css";
+import BizMoveLogo from "../assets/images/BizMoveLogo.png";
 
 
 const BASE_URL = 'http://localhost:5182';
@@ -102,7 +103,7 @@ const EditProfile = () => {
     <div>
 
       <div className="user-dashboard-header">
-        <div className="navbar-left-logo" onClick={() => navigate("/")}>BizMove</div>
+        <img src={BizMoveLogo} alt="BizMove Logo" className="logo" />
         <div className="navbar-right">
         <span className="navbar-link" onClick={() => navigate("/BookingDashboard")}>Dashboard</span>
           <span className="navbar-link" onClick={() => navigate("/")}>Logout</span>

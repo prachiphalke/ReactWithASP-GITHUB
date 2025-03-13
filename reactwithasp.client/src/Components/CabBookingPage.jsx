@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import * as XLSX from "xlsx";
 import "../assets/styles/CabBookingPage.css";
 import { FaDownload } from "react-icons/fa";
+import BizMoveLogo from "../assets/images/BizMoveLogo.png";
 
 const BASE_URL = 'http://localhost:5182';
 
@@ -119,7 +120,7 @@ const CabBookingPage = () => {
   return (
     <div className="cab-booking-page">
       <div className="user-dashboard-header-cab">
-        <div className="navbar-left-cab">BizMove</div>
+         <img src={BizMoveLogo} alt="BizMove Logo" className="logo" />
         <div className="navbar-right-cab">
           <a href="/AdminDashboard" className="navbar-link">Dashboard</a>
           <a href="/add-shift" className="navbar-link">Add Shift</a>

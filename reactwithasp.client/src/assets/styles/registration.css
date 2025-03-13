@@ -5,6 +5,16 @@ input {
   font-family: Arial, sans-serif !important;
 }
 
+.logo-container {
+  display: flex;
+  align-items: center;
+}
+
+.logo {
+  height: 75px;
+  width: auto; 
+}
+
 
 .user-dashboard-header {
   position: fixed;

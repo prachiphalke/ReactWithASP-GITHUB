@@ -1,14 +1,13 @@
 import React from 'react';
 import '../assets/styles/Home.css';  
+import BizMoveLogo from "../assets/images/BizMoveLogo.png";
 
-
-const BASE_URL = 'http://localhost:5182';
 const Home = () => {
   return (
     <div className="app-container">
 
       <div className="user-dashboard-header">
-        <div className="home-logo">BizMove</div>
+      <img src={BizMoveLogo} alt="BizMove Logo" className="logo" />
         <div className="navbar-right">
           <a href="/login" className="navbar-link">Login</a>
           <a href="/registration" className="navbar-link">Register</a>

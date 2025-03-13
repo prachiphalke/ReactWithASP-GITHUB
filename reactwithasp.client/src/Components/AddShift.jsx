@@ -8,6 +8,7 @@ import TextField from '@mui/material/TextField';
 import { useNavigate } from 'react-router-dom';
 import dayjs from 'dayjs';
 import '../assets/styles/AddShift.css';
+import BizMoveLogo from "../assets/images/BizMoveLogo.png";
 
 const BASE_URL = 'http://localhost:5182';
 
@@ -93,7 +94,7 @@ const AddShift = () => {
             <ToastContainer />
 
             <div className="user-dashboard-header">
-                <div className="navbar-left-logo">BizMove</div>
+                <img src={BizMoveLogo} alt="BizMove Logo" className="logo" />
                 <div className="navbar-right">
                     <a href="/AdminDashboard" className="navbar-link">Dashboard</a>
                     <a href="/CabBooking" className="navbar-link">Cab Bookings</a>

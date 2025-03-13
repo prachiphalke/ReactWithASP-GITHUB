@@ -195,3 +195,13 @@
   background-color: #6c757d;
   cursor: not-allowed;
 }
+
+.logo-container {
+  display: flex;
+  align-items: center;
+}
+
+.logo {
+  height: 75px;
+  width: auto; 
+}

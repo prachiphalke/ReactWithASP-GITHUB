@@ -40,45 +40,44 @@ namespace ReactWithASP.Server.CQRS.Commands.Login
                     return null; // User does not exist
                 }
 
-                // Check if the user's registration was rejected
+                // ✅ If user is rejected, allow re-registration
                 if (user.IsRejected)
                 {
                     return new LoginResponse
                     {
                         IsRejected = true,
-                        Message = "Your registration was rejected."
+                        Message = "Your registration was rejected. Please re-register with updated information."
                     };
                 }
 
-                // Check if the user is still awaiting admin approval
+                // ✅ If user is not yet approved, prevent login but don't throw an exception
                 if (!user.IsApproved)
                 {
                     return new LoginResponse
                     {
-                        IsRejected = false, // Not rejected, just pending approval
+                        IsRejected = false, // Not rejected, just pending
                         Message = "Your registration is pending approval."
                     };
                 }
 
-                // Check if password is correct
+                // ✅ Check if password is correct
                 var passwordResult = await _signInManager.CheckPasswordSignInAsync(user, request.Password, false);
                 if (!passwordResult.Succeeded)
                 {
                     return null; // Invalid password
                 }
 
-                // Get user roles and determine if they are an admin
+                // ✅ Check if user role matches
                 var userRoles = await _userManager.GetRolesAsync(user);
                 var isAdmin = userRoles.Contains("Admin");
 
-                // Ensure user selects the correct role at login
                 if ((request.Role.Equals("Admin", System.StringComparison.OrdinalIgnoreCase) && !isAdmin) ||
                     (request.Role.Equals("User", System.StringComparison.OrdinalIgnoreCase) && isAdmin))
                 {
                     return null; // Role mismatch
                 }
 
-                // Successful login
+                // ✅ Successful login response
                 return new LoginResponse
                 {
                     UserId = user.Id,
