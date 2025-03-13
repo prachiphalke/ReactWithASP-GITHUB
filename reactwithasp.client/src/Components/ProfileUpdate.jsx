@@ -101,24 +101,11 @@ const EditProfile = () => {
   return (
     <div>
 
-      <div className="navbar">
-        <div className="navbar-left-edit" onClick={() => navigate("/")}>
-        BizMove
-        </div>
+      <div className="user-dashboard-header">
+        <div className="navbar-left-logo" onClick={() => navigate("/")}>BizMove</div>
         <div className="navbar-right">
-          <a href="/UserDashboard" className="navbar-link">
-            Dashboard
-          </a>
-          <span
-            className="navbar-link"
-            onClick={() => {
-              sessionStorage.clear();
-              localStorage.clear();
-              navigate("/");
-            }}
-          >
-            Logout
-          </span>
+        <span className="navbar-link" onClick={() => navigate("/BookingDashboard")}>Dashboard</span>
+          <span className="navbar-link" onClick={() => navigate("/")}>Logout</span>
         </div>
       </div>
 
@@ -130,7 +117,7 @@ const EditProfile = () => {
           {message && <p className={`message ${message.includes("successfully") ? "success" : "error"}`}>{message}</p>}
           <form onSubmit={handleSubmit} className="edit-profile-form">
             <div className="form-group NameUpdate">
-              <label htmlFor="name">Name:</label>
+              <label htmlFor="name" className="edit-name">Name:</label>
               <input
                 type="text"
                 id="name"
