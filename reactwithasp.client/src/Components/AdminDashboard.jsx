@@ -167,11 +167,15 @@ const AdminDashboard = () => {
             <th>Mobile Number</th>
             <th>Address</th>
             <th>Nodal Point</th>
+
+            {/* <th>Shift Type</th> */}
+
             {approveAction && rejectAction && <th>Actions</th>}
           </tr>
         </thead>
         <tbody>
           {users.length > 0 ? (
+
             users.map((user) => (
               <tr key={user.id || user.email}>
                 <td>{user.name}</td>
@@ -184,6 +188,25 @@ const AdminDashboard = () => {
                     <button onClick={() => approveUser(user.id)} className='approve-btn'>Approve</button>
                     <button
                       onClick={() => {
+
+            users.map((user) => {
+              // const shiftName = user.shiftType ? user.shiftType : 'Normal';
+
+
+              return (
+                <tr key={user.id || user.email}>
+                  <td>{user.name}</td>
+                  <td>{user.email}</td>
+                  <td>{user.mobileNumber}</td>
+                  <td>{user.address}</td>
+                  <td>{user.nodalPoint}</td>
+                  {/* <td>{shiftName}</td> */}
+                  {approveAction && rejectAction && (
+                    <td>
+                      <button onClick={() => approveUser(user.id)} className='approve-btn'>Approve</button>
+
+                      <button onClick={() => {
+
                         setUserIdToReject(user.id);
                         setRejectionReason('');
                       }}

@@ -23,9 +23,21 @@ namespace ReactWithASP.Server.Services
 
         public int GenerateAndSendOtp(string email)
         {
+            var user = _context.Users.FirstOrDefault(u => u.Email == email);
+            if (user == null)
+            {
+                throw new Exception("User is not registered.");
+            }
+
+            if (!user.IsApproved)
+            {
+                throw new Exception("User is not approved. Please wait for admin approval.");
+            }
+
             int otp = new Random().Next(100000, 999999);
             DateTime expiry = DateTime.UtcNow.AddMinutes(OtpExpiryMinutes);
 
+            // Remove existing OTP for the email
             var existingOtp = _context.OtpDetails.FirstOrDefault(o => o.Email == email);
             if (existingOtp != null)
             {
@@ -37,14 +49,17 @@ namespace ReactWithASP.Server.Services
                 Email = email,
                 OtpCode = otp,
                 GeneratedAt = DateTime.UtcNow,
-                IsVerified = false            
+                IsVerified = false
             };
 
             _context.OtpDetails.Add(otpRecord);
             _context.SaveChanges();
 
+            // Send OTP via email
             if (!SendEmail(email, otp.ToString()))
-                throw new Exception("Failed to send OTP");
+            {
+                throw new Exception("Failed to send OTP.");
+            }
 
             return otp;
         }

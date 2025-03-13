@@ -6,7 +6,6 @@ import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import TextField from '@mui/material/TextField';
 import dayjs from 'dayjs';
-import Header from "../Components/Header";
 import '../assets/styles/AddShift.css';
 
 const BASE_URL = 'http://localhost:5182';
@@ -86,17 +85,29 @@ const AddShift = () => {
         }
     };
 
+    const handleLogout = () => navigate("/");
+
     return (
-        <div className="add-shift-page">
+        <div className="add-slot-page">
             <ToastContainer />
-            <Header />
-            <h2 className="add-shift-heading">Manage Time Slots</h2>
-            <div className="add-shift-container-wrapper">
-                <div className="add-shift-container">
-                    <h3>Add New Time Slot</h3>
-                    <form onSubmit={handleSubmit} className="add-shift-form">
-                        <div className="form-group-shift">
-                            <label>Start Time:</label>
+
+            <div className="user-dashboard-header">
+                <div className="navbar-left-logo">BizMove</div>
+                <div className="navbar-right">
+                    <a href="/AdminDashboard" className="navbar-link">Dashboard</a>
+                    <a href="/CabBooking" className="navbar-link">Cab Bookings</a>
+                    <a href="/nodal-point" className="navbar-link">Nodal Points</a>
+                    <span className="navbar-link" onClick={handleLogout} role="button">Logout</span>
+                </div>
+            </div>
+
+            <h2 className="add-slot-heading">Manage Time Slots</h2>
+            <div className="add-slot-container-wrapper">
+                <div className="add-slot-container">
+                    <h3 className='slot-head'>Add New Time Slot</h3>
+                    <form onSubmit={handleSubmit} className="add-slot-form">
+                        <div className="form-group-slot">
+                            <label className='from-lbl'>Start Time:</label>
                             <LocalizationProvider dateAdapter={AdapterDayjs}>
                                 <TimePicker
                                     value={startTime}
@@ -108,8 +119,8 @@ const AddShift = () => {
                             </LocalizationProvider>
                         </div>
 
-                        <div className="form-group-shift">
-                            <label>End Time:</label>
+                        <div className="form-group-slot">
+                            <label className='to-lbl' >End Time:</label>
                             <LocalizationProvider dateAdapter={AdapterDayjs}>
                                 <TimePicker
                                     value={endTime}
@@ -121,15 +132,15 @@ const AddShift = () => {
                             </LocalizationProvider>
                         </div>
 
-                        <button type="submit" className='submit-btn-shift'>Add Time Slot</button>
+                        <button type="submit" className='submit-btn-slot'>Add</button>
                     </form>
                 </div>
-                <div className="shift-list-container">
-                    <h3>Available Time Slots</h3>
+                <div className="slot-list-container">
+                    <h3 className='available-slot'>Available Time Slots</h3>
                     <ul>
                         {timeSlots.map(({ id, startTime, endTime }) => (
                             <li key={id}>
-                                <div className="shift-details">
+                                <div className="slot-details">
                                     {startTime} - {endTime}
                                 </div>
                                 <button onClick={() => handleDeleteSlot(id)} className="delete-link">Delete</button>

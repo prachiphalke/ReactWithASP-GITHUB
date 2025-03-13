@@ -37,10 +37,11 @@ namespace ReactWithASP.Server.CQRS.Commands.Login
                 var user = await _userManager.FindByEmailAsync(request.Email);
                 if (user == null)
                 {
-                    return null;
+                    return null; // User does not exist
                 }
 
-                if (!user.IsApproved)
+                // Check if the user's registration was rejected
+                if (user.IsRejected)
                 {
                     return new LoginResponse
                     {
@@ -49,19 +50,35 @@ namespace ReactWithASP.Server.CQRS.Commands.Login
                     };
                 }
 
+                // Check if the user is still awaiting admin approval
+                if (!user.IsApproved)
+                {
+                    return new LoginResponse
+                    {
+                        IsRejected = false, // Not rejected, just pending approval
+                        Message = "Your registration is pending approval."
+                    };
+                }
+
+                // Check if password is correct
                 var passwordResult = await _signInManager.CheckPasswordSignInAsync(user, request.Password, false);
                 if (!passwordResult.Succeeded)
-                    return null;
+                {
+                    return null; // Invalid password
+                }
 
+                // Get user roles and determine if they are an admin
                 var userRoles = await _userManager.GetRolesAsync(user);
                 var isAdmin = userRoles.Contains("Admin");
 
+                // Ensure user selects the correct role at login
                 if ((request.Role.Equals("Admin", System.StringComparison.OrdinalIgnoreCase) && !isAdmin) ||
                     (request.Role.Equals("User", System.StringComparison.OrdinalIgnoreCase) && isAdmin))
                 {
-                    return null;
+                    return null; // Role mismatch
                 }
 
+                // Successful login
                 return new LoginResponse
                 {
                     UserId = user.Id,
