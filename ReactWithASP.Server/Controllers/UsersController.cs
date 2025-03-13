@@ -96,6 +96,23 @@ namespace ReactWithASP.Server.Controllers
 
             _logger.LogInformation($"Received registration request for {model.Email}.");
 
+            // Check if the user is already registered
+            var existingUser = await _userRepository.GetByEmail(model.Email);
+            if (existingUser != null)
+            {
+                if (existingUser.IsApproved)
+                {
+                    return BadRequest(new { Success = false, Message = "User is already registered and approved." });
+                }
+                else if (existingUser.IsRejected)
+                {
+                    return BadRequest(new { Success = false, Message = "User registration was rejected. Please contact admin." });
+                }
+                else
+                {
+                    return BadRequest(new { Success = false, Message = "User is already registered but not yet approved." });
+                }
+            }
 
             var result = await _registerUserCommand.ExecuteAsync(model);
             if (!result.Success)
@@ -105,6 +122,8 @@ namespace ReactWithASP.Server.Controllers
 
             return Ok(new { Success = true, Message = "OTP sent to your email." });
         }
+
+
 
         [HttpPost("verify-otp")]
         public async Task<IActionResult> VerifyOtp([FromBody] VerifyOtpRequestDTO request)
@@ -121,6 +140,9 @@ namespace ReactWithASP.Server.Controllers
             _logger.LogInformation($"OTP verification successful for {request.Email}");
             return Ok(new { Success = true, Message = result.Message });
         }
+
+
+
 
         [HttpPut("edit-profile")]
         public async Task<IActionResult> EditProfile([FromBody] ProfileUpdateDTO request)
@@ -150,20 +172,30 @@ namespace ReactWithASP.Server.Controllers
             return Ok(new { Success = true, Data = user });
         }
 
+
+
         [HttpPost("re-register")]
         public async Task<IActionResult> ReRegisterUser([FromBody] ReRegisterUserDto request)
         {
             var user = await _userRepository.GetByEmail(request.Email);
 
             if (user == null)
+            {
                 return BadRequest("User not found.");
+            }
 
             if (user.IsApproved)
+            {
                 return BadRequest("User is already approved and cannot be re-registered.");
+            }
+
+            if (user.IsRejected)
+            {
+                return BadRequest("User registration was rejected. Please contact admin.");
+            }
 
             user.IsApproved = false;
             user.IsRejected = false;
-
 
             _otpService.GenerateAndSendOtp(request.Email);
 
@@ -171,6 +203,9 @@ namespace ReactWithASP.Server.Controllers
 
             return Ok("User re-registration request accepted. Please verify OTP.");
         }
+
+
+
 
         [HttpPost("send-otp-re-registration")]
         public IActionResult SendOtpForReRegistration([FromBody] ReRegisterUserDto request)
