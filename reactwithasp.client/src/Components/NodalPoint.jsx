@@ -124,7 +124,7 @@ const NodalPoint = () => {
       </div>
 
       <div className="dashboard-header-nodal">
-        <h3>Manage Nodal Points</h3>
+        <h3 className='manager-nodal-tag'>Manage Nodal Points</h3>
       </div>
 
       <div className="nodal-point-container">

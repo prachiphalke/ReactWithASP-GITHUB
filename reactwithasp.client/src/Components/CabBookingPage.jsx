@@ -125,8 +125,6 @@ const CabBookingPage = () => {
         "Mobile Number": booking.mobileNumber || "Not provided",
         "Booking Date": `${formatDate(booking.startDate)} - ${formatDate(booking.endDate)}`,
         "Leave Request": booking.leaveDay || "No leave request",
-        "Shift Type": booking.shiftType,
-        "Shift Time": booking.shiftTime || "Not specified",
         Status: booking.status,
       });
       return acc;
@@ -177,7 +175,7 @@ const CabBookingPage = () => {
             onChange={(e) => setSearchTerm(e.target.value)}
           />
           <button type="submit" className="search-btn-cab">
-            🔍
+            search
           </button>
         </form>
       </header>
@@ -199,11 +197,8 @@ const CabBookingPage = () => {
                   <th>Address</th>
                   <th>Mobile Number</th>
                   <th>Booking Date</th>
-                  <th>Leave Request</th>
-                  <th>Shift Type</th>
-                  <th>Shift Time</th>                
+                  <th>Leave Request</th>     
                   <th>Status</th>             
-               
                 </tr>
               </thead>
               <tbody>
@@ -217,8 +212,6 @@ const CabBookingPage = () => {
                       <td>{booking.mobileNumber || "Not provided"}</td>
                       <td>{formatDate(booking.startDate)} - {formatDate(booking.endDate)}</td>
                       <td>{booking.leaveDay || "No leave request"}</td>
-                      <td>{booking.shiftType}</td>
-                      <td>{booking.shiftTime !== "Not specified" ? booking.shiftTime : "N/A"}</td>
                       <td className={`status ${booking.status.toLowerCase()}`}>{booking.status}</td> 
                     </tr>
                   ))

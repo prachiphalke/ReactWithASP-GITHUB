@@ -170,14 +170,14 @@ const AdminDashboard = () => {
             <th>Mobile Number</th>
             <th>Address</th>
             <th>Nodal Point</th>
-            <th>Shift Type</th>
+            {/* <th>Shift Type</th> */}
             {approveAction && rejectAction && <th>Actions</th>}
           </tr>
         </thead>
         <tbody>
           {users.length > 0 ? (
             users.map((user) => {
-              const shiftName = user.shiftType ? user.shiftType : 'Normal';
+              // const shiftName = user.shiftType ? user.shiftType : 'Normal';
 
 
               return (
@@ -187,7 +187,7 @@ const AdminDashboard = () => {
                   <td>{user.mobileNumber}</td>
                   <td>{user.address}</td>
                   <td>{user.nodalPoint}</td>
-                  <td>{shiftName}</td>
+                  {/* <td>{shiftName}</td> */}
                   {approveAction && rejectAction && (
                     <td>
                       <button onClick={() => approveUser(user.id)} className='approve-btn'>Approve</button>

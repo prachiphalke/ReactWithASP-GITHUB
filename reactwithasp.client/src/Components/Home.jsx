@@ -23,7 +23,6 @@ const Home = () => {
         </p>
         <div className="cta-buttons">
           <a href="/login" className="cta-btn">Book a Cab</a>
-          <a href="/about" className="cta-btn cta-secondary">Learn More</a>
         </div>
       </div>
 
