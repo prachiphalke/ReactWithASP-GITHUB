@@ -276,9 +276,6 @@ namespace ReactWithASP.Server.Migrations
                     b.Property<DateOnly>("From")
                         .HasColumnType("date");
 
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("bit");
-
                     b.Property<int?>("MondaySlotId")
                         .HasColumnType("int");
 
