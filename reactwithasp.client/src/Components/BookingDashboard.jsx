@@ -25,7 +25,16 @@ const BookingDashboard = () => {
     fetchTimeSlots();
     calculateFutureWeekDates();
     fetchUserName();
+    fetchBookingData();
   }, []);
+
+  const fetchBookingData = () => {
+    const bookingData = localStorage.getItem('bookingData');
+    if (bookingData) {
+      setConfirmedBooking(JSON.parse(bookingData));
+      setIsBookingActive(true);
+    }
+  };
 
   const fetchTimeSlots = async () => {
     try {
@@ -133,6 +142,7 @@ const BookingDashboard = () => {
       setSelectedSlots({});
       setShowConfirmation(false);
       setIsBookingActive(true); 
+      localStorage.setItem('bookingData', JSON.stringify(result)); // Store booking data in localStorage
     } catch (error) {
       console.error('Error confirming booking:', error);
       toast.error('Failed to confirm booking. Please try again.');
@@ -144,38 +154,27 @@ const BookingDashboard = () => {
   };
 
   const handleDeleteBooking = async (bookingId) => {
-  try {
-    const response = await fetch(`${BASE_URL}/api/Booking/${bookingId}`, {
-      method: 'DELETE',
-      headers: { 'accept': '*/*' },
-    });
-
-    if (!response.ok) {
-      const errorData = await response.json();
-      console.error('Failed to delete booking:', errorData);
-      throw new Error(errorData.message || 'Failed to delete booking');
-    }
-
-    const result = await response.json();
-    toast.error('Booking deleted successfully!');
-    setConfirmedBooking(null);
-    setShowDeleteConfirmation(false);
-    setIsBookingActive(false); // Set booking as inactive
-  } catch (error) {
-    console.error('Error deleting booking:', error);
-    toast.error('Failed to delete booking. Please try again.');
-  }
-};
-  
-  // Function to refetch bookings from API
-  const fetchBookings = async () => {
     try {
-      const response = await fetch(`${BASE_URL}/api/Booking`);
-      if (!response.ok) throw new Error('Failed to fetch bookings');
-      const data = await response.json();
-      setConfirmedBooking(data);
+      const response = await fetch(`${BASE_URL}/api/Booking/${bookingId}`, {
+        method: 'DELETE',
+        headers: { 'accept': '*/*' },
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        console.error('Failed to delete booking:', errorData);
+        throw new Error(errorData.message || 'Failed to delete booking');
+      }
+
+      const result = await response.json();
+      toast.error('Booking deleted successfully!');
+      setConfirmedBooking(null);
+      setShowDeleteConfirmation(false);
+      setIsBookingActive(false); // Set booking as inactive
+      localStorage.removeItem('bookingData'); // Remove booking data from localStorage
     } catch (error) {
-      console.error('Error fetching bookings:', error);
+      console.error('Error deleting booking:', error);
+      toast.error('Failed to delete booking. Please try again.');
     }
   };
   
@@ -223,39 +222,39 @@ const BookingDashboard = () => {
               </div>
 
               <div className="time-slot-container">
-              <div className="time-slot-selector" onClick={() => !isBookingActive && toggleDropdown(day)}>
-  {selectedSlots[day] 
-    ? selectedSlots[day] === 'PTO' 
-      ? 'PTO' 
-      : `${timeSlots.find(slot => slot.id === selectedSlots[day])?.startTime} - ${timeSlots.find(slot => slot.id === selectedSlots[day])?.endTime}`
-    : 'Select Shift'}
-  <span className="dropdown-icon">▼</span>
-</div>
+                <div className="time-slot-selector" onClick={() => !isBookingActive && toggleDropdown(day)}>
+                  {selectedSlots[day] 
+                    ? selectedSlots[day] === 'PTO' 
+                      ? 'PTO' 
+                      : `${timeSlots.find(slot => slot.id === selectedSlots[day])?.startTime} - ${timeSlots.find(slot => slot.id === selectedSlots[day])?.endTime}`
+                    : 'Select Shift'}
+                  <span className="dropdown-icon">▼</span>
+                </div>
 
-{showDropdown === day && (
-  <div className="dropdown-menu">
-    {timeSlots.length > 0 ? (
-      timeSlots.map(slot => (
-        <div key={slot.id} className="dropdown-item" onClick={() => !isBookingActive && handleSlotSelect(day, slot.id)}>
-          {slot.startTime} - {slot.endTime}
-        </div>
-      ))
-    ) : (
-      <div className="dropdown-item">No Shifts Available</div>
-    )}
-    <div className="dropdown-item" onClick={() => !isBookingActive && handleSlotSelect(day, null, true)}>
-      PTO
-    </div>
-  </div>
-)}
+                {showDropdown === day && (
+                  <div className="dropdown-menu">
+                    {timeSlots.length > 0 ? (
+                      timeSlots.map(slot => (
+                        <div key={slot.id} className="dropdown-item" onClick={() => !isBookingActive && handleSlotSelect(day, slot.id)}>
+                          {slot.startTime} - {slot.endTime}
+                        </div>
+                      ))
+                    ) : (
+                      <div className="dropdown-item">No Shifts Available</div>
+                    )}
+                    <div className="dropdown-item" onClick={() => !isBookingActive && handleSlotSelect(day, null, true)}>
+                      PTO
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           ))}
         </div>
 
         <button className="submit-button" onClick={handleSubmit} disabled={loading || isBookingActive}>
-  {loading ? 'SUBMITTING...' : 'SUBMIT'}
-</button>
+          {loading ? 'SUBMITTING...' : 'SUBMIT'}
+        </button>
       </div>
 
       {/* Confirmation Popup */}
@@ -282,22 +281,22 @@ const BookingDashboard = () => {
 
       {/* Booking Card */}
       {isBookingActive && confirmedBooking && (
-  <div className="booking-card">
-    <h3>Your Booking</h3>
-    <div className="booking-details">
-      <p><strong>From:</strong> {confirmedBooking.from}</p>
-      <p><strong>To:</strong> {confirmedBooking.to}</p>
-      <p><strong>Monday:</strong> {getShiftTiming(confirmedBooking.mondaySlotId)}</p>
-      <p><strong>Tuesday:</strong> {getShiftTiming(confirmedBooking.tuesdaySlotId)}</p>
-      <p><strong>Wednesday:</strong> {getShiftTiming(confirmedBooking.wednesdaySlotId)}</p>
-      <p><strong>Thursday:</strong> {getShiftTiming(confirmedBooking.thursdaySlotId)}</p>
-      <p><strong>Friday:</strong> {getShiftTiming(confirmedBooking.fridaySlotId)}</p>
-    </div>
-    <button className="delete-button" onClick={() => setShowDeleteConfirmation(true)}>
-      Delete Booking
-    </button>
-  </div>
-)}
+        <div className="booking-card">
+          <h3>Your Booking</h3>
+          <div className="booking-details">
+            <p><strong>From:</strong> {confirmedBooking.from}</p>
+            <p><strong>To:</strong> {confirmedBooking.to}</p>
+            <p><strong>Monday:</strong> {getShiftTiming(confirmedBooking.mondaySlotId)}</p>
+            <p><strong>Tuesday:</strong> {getShiftTiming(confirmedBooking.tuesdaySlotId)}</p>
+            <p><strong>Wednesday:</strong> {getShiftTiming(confirmedBooking.wednesdaySlotId)}</p>
+            <p><strong>Thursday:</strong> {getShiftTiming(confirmedBooking.thursdaySlotId)}</p>
+            <p><strong>Friday:</strong> {getShiftTiming(confirmedBooking.fridaySlotId)}</p>
+          </div>
+          <button className="delete-button" onClick={() => setShowDeleteConfirmation(true)}>
+            Delete Booking
+          </button>
+        </div>
+      )}
 
       {/* Delete Confirmation Dialog */}
       {showDeleteConfirmation && (
