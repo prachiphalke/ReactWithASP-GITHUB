@@ -42,8 +42,8 @@ const AddShift = () => {
         }
 
         const newSlot = {
-            startTime: dayjs(startTime).format('HH:mm'),
-            endTime: dayjs(endTime).format('HH:mm')
+            startTime: dayjs(startTime).format("hh:mm tt"),
+            endTime: dayjs(endTime).format("hh:mm tt")
         };
 
         try {

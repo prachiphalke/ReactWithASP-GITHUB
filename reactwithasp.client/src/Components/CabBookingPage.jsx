@@ -5,106 +5,91 @@ import "../assets/styles/CabBookingPage.css";
 import { FaDownload } from "react-icons/fa";
 
 const BASE_URL = 'http://localhost:5182';
+
 const CabBookingPage = () => {
   const [bookings, setBookings] = useState([]);
+  const [timeSlots, setTimeSlots] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [filteredBookings, setFilteredBookings] = useState([]);
   const navigate = useNavigate();
-  const [setLeaveRequest] = useState(null);
-
-  const formatDate = (dateString) => {
-    const date = new Date(dateString);
-    return !isNaN(date.getTime()) ? date.toISOString().split("T")[0] : "Invalid date";
-  };
-
-  const sanitizeSheetName = (name) => {
-    return name.replace(/[:\\/?*[\]]/g, "_");
-  };
-
-
-  const fetchUserName = async (userId) => {
-    try {
-      const response = await fetch(`${BASE_URL}/api/users/${userId}`);
-      if (!response.ok) {
-        throw new Error("Failed to fetch user data");
-      }
-      const userData = await response.json();
-      return userData.name || "Unknown";
-    } catch (error) {
-      console.error("Error fetching user name:", error);
-      return "Unknown";
-    }
-  };
-
-
-
-
-  const fetchBookings = async () => {
-    try {
-      const response = await fetch(`${BASE_URL}/api/CabBooking/list`);
-      if (!response.ok) {
-        throw new Error("Failed to fetch bookings");
-      }
-      const data = await response.json();
-      console.log("Fetched bookings:", data); // Log the response
-      data.sort((a, b) => b.id - a.id);
-
-      for (let booking of data) {
-        // Fetch user details including nodalPoint
-        const userResponse = await fetch(`${BASE_URL}/api/Users/${booking.userId}`);
-        if (!userResponse.ok) {
-          throw new Error("Failed to fetch user details");
-        }
-        const userData = await userResponse.json();
-
-        // Assign user details to the booking
-        booking.user = userData.data.name || "Unknown";
-        booking.nodalPoint = userData.data.nodalPoint || "Not specified"; // Extract nodalPoint
-        booking.leaveDay = booking.leaveDay || "No leave request";
-        booking.shiftType = booking.shiftType === 1 ? "Support Rotational Shifts" : "Standard Shifts";
-        booking.shiftTime = booking.shiftTime || "Not specified";
-      }
-
-      setBookings(data);
-      setFilteredBookings(data); // Set filteredBookings to the fetched data
-      setLoading(false);
-    } catch (error) {
-      console.error("Error fetching bookings:", error);
-      setLoading(false);
-    }
-  };
-
-
-  useEffect(() => {
-    const storedLeave = localStorage.getItem("leaveRequest");
-    if (storedLeave) {
-      setLeaveRequest(JSON.parse(storedLeave));
-    }
-  }, []);
 
   useEffect(() => {
     fetchBookings();
   }, []);
 
-  useEffect(() => {
-    console.log("Updated bookings:", bookings);
-  }, [bookings]);
+  const fetchBookings = async () => {
+    try {
+      setLoading(true);
 
-  useEffect(() => {
-    const results = bookings.filter((booking) =>
-      (booking.user && booking.user.toLowerCase().includes(searchTerm.toLowerCase())) ||
-      (booking.userId && booking.userId.includes(searchTerm))
-    );
+      // Fetch bookings and timeslots in parallel
+      const [bookingResponse, timeslotResponse] = await Promise.all([
+        fetch(`${BASE_URL}/api/Booking`),
+        fetch(`${BASE_URL}/api/timeslot`)
+      ]);
 
-    setFilteredBookings(results);
-  }, [searchTerm, bookings]);
+      if (!bookingResponse.ok || !timeslotResponse.ok) {
+        throw new Error("Failed to fetch data");
+      }
+
+      const [bookingData, timeslotData] = await Promise.all([
+        bookingResponse.json(),
+        timeslotResponse.json()
+      ]);
+
+      console.log("Fetched bookings:", bookingData);
+      console.log("Fetched timeslots:", timeslotData);
+
+      // Create a mapping of timeslot ID -> shift time string
+      const timeslotMap = timeslotData.reduce((acc, slot) => {
+        acc[slot.id] = `${slot.startTime} - ${slot.endTime}`;
+        return acc;
+      }, {});
+
+      // Fetch user details for each booking and map shift IDs to their corresponding times
+      const bookingsWithUserDetails = await Promise.all(
+        bookingData.map(async (booking) => {
+          const userResponse = await fetch(`${BASE_URL}/api/Users/${booking.userId}`);
+          if (!userResponse.ok) throw new Error("Failed to fetch user details");
+          const userData = await userResponse.json();
+
+          return {
+            ...booking,
+            user : userData.data.name,
+            address: userData.data.address || "Not provided",
+            nodalPoint : userData.data.nodalPoint || "Not specified",
+            mobileNumber: userData.data.mobileNumber || "Not provided",
+            MondaySlot: timeslotMap[booking.mondaySlotId] || "Leave",
+            TuesdaySlot: timeslotMap[booking.tuesdaySlotId] || "Leave",
+            WednesdaySlot: timeslotMap[booking.wednesdaySlotId] || "Leave",
+            ThursdaySlot: timeslotMap[booking.thursdaySlotId] || "Leave",
+            FridaySlot: timeslotMap[booking.fridaySlotId] || "Leave",
+          };
+        })
+      );
+
+      setBookings(bookingsWithUserDetails);
+      setFilteredBookings(bookingsWithUserDetails);
+    } catch (error) {
+      console.error("Error fetching bookings:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleSearch = (event) => {
     event.preventDefault();
+    const results = bookings.filter((booking) =>
+      booking.user.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+    setFilteredBookings(results);
   };
 
-  const handleLogout = () => navigate("/");
+  const handleLogout = () => {
+    localStorage.removeItem("userId");
+    localStorage.removeItem("userName");
+    navigate("/");
+  };
 
   const handleExport = () => {
     if (bookings.length === 0) {
@@ -112,45 +97,24 @@ const CabBookingPage = () => {
       return;
     }
 
-    const groupedByShiftTime = bookings.reduce((acc, booking, index) => {
-      const shiftKey = booking.shiftTime || "Not Specified";
-      if (!acc[shiftKey]) {
-        acc[shiftKey] = [];
-      }
-      acc[shiftKey].push({
-        "Sr No": acc[shiftKey].length + 1,
-        "Name": booking.user,
-        "Nodal Point": booking.nodalPoint,
-        Address: booking.address || "Not provided",
-        "Mobile Number": booking.mobileNumber || "Not provided",
-        "Booking Date": `${formatDate(booking.startDate)} - ${formatDate(booking.endDate)}`,
-        "Leave Request": booking.leaveDay || "No leave request",
-        "Shift Type": booking.shiftType,
-        "Shift Time": booking.shiftTime || "Not specified",
-        Status: booking.status,
-      });
-      return acc;
-    }, {});
+    const data = bookings.map((booking, index) => ({
+      "Sr No": index + 1,
+      "Name": booking.user,
+      "Address": booking.address,
+      "Nodal Point": booking.nodalPoint,
+      "Mobile Number": booking.mobileNumber,
+      "Monday": booking.MondaySlot,
+      "Tuesday": booking.TuesdaySlot,
+      "Wednesday": booking.WednesdaySlot,
+      "Thursday": booking.ThursdaySlot,
+      "Friday": booking.FridaySlot,
+    }));
 
+    const worksheet = XLSX.utils.json_to_sheet(data);
     const workbook = XLSX.utils.book_new();
-
-    Object.entries(groupedByShiftTime).forEach(([shiftTime, data]) => {
-      if (data.length > 0) {
-        const sanitizedSheetName = sanitizeSheetName(shiftTime);
-        const worksheet = XLSX.utils.json_to_sheet(data);
-        XLSX.utils.book_append_sheet(workbook, worksheet, sanitizedSheetName);
-      }
-    });
-
-    if (workbook.SheetNames.length === 0) {
-      alert("No data available for export.");
-      return;
-    }
-
-    XLSX.writeFile(workbook, "ShiftTimeWiseBookings.xlsx");
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Bookings");
+    XLSX.writeFile(workbook, "Bookings.xlsx");
   };
-
-
 
   return (
     <div className="cab-booking-page">
@@ -192,18 +156,16 @@ const CabBookingPage = () => {
             <table className="booking-list-table">
               <thead>
                 <tr>
-                  
                   <th>Sr No</th>
                   <th>Name</th>
-                  <th>Nodal Point</th>
                   <th>Address</th>
+                  <th>Nodal Point</th>
                   <th>Mobile Number</th>
-                  <th>Booking Date</th>
-                  <th>Leave Request</th>
-                  <th>Shift Type</th>
-                  <th>Shift Time</th>                
-                  <th>Status</th>             
-               
+                  <th>Monday</th>
+                  <th>Tuesday</th>
+                  <th>Wednesday</th>
+                  <th>Thursday</th>
+                  <th>Friday</th>
                 </tr>
               </thead>
               <tbody>
@@ -212,14 +174,14 @@ const CabBookingPage = () => {
                     <tr key={index}>
                       <td>{index + 1}</td>
                       <td>{booking.user}</td>
-                      <td>{booking.nodalPoint || "Not specified"}</td>
-                      <td>{booking.address || "Not provided"}</td>
-                      <td>{booking.mobileNumber || "Not provided"}</td>
-                      <td>{formatDate(booking.startDate)} - {formatDate(booking.endDate)}</td>
-                      <td>{booking.leaveDay || "No leave request"}</td>
-                      <td>{booking.shiftType}</td>
-                      <td>{booking.shiftTime !== "Not specified" ? booking.shiftTime : "N/A"}</td>
-                      <td className={`status ${booking.status.toLowerCase()}`}>{booking.status}</td> 
+                      <td>{booking.address}</td>
+                      <td>{booking.nodalPoint}</td>
+                      <td>{booking.mobileNumber}</td>
+                      <td>{booking.MondaySlot}</td>
+                      <td>{booking.TuesdaySlot}</td>
+                      <td>{booking.WednesdaySlot}</td>
+                      <td>{booking.ThursdaySlot}</td>
+                      <td>{booking.FridaySlot}</td>
                     </tr>
                   ))
                 ) : (
@@ -228,8 +190,6 @@ const CabBookingPage = () => {
                   </tr>
                 )}
               </tbody>
-
-
             </table>
           </div>
         )}

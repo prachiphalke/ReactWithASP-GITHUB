@@ -20,9 +20,9 @@ namespace ReactWithASP.Server.CQRS.Queries.TimeSlot
             var slots = await _repository.GetAllTimeSlotsAsync();
             return slots.Select(slot => new TimeSlotResponse
             {
-                Id = slot.Id,             
-                StartTime = slot.StartTime.ToString(@"hh\:mm"),
-                EndTime = slot.EndTime.ToString(@"hh\:mm")
+                Id = slot.Id,
+                StartTime = DateTime.Today.Add(slot.StartTime).ToString("hh:mm tt"), 
+                EndTime = DateTime.Today.Add(slot.EndTime).ToString("hh:mm tt")     
             });
         }
     }

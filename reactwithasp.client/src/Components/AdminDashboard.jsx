@@ -5,8 +5,8 @@ import 'react-toastify/dist/ReactToastify.css';
 import '../assets/styles/AdminDashboard.css';
 import { Box, Tabs, Tab, TextField, Button } from '@mui/material';
 
-
 const BASE_URL = 'http://localhost:5182';
+
 const AdminDashboard = () => {
   const [value, setValue] = useState(0); // For tab selection
   const [pendingUsers, setPendingUsers] = useState([]);
@@ -14,20 +14,20 @@ const AdminDashboard = () => {
   const [rejectedUsers, setRejectedUsers] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
-  const [rejectionReason, setRejectionReason] = useState(''); 
+  const [rejectionReason, setRejectionReason] = useState('');
   const [userIdToReject, setUserIdToReject] = useState(null);
   const navigate = useNavigate();
 
   useEffect(() => {
     const isAdmin = localStorage.getItem('isAdmin');
     if (!isAdmin) {
-      navigate('/login'); 
+      navigate('/login');
     } else {
       const fetchUsers = async () => {
         try {
-            const response = await fetch(`${BASE_URL}/api/Admin/get-all-users`);
+          const response = await fetch(`${BASE_URL}/api/Admin/get-all-users`);
           const data = await response.json();
-          console.log('Fetched users:', data); 
+          console.log('Fetched users:', data);
           if (response.ok) {
             setApprovedUsers(data.approvedUsers || []);
             setPendingUsers(data.pendingUsers || []);
@@ -48,28 +48,26 @@ const AdminDashboard = () => {
     setValue(newValue);
   };
 
- const approveUser = async (userId) => {
-     try {
-         const response = await fetch(`${BASE_URL}/api/Admin/approve-user`, {
-             method: 'POST',
-             headers: {
-                 'Content-Type': 'application/json',
-             },
-             body: JSON.stringify({ userId: userId }),
-         });
+  const approveUser = async (userId) => {
+    try {
+      const response = await fetch(`${BASE_URL}/api/Admin/approve-user`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ userId: userId }),
+      });
 
-     if (response.ok) {
-       toast.success('User approved successfully!', { position: 'top-right', autoClose: 1000 });
-       updateUserLists(userId, 'approve');
-     } else {
-       handleError('Failed to approve the user.');
-     }
-   } catch (error) {
-     handleError('An error occurred while approving the user.');
-   }
- };
-
-  
+      if (response.ok) {
+        toast.success('User approved successfully!', { position: 'top-right', autoClose: 1000 });
+        updateUserLists(userId, 'approve');
+      } else {
+        handleError('Failed to approve the user.');
+      }
+    } catch (error) {
+      handleError('An error occurred while approving the user.');
+    }
+  };
 
   const rejectUser = async (userId) => {
     if (!rejectionReason.trim()) {
@@ -78,23 +76,22 @@ const AdminDashboard = () => {
     }
 
     try {
-        const response = await fetch(`${BASE_URL}/api/Admin/reject-user`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-                userId: userId, 
-                reason: rejectionReason
-            }),
-        });
-
+      const response = await fetch(`${BASE_URL}/api/Admin/reject-user`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          userId: userId,
+          reason: rejectionReason,
+        }),
+      });
 
       if (response.ok) {
         toast.info('User rejected successfully!', { position: 'top-right', autoClose: 1000 });
         updateUserLists(userId, 'reject');
-        setRejectionReason(''); 
-        setUserIdToReject(null); 
+        setRejectionReason('');
+        setUserIdToReject(null);
       } else {
         handleError('Failed to reject the user.');
       }
@@ -108,7 +105,7 @@ const AdminDashboard = () => {
       setPendingUsers((prev) => prev.filter((user) => user.id !== userId));
       const userToMove = pendingUsers.find((user) => user.id === userId);
       if (userToMove) {
-          setApprovedUsers((prev) => [...prev, { ...userToMove, status: 'Approved' }]);
+        setApprovedUsers((prev) => [...prev, { ...userToMove, status: 'Approved' }]);
       }
     } else if (action === 'reject') {
       setPendingUsers((prev) => prev.filter((user) => user.id !== userId));
@@ -170,42 +167,37 @@ const AdminDashboard = () => {
             <th>Mobile Number</th>
             <th>Address</th>
             <th>Nodal Point</th>
-            <th>Shift Type</th>
             {approveAction && rejectAction && <th>Actions</th>}
           </tr>
         </thead>
         <tbody>
           {users.length > 0 ? (
-            users.map((user) => {
-              const shiftName = user.shiftType ? user.shiftType : 'Normal';
-
-
-              return (
-                <tr key={user.id || user.email}>
-                  <td>{user.name}</td>
-                  <td>{user.email}</td>
-                  <td>{user.mobileNumber}</td>
-                  <td>{user.address}</td>
-                  <td>{user.nodalPoint}</td>
-                  <td>{shiftName}</td>
-                  {approveAction && rejectAction && (
-                    <td>
-                      <button onClick={() => approveUser(user.id)} className='approve-btn'>Approve</button>
-
-                      <button onClick={() => {
+            users.map((user) => (
+              <tr key={user.id || user.email}>
+                <td>{user.name}</td>
+                <td>{user.email}</td>
+                <td>{user.mobileNumber}</td>
+                <td>{user.address}</td>
+                <td>{user.nodalPoint}</td>
+                {approveAction && rejectAction && (
+                  <td>
+                    <button onClick={() => approveUser(user.id)} className='approve-btn'>Approve</button>
+                    <button
+                      onClick={() => {
                         setUserIdToReject(user.id);
-                        setRejectionReason(''); 
-                      }} className="reject-btn">
-                        Reject
-                      </button>
-                    </td>
-                  )}
-                </tr>
-              );
-            })
+                        setRejectionReason('');
+                      }}
+                      className="reject-btn"
+                    >
+                      Reject
+                    </button>
+                  </td>
+                )}
+              </tr>
+            ))
           ) : (
             <tr>
-              <td colSpan="7">No users to display.</td>
+              <td colSpan={approveAction && rejectAction ? 6 : 5}>No users to display.</td>
             </tr>
           )}
         </tbody>
