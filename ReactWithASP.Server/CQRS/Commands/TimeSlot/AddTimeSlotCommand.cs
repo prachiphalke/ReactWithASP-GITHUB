@@ -24,19 +24,23 @@ namespace ReactWithASP.Server.CQRS.Commands.TimeSlot
         {
             var timeSlot = new ReactWithASP.Server.Models.TimeSlot
             {
-                StartTime = request.StartTime,  
-                EndTime = request.EndTime      
+                StartTime = request.StartTime,
+                EndTime = request.EndTime
             };
 
             var addedSlot = await _repository.AddTimeSlotAsync(timeSlot);
 
             return new TimeSlotResponse
             {
-                Id = addedSlot.Id,              
-                StartTime = addedSlot.StartTime.ToString(@"hh\:mm"), 
-                EndTime = addedSlot.EndTime.ToString(@"hh\:mm"),
-                Message = "Time slot added successfully!"
+                Id = addedSlot.Id,
+                StartTime = DateTime.Today.Add(addedSlot.StartTime).ToString("hh:mm tt"), 
+                EndTime = DateTime.Today.Add(addedSlot.EndTime).ToString("hh:mm tt"),    
+                Message = "Shift added successfully!"
             };
+        }
+        private string ConvertTo12HourFormat(TimeSpan time)
+        {
+            return DateTime.Today.Add(time).ToString("hh:mm tt");
         }
     }
 }
