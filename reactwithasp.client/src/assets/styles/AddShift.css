@@ -69,7 +69,8 @@
     color: #333;
     font-size: 40px;
     font-weight: 400;
-    margin-bottom: 20px;
+    margin-bottom: 30px;
+    margin-top: 70px;
 }
 
 .add-slot-container-wrapper {
@@ -148,6 +149,8 @@ label {
     font-weight: bold;
     transition: background 0.3s ease;
     width: 120px;
+    margin-left: 160px;
+    margin-top: 30px;
 }
 
 .submit-btn-slot:hover {
@@ -171,18 +174,19 @@ label {
 
 .slot-details {
     font-size: 16px;
-    font-weight: bold;
+    font-weight: 400;
     color: #333;
 }
 
 .delete-link {
-    background: #dc3545;
+    background: #f58d98;
     color: white;
     border: none;
     padding: 5px 10px;
-    border-radius: 5px;
+    border-radius: 30px;
     cursor: pointer;
     transition: background 0.3s ease;
+    margin-right: 20px;
 }
 
 .delete-link:hover {
