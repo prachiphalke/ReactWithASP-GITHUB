@@ -5,6 +5,7 @@ import { TimePicker } from "@mui/x-date-pickers";
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import TextField from '@mui/material/TextField';
+import { useNavigate } from 'react-router-dom';
 import dayjs from 'dayjs';
 import '../assets/styles/AddShift.css';
 
@@ -14,6 +15,7 @@ const AddShift = () => {
     const [startTime, setStartTime] = useState(null);
     const [endTime, setEndTime] = useState(null);
     const [timeSlots, setTimeSlots] = useState([]);
+    const navigate = useNavigate();
 
     useEffect(() => {
         fetchTimeSlots();
@@ -84,8 +86,7 @@ const AddShift = () => {
             toast.error('Error deleting time slot');
         }
     };
-
-    const handleLogout = () => navigate("/");
+    
 
     return (
         <div className="add-slot-page">
@@ -97,7 +98,7 @@ const AddShift = () => {
                     <a href="/AdminDashboard" className="navbar-link">Dashboard</a>
                     <a href="/CabBooking" className="navbar-link">Cab Bookings</a>
                     <a href="/nodal-point" className="navbar-link">Nodal Points</a>
-                    <span className="navbar-link" onClick={handleLogout} role="button">Logout</span>
+                    <span className="navbar-link" onClick={() => navigate("/")}>Logout</span>
                 </div>
             </div>
 
