@@ -7,7 +7,6 @@
 }
 
 
-/* Fixed Header */
 .user-dashboard-header {
   position: fixed;
   top: 0;
@@ -45,162 +44,241 @@
   color: #002F6C;
 }
 
-/* Page Header */
-.dashboard-header-nodal h3 {
-  font-size: 35px;
-  text-align: center;
-  color: #002F6C;
-  font-weight: bolder;
-  padding-bottom: 10px;
-  margin-bottom: 20px;
-  display: block; /* Makes the h3 element take full width */
-  margin: 120px auto 20px auto; /* Center horizontally, add margin-top */
-}
+
+/*rest component styling*/
 
 
-/* Nodal Point Container */
+
+/* Main Container */
 .nodal-point-container {
-  max-width: 1900px;
-  margin: 0 auto;
-  padding: 20px;
-  background-color: #ffffff;
-  box-shadow: 0 4px 8px rgba(8, 8, 8, 0.432);
-  border-radius: 8px;
-  overflow: hidden;
+  max-width: 1500px;
+  width:  1000px;
+  margin: 40px auto;
+  padding: 25px;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+  overflow-y: auto; /* Vertical Scroll */
+  max-height: 500px;
+  border: 1px solid #e0e0e0;
+  transition: all 0.3s ease-in-out;
 }
 
-/* Form Section */
+.nodal-point-container:hover {
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.15);
+}
+
+/* Header */
+.dashboard-header-nodal {
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+.manager-nodal-tag {
+  font-size: 40px;
+  font-weight: 100;
+  color: #333;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-top: 70px;
+}
+
 .nodal-point-form {
   display: flex;
-  gap: 10px;
+  gap: 12px;
   margin-bottom: 20px;
-  width: 800px;
+  align-items: center;
+  width:20px;
 }
 
-.nodal-input {
+.nodal-point-input {
   flex: 1;
-  height: 45px;
-  padding: 10px;
-  font-size: 16px;
-  border-radius: 25px;
-  border: 1px solid #b4b4b4;
-  transition: all 0.3s ease;
+  padding: 12px;
+  font-size: 15px;
+  border: 2px solid #d1d1d1;
+  border-radius: 8px;
+  outline: none;
+  transition: 0.3s ease-in-out;
+  font-weight: 100;
 }
 
-.nodal-input:focus {
-  border-color: #002F6C;
-  outline: none;
-  box-shadow: 0 0 5px rgba(115, 98, 216, 0.5);
+.nodal-point-input:focus {
+  border-color: #007bff;
+  box-shadow: 0 0 6px rgba(0, 123, 255, 0.3);
 }
 
 .btn-add-nodal {
-  padding: 10px 20px;
-  font-size: 16px;
-  background-color: #002F6C;
+  background: linear-gradient(135deg, #007bff, #0056b3);
   color: white;
+  padding: 12px 20px;
+  font-size: 16px;
   border: none;
-  border-radius: 25px;
+  border-radius: 8px;
   cursor: pointer;
+  font-weight: 400;
   transition: all 0.3s ease;
-  font-weight: bold;
-  height: 45px;
-  width: 100px;
+  margin-top: 9px;
 }
 
 .btn-add-nodal:hover {
-  background-color: #ED8B00;
+  background: linear-gradient(135deg, #0056b3, #00408a);
   transform: scale(1.05);
 }
 
-/* List Section */
-.nodal-point-list h3 {
-  color: #ED8B00;
-  font-size: 22px;
-  margin-bottom: 10px;
+/* Existing Nodal Points List */
+.nodal-point-list {
+  background: #f9f9f9;
+  padding: 20px;
+  border-radius: 10px;
+  border: 1px solid #ddd;
 }
 
-.nodal-point-input{
-  border-radius: 20px;
-  border:1px solid gray;
-  padding-left:12px;
-  width: 300px;
-  height: 20px;
-  margin-top: 20px;
-}
-
-
-.nodal-point-list ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.nodal-point-list li {
-  background-color: #f9f9f9;
-  padding: 12px 15px;
-  margin-bottom: 10px;
-  border-radius: 6px;
-  font-size: 16px;
-  color: #555;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  transition: transform 0.2s ease;
-}
-
-.nodal-point-list li:hover {
-  transform: scale(1.03);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-}
-
-/* Loading Text */
-.nodal-point-list p {
-  color: #777;
-  font-size: 14px;
-  text-align: center;
-  margin-top: 20px;
-}
-
-/* Responsive Design */
-@media screen and (max-width: 768px) {
-  .nodal-point-form {
-      flex-direction: column;
-  }
-
-  .nodal-input {
-      width: 100%;
-  }
-
-  .btn-add {
-      width: 100%;
-  }
-
-  .dashboard-header {
-      font-size: 24px;
-  }
-
-  .navbar-link {
-      font-size: 14px;
-  }
-
-  .nodal-point-list h3 {
-      font-size: 20px;
-  }
-}
-
-
-.nodal-delete-btn {
-  background-color: rgb(255, 103, 103);
-  color: white;
-  border: none;
-  padding: 5px 10px;
-  margin-left: 10px;
-  cursor: pointer;
-  width: 80px;
+.nodal-tag {
+  font-size: 20px;
+  font-weight: 100;
+  margin-bottom: 12px;
+  color: #444;
   margin-top: 0px;
 }
 
+.nodal-point-list ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.nodal-point-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: white;
+  padding: 12px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+  transition: 0.3s;
+  font-size: 16px;
+  font-weight: 500;
+  color: #333;
+}
+
+.nodal-point-list li:hover {
+  background: #f1f1f1;
+  transform: scale(1.02);
+}
+
+/* Delete Button */
+.nodal-delete-btn {
+  background: #ff4d4d;
+  color: white;
+  padding: 8px 14px;
+  font-size: 14px;
+  font-weight: bold;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.3s ease, transform 0.2s ease-in-out;
+}
+
 .nodal-delete-btn:hover {
-  background-color: red;
+  background: #d63030;
+  transform: scale(1.08);
+}
+
+/* Scrollbar Styling */
+.nodal-point-container::-webkit-scrollbar {
+  width: 10px;
+}
+
+.nodal-point-container::-webkit-scrollbar-thumb {
+  background: linear-gradient(135deg, #007bff, #0056b3);
+  border-radius: 5px;
+}
+
+.nodal-point-container::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(135deg, #0056b3, #003c80);
+}
+
+/* ======= Modal Styling ======= */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  backdrop-filter: blur(5px);
+}
+
+.modal {
+  background: white;
+  padding: 25px;
+  border-radius: 10px;
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+  text-align: center;
+  animation: modalFadeIn 0.3s ease-in-out;
+}
+
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.modal h4 {
+  margin-bottom: 15px;
+  font-size: 18px;
+  font-weight: 600;
+  color: #333;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 15px;
+}
+
+/* Cancel Button */
+.btn-cancel {
+  background: #6c757d;
+  color: white;
+  padding: 10px 16px;
+  font-size: 14px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: 0.3s;
+}
+
+.btn-cancel:hover {
+  background: #5a6268;
+  transform: scale(1.05);
+}
+
+/* Delete Button */
+.btn-delete {
+  background: #ff4d4d;
+  color: white;
+  padding: 10px 16px;
+  font-size: 14px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: 0.3s;
+}
+
+.btn-delete:hover {
+  background: #d63030;
+  transform: scale(1.05);
 }
