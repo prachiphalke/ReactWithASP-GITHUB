@@ -55,9 +55,9 @@ const CabBookingPage = () => {
 
           return {
             ...booking,
-            user : userData.data.name,
+            user: userData.data.name || "Unknown",
             address: userData.data.address || "Not provided",
-            nodalPoint : userData.data.nodalPoint || "Not specified",
+            nodalPoint: userData.data.nodalPoint || "Not specified",
             mobileNumber: userData.data.mobileNumber || "Not provided",
             MondaySlot: timeslotMap[booking.mondaySlotId] || "Leave",
             TuesdaySlot: timeslotMap[booking.tuesdaySlotId] || "Leave",
@@ -97,7 +97,6 @@ const CabBookingPage = () => {
       return;
     }
 
-
     const data = bookings.map((booking, index) => ({
       "Sr No": index + 1,
       "Name": booking.user,
@@ -112,26 +111,6 @@ const CabBookingPage = () => {
     }));
 
     const worksheet = XLSX.utils.json_to_sheet(data);
-
-    const groupedByShiftTime = bookings.reduce((acc, booking, index) => {
-      const shiftKey = booking.shiftTime || "Not Specified";
-      if (!acc[shiftKey]) {
-        acc[shiftKey] = [];
-      }
-      acc[shiftKey].push({
-        "Sr No": acc[shiftKey].length + 1,
-        "Name": booking.user,
-        "Nodal Point": booking.nodalPoint,
-        Address: booking.address || "Not provided",
-        "Mobile Number": booking.mobileNumber || "Not provided",
-        "Booking Date": `${formatDate(booking.startDate)} - ${formatDate(booking.endDate)}`,
-        "Leave Request": booking.leaveDay || "No leave request",
-        Status: booking.status,
-      });
-      return acc;
-    }, {});
-
-
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, "Bookings");
     XLSX.writeFile(workbook, "Bookings.xlsx");
@@ -162,7 +141,7 @@ const CabBookingPage = () => {
             onChange={(e) => setSearchTerm(e.target.value)}
           />
           <button type="submit" className="search-btn-cab">
-            search
+            🔍
           </button>
         </form>
       </header>
@@ -182,17 +161,11 @@ const CabBookingPage = () => {
                   <th>Address</th>
                   <th>Nodal Point</th>
                   <th>Mobile Number</th>
-
                   <th>Monday</th>
                   <th>Tuesday</th>
                   <th>Wednesday</th>
                   <th>Thursday</th>
                   <th>Friday</th>
-
-                  <th>Booking Date</th>
-                  <th>Leave Request</th>     
-                  <th>Status</th>             
-
                 </tr>
               </thead>
               <tbody>
@@ -201,7 +174,6 @@ const CabBookingPage = () => {
                     <tr key={index}>
                       <td>{index + 1}</td>
                       <td>{booking.user}</td>
-
                       <td>{booking.address}</td>
                       <td>{booking.nodalPoint}</td>
                       <td>{booking.mobileNumber}</td>
@@ -210,14 +182,6 @@ const CabBookingPage = () => {
                       <td>{booking.WednesdaySlot}</td>
                       <td>{booking.ThursdaySlot}</td>
                       <td>{booking.FridaySlot}</td>
-
-                      <td>{booking.nodalPoint || "Not specified"}</td>
-                      <td>{booking.address || "Not provided"}</td>
-                      <td>{booking.mobileNumber || "Not provided"}</td>
-                      <td>{formatDate(booking.startDate)} - {formatDate(booking.endDate)}</td>
-                      <td>{booking.leaveDay || "No leave request"}</td>
-                      <td className={`status ${booking.status.toLowerCase()}`}>{booking.status}</td> 
-
                     </tr>
                   ))
                 ) : (
