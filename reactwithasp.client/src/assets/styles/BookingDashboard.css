@@ -1,67 +1,255 @@
-.booking-dashboard {
-    padding: 20px;
-    text-align: center;
-  }
+.booking-container {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 20px;
+  font-family: Arial, sans-serif;
+  height: 500px;
+  margin-top: 79px;
+  margin-right: 165px;
+}
+
+.week-view {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 80px;
+}
+
+.day-column {
+  width: 18%;
+  text-align: center;
+}
+
+.day-card {
+  background-color: #344c92;
+  color: white;
+  padding: 15px 0;
+  border-radius: 4px;
+  margin-bottom: 5px;
+}
+
+.day-number {
+  font-size: 28px;
+  font-weight: bold;
+}
+
+.day-name {
+  font-size: 14px;
+  margin-top: 5px;
+}
+
+.time-slot-container {
+  position: relative;
+}
+
+.time-slot-selector {
+  background-color: #e0e0e0;
+  padding: 10px;
+  cursor: pointer;
+  border-radius: 4px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+  margin-top: 20px;
+}
+
+.dropdown-icon {
+  font-size: 10px;
+}
+
+.dropdown-menu {
+  position: absolute;
+  width: 100%;
+  background-color: white;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  z-index: 100;
+}
+
+.dropdown-item {
+  padding: 10px;
+  cursor: pointer;
+  text-align: left;
+  border-bottom: 1px solid #eee;
+}
+
+.dropdown-item:last-child {
+  border-bottom: none;
+}
+
+.dropdown-item:hover {
+  background-color: #f5f5f5;
+}
+
+.submit-button {
+  background-color: #4caf50;
+  color: white;
+  border: none;
+  padding: 12px 30px;
+  font-size: 16px;
+  border-radius: 4px;
+  cursor: pointer;
+  margin-top: 20px;
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+  width: 200px;
+}
+
+.submit-button:disabled {
+  background-color: #a5d6a7;
+  cursor: not-allowed;
+}
+.dropdown-item.pto {
+  color: #ff0000; /* Red color for PTO */
+  font-weight: bold;
+}
+
+
+.confirmation-popup {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.confirmation-content {
+  background: white;
+  padding: 20px;
+  border-radius: 8px;
+  width: 400px;
+  text-align: center;
+  width: 290px;
+}
+
+.booking-details {
+  margin: 20px 0;
+  text-align: center;
+}
+
+.confirmation-buttons {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 20px;
+}
+
+.cancel-button, .confirm-button {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
   
-  .week-view {
-    display: flex;
-    justify-content: space-between;
-    margin-bottom: 20px;
-  }
-  
-  .day-card {
-    border: 1px solid #ccc;
-    border-radius: 8px;
-    padding: 10px;
-    cursor: pointer;
-    width: 18%;
-    text-align: center;
-  }
-  
-  .day-card.selected {
-    background-color: #e0f7fa;
-    border-color: #00bcd4;
-  }
-  
-  .day-number {
-    font-size: 24px;
-    font-weight: bold;
-  }
-  
-  .day-name {
-    font-size: 16px;
-    color: #555;
-  }
-  
-  .time-slots {
-    margin: 20px 0;
-  }
-  
-  .time-slot {
-    border: 1px solid #ccc;
-    border-radius: 8px;
-    padding: 10px;
-    margin: 10px 0;
-    cursor: pointer;
-    text-align: center;
-  }
-  
-  .time-slot.selected {
-    background-color: #e0f7fa;
-    border-color: #00bcd4;
-  }
-  
-  .submit-button {
-    background-color: #00bcd4;
-    color: white;
-    border: none;
-    border-radius: 8px;
-    padding: 10px 20px;
-    font-size: 16px;
-    cursor: pointer;
-  }
-  
-  .submit-button:disabled {
-    background-color: #ccc;
-    cursor: not-allowed;
-  }
+}
+
+.cancel-button {
+  background: #ff4d4d;
+  color: white;
+  margin-left: 55px;
+}
+
+.confirm-button {
+  background: #4caf50;
+  color: white;
+  margin-right: 90px;
+}
+
+.booking-card {
+  margin: 20px auto;
+  padding: 20px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  width: 900px;
+  text-align: center;
+  background-color: #f9f9f9;
+}
+
+.booking-card h3 {
+  margin-bottom: 15px;
+}
+
+.booking-details {
+  text-align: center;
+  margin-bottom: 15px;
+}
+
+.delete-button {
+  background-color: #ecb2b2;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 4px;
+  cursor: pointer;
+  width: 600px;
+}
+
+.delete-button:hover {
+  background-color: #f58585;
+}
+
+.criteria-container{
+  margin-right: 170px;
+  margin-left: 170px;
+}
+.confirmation-popup {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.confirmation-content {
+  background: white;
+  padding: 20px;
+  border-radius: 8px;
+  width: 400px;
+  text-align: center;
+}
+
+.confirmation-buttons {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 20px;
+}
+
+.cancel-button, .confirm-button {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.cancel-button {
+  background: #f5824c;
+  color: white;
+  margin-left: 100px;
+  width: 100px;
+}
+
+.confirm-button {
+  background: #4d8f50;
+  color: white;
+  width: 100px;
+}
+
+.success-message {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  background: #4caf50;
+  color: white;
+  padding: 10px 20px;
+  border-radius: 4px;
+  z-index: 1000;
+}

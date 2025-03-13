@@ -26,7 +26,7 @@ namespace ReactWithASP.Server.Models
         public int? ThursdaySlotId { get; set; }
         public int? FridaySlotId { get; set; }
 
-        public bool IsDeleted { get; set; } = false;
+       // public bool IsDeleted { get; set; } = false;
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 

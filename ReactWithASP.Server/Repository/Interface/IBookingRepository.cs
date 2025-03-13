@@ -10,7 +10,7 @@ namespace ReactWithASP.Server.Repositories.Interfaces
         Task<Booking> GetBookingByIdAsync(int id);
         Task<Booking> GetBookingByUserAndWeekAsync(string userId, DateOnly from, DateOnly to);
         Task<Booking> CreateBookingAsync(Booking booking);
-        Task<bool> UpdateBookingAsync(int id, Booking booking); // Keep only this one
+        Task<bool> UpdateBookingAsync(int id, Booking booking); 
         Task<bool> DeleteBookingAsync(int id);
     }
 }

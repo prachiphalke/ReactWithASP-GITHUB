@@ -21,7 +21,7 @@ namespace ReactWithASP.Server.Repositories.Implementation
         public async Task<List<Booking>> GetAllBookingsAsync()
         {
             return await _context.Bookings
-                .Where(b => !b.IsDeleted)
+          
                 .Include(b => b.MondaySlot)
                 .Include(b => b.TuesdaySlot)
                 .Include(b => b.WednesdaySlot)
@@ -38,13 +38,15 @@ namespace ReactWithASP.Server.Repositories.Implementation
                 .Include(b => b.WednesdaySlot)
                 .Include(b => b.ThursdaySlot)
                 .Include(b => b.FridaySlot)
-                .FirstOrDefaultAsync(b => b.Id == id && !b.IsDeleted);
+                .FirstOrDefaultAsync(b => b.Id == id);
+
         }
 
         public async Task<Booking> GetBookingByUserAndWeekAsync(string userId, DateOnly from, DateOnly to)
         {
             return await _context.Bookings
-                .FirstOrDefaultAsync(b => b.UserId == userId && b.From == from && b.To == to && !b.IsDeleted);
+                .FirstOrDefaultAsync(b => b.UserId == userId && b.From == from && b.To == to);
+
         }
 
         public async Task<Booking> CreateBookingAsync(Booking booking)
@@ -90,11 +92,16 @@ namespace ReactWithASP.Server.Repositories.Implementation
 
         public async Task<bool> DeleteBookingAsync(int id)
         {
-            var booking = await _context.Bookings.FindAsync(id);
+            var booking = await _context.Bookings.FirstOrDefaultAsync(b => b.Id == id);
+
             if (booking == null) return false;
 
-            booking.IsDeleted = true;
+            _context.Bookings.Remove(booking); // Always hard delete
+
             return await _context.SaveChangesAsync() > 0;
         }
+
+
+
     }
 }
