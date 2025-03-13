@@ -159,19 +159,19 @@ const BookingDashboard = () => {
         method: 'DELETE',
         headers: { 'accept': '*/*' },
       });
-
+  
       if (!response.ok) {
         const errorData = await response.json();
         console.error('Failed to delete booking:', errorData);
         throw new Error(errorData.message || 'Failed to delete booking');
       }
-
+  
       const result = await response.json();
-      toast.error('Booking deleted successfully!');
+      toast.success('Booking deleted successfully!'); // Use toast.success for green color
       setConfirmedBooking(null);
       setShowDeleteConfirmation(false);
-      setIsBookingActive(false); // Set booking as inactive
-      localStorage.removeItem('bookingData'); // Remove booking data from localStorage
+      setIsBookingActive(false); 
+      localStorage.removeItem('bookingData'); 
     } catch (error) {
       console.error('Error deleting booking:', error);
       toast.error('Failed to delete booking. Please try again.');
