@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { toast, ToastContainer } from 'react-toastify'; // Ensure ToastContainer is imported
 import 'react-toastify/dist/ReactToastify.css'; // Import toastify CSS
 import '../assets/styles/NodalPoint.css'; // Your CSS
+import BizMoveLogo from "../assets/images/BizMoveLogo.png";
+
 
 const BASE_URL = 'http://localhost:5182';
 const NodalPoint = () => {
@@ -114,7 +116,7 @@ const NodalPoint = () => {
   return (
     <div className="admin-dashboard nodal-point-page">
       <div className="user-dashboard-header">
-        <div className="navbar-left-logo">SmartRoute</div>
+       <img src={BizMoveLogo} alt="BizMove Logo" className="logo" />
         <div className="navbar-right">
           <a href="/AdminDashboard" className="navbar-link">Dashboard</a>
           <a href="/add-shift" className="navbar-link">Add Shifts</a>

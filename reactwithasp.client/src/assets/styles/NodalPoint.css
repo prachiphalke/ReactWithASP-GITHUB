@@ -282,3 +282,13 @@
   background: #d63030;
   transform: scale(1.05);
 }
+
+.logo-container {
+  display: flex;
+  align-items: center;
+}
+
+.logo {
+  height: 75px;
+  width: auto; 
+}

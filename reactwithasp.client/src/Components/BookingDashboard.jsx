@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import '../assets/styles/BookingDashboard.css';
+import BizMoveLogo from "../assets/images/BizMoveLogo.png";
 
 const BASE_URL = 'http://localhost:5182';
 
@@ -202,7 +203,7 @@ const BookingDashboard = () => {
       />
 
       <div className="user-dashboard-header">
-        <div className="navbar-left-logo" onClick={() => navigate("/")}>BizMove</div>
+        <img src={BizMoveLogo} alt="BizMove Logo" className="logo" />
         <div className="navbar-right">
           <a href="/profile-update" className="navbar-link">Update Profile</a>
           <span className="navbar-link" onClick={() => navigate("/")}>Logout</span>

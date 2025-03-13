@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { Alert, AlertTitle, Snackbar, CircularProgress } from '@mui/material';
 import '../assets/styles/Login.css';
+import BizMoveLogo from "../assets/images/BizMoveLogo.png";
 
 const BASE_URL = 'http://localhost:5182';
 const Login = () => {
@@ -156,7 +157,7 @@ const Login = () => {
   return (
     <div className='app-container'>
       <div className="user-dashboard-header">
-        <div className="navbar-left-logo">BizMove</div>
+        <img src={BizMoveLogo} alt="BizMove Logo" className="logo" />
         <div className="navbar-right">
           <a href="/" className="navbar-link">Home</a>
           <a href="/registration" className="navbar-link">Register</a>

@@ -4,6 +4,7 @@ import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import '../assets/styles/AdminDashboard.css';
 import { Box, Tabs, Tab, TextField, Button } from '@mui/material';
+import BizMoveLogo from "../assets/images/BizMoveLogo.png";
 
 const BASE_URL = 'http://localhost:5182';
 
@@ -210,7 +211,7 @@ const AdminDashboard = () => {
     <div className="admin-dashboard">
       <ToastContainer />
       <div className="user-dashboard-header">
-        <div className="navbar-left-logo">BizMove</div>
+        <img src={BizMoveLogo} alt="BizMove Logo" className="logo" />
         <div className="navbar-right">
           <a href="/CabBooking" className="navbar-link">Cab Bookings</a>
           <a href="/nodal-point" className="navbar-link">Nodal Points</a>

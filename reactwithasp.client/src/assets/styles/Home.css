@@ -285,3 +285,15 @@
 .hero-title {
   animation: float 6s ease-in-out infinite;
 }
+
+
+.logo-container {
+  display: flex;
+  align-items: center;
+}
+
+.logo {
+  height: 75px;
+  width: auto; 
+}
+

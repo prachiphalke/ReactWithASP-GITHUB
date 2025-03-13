@@ -29,7 +29,8 @@ namespace ReactWithASP.Server.Services
                 throw new Exception("User is not registered.");
             }
 
-            if (!user.IsApproved)
+            // Allow OTP generation for rejected users
+            if (!user.IsApproved && !user.IsRejected)
             {
                 throw new Exception("User is not approved. Please wait for admin approval.");
             }
@@ -63,7 +64,6 @@ namespace ReactWithASP.Server.Services
 
             return otp;
         }
-
 
 
         public bool VerifyOtp(string email, int otp)
