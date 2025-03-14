@@ -28,11 +28,30 @@ const BookingDashboard = () => {
     fetchBookingData();
   }, []);
 
-  const fetchBookingData = () => {
-    const bookingData = localStorage.getItem('bookingData');
-    if (bookingData) {
-      setConfirmedBooking(JSON.parse(bookingData));
-      setIsBookingActive(true);
+  const fetchBookingData = async () => {
+    try {
+      const userId = localStorage.getItem('userId');
+      if (!userId) {
+        console.warn('User ID not found in localStorage.');
+        return;
+      }
+  
+      const response = await fetch(`${BASE_URL}/api/Booking/user/${userId}`);
+      //if (!response.ok) throw new Error('Failed to fetch booking data');
+  
+      const data = await response.json();
+      if (data) {
+        setConfirmedBooking(data);
+        setIsBookingActive(true);
+        localStorage.setItem('bookingData', JSON.stringify(data)); // Store user-specific booking data
+      } else {
+        setConfirmedBooking(null);
+        setIsBookingActive(false);
+        localStorage.removeItem('bookingData'); // Clear booking data if no booking exists
+      }
+    } catch (error) {
+      console.error('Error fetching booking data:', error);
+      //toast.error('Failed to fetch booking data');
     }
   };
 
@@ -174,7 +193,7 @@ const BookingDashboard = () => {
       localStorage.removeItem('bookingData'); 
     } catch (error) {
       console.error('Error deleting booking:', error);
-      toast.error('Failed to delete booking. Please try again.');
+      
     }
   };
   
