@@ -25,36 +25,75 @@ const BookingDashboard = () => {
     fetchTimeSlots();
     calculateFutureWeekDates();
     fetchUserName();
-    fetchBookingData();
-  }, []);
-
-  const fetchBookingData = async () => {
+    const storedBookingData = localStorage.getItem('bookingData');
+  if (storedBookingData) {
     try {
-      const userId = localStorage.getItem('userId');
-      if (!userId) {
-        console.warn('User ID not found in localStorage.');
+      const bookingData = JSON.parse(storedBookingData);
+      console.log('Booking data retrieved from localStorage:', bookingData); // Debugging
+      setConfirmedBooking(bookingData);
+      setIsBookingActive(true);
+    } catch (error) {
+      console.error('Invalid booking data in localStorage:', error);
+      localStorage.removeItem('bookingData'); // Clear corrupted data
+      fetchUserBookingData(); 
+    }
+  } else {
+    fetchUserBookingData();
+  }
+}, []);
+
+const fetchUserBookingData = async () => {
+  try {
+    const userId = localStorage.getItem('userId');
+    if (!userId) {
+      console.warn('User ID not found in localStorage.');
+      clearBookingData();
+      return;
+    }
+
+    console.log('Fetching booking from API for user:', userId);
+    const response = await fetch(`${BASE_URL}/api/Booking/user/${userId}`);
+
+    if (!response.ok) {
+      if (response.status === 404) {
+        clearBookingData();
         return;
       }
-  
-      const response = await fetch(`${BASE_URL}/api/Booking/user/${userId}`);
-      //if (!response.ok) throw new Error('Failed to fetch booking data');
-  
-      const data = await response.json();
-      if (data) {
-        setConfirmedBooking(data);
-        setIsBookingActive(true);
-        localStorage.setItem('bookingData', JSON.stringify(data)); // Store user-specific booking data
-      } else {
-        setConfirmedBooking(null);
-        setIsBookingActive(false);
-        localStorage.removeItem('bookingData'); // Clear booking data if no booking exists
-      }
-    } catch (error) {
-      console.error('Error fetching booking data:', error);
-      //toast.error('Failed to fetch booking data');
+      throw new Error(`Failed to fetch booking data: ${response.status}`);
     }
-  };
 
+    const data = await response.json();
+    console.log('API returned booking data:', data);
+
+    if (Array.isArray(data)) {
+      if (data.length > 0) {
+        const mostRecentBooking = data[0];
+        setConfirmedBooking(mostRecentBooking);
+        setIsBookingActive(true);
+        localStorage.setItem('bookingData', JSON.stringify(mostRecentBooking));
+      } else {
+        clearBookingData();
+      }
+    } else if (data && Object.keys(data).length > 0) {
+      setConfirmedBooking(data);
+      setIsBookingActive(true);
+      localStorage.setItem('bookingData', JSON.stringify(data));
+    } else {
+      clearBookingData();
+    }
+  } catch (error) {
+    console.error('Error in fetchUserBookingData:', error);
+    toast.error('Failed to retrieve your booking data');
+    clearBookingData();
+  }
+};
+
+const clearBookingData = () => {
+  localStorage.removeItem('bookingData');
+  setConfirmedBooking(null);
+  setIsBookingActive(false);
+};
+  
   const fetchTimeSlots = async () => {
     try {
       setLoading(true);
@@ -84,7 +123,7 @@ const BookingDashboard = () => {
   };
 
   const fetchUserName = () => {
-    const name = localStorage.getItem('userName'); // Ensure this matches the key used in Login
+    const name = localStorage.getItem('userName');
     if (name) {
       setUserName(name);
     } else {
@@ -112,32 +151,29 @@ const BookingDashboard = () => {
   const handleSubmit = async () => {
     try {
       setLoading(true);
-      const userId = localStorage.getItem('userId') || '97935b27-5049-404d-b603-a40e7a2fbca7';
+      const userId = localStorage.getItem('userId');
+      if (!userId) {
+        toast.error('User not logged in. Please log in again.');
+        navigate('/');
+        return;
+      }
+      
       const endDate = new Date(startDate);
       endDate.setDate(startDate.getDate() + 4);
-      
+
       const bookingData = {
         userId,
         from: startDate.toISOString().split('T')[0],
         to: endDate.toISOString().split('T')[0],
-        mondaySlotId: selectedSlots.MON === 'PTO' ? null : selectedSlots.MON || null,
-        tuesdaySlotId: selectedSlots.TUE === 'PTO' ? null : selectedSlots.TUE || null,
-        wednesdaySlotId: selectedSlots.WED === 'PTO' ? null : selectedSlots.WED || null,
-        thursdaySlotId: selectedSlots.THUR === 'PTO' ? null : selectedSlots.THUR || null,
-        fridaySlotId: selectedSlots.FRI === 'PTO' ? null : selectedSlots.FRI || null,
-        isPTO: {
-          MON: selectedSlots.MON === 'PTO',
-          TUE: selectedSlots.TUE === 'PTO',
-          WED: selectedSlots.WED === 'PTO',
-          THUR: selectedSlots.THUR === 'PTO',
-          FRI: selectedSlots.FRI === 'PTO',
-        },
+        mondaySlotId: selectedSlots.MONDAY || null,
+      tuesdaySlotId: selectedSlots.TUESDAY || null,
+      wednesdaySlotId: selectedSlots.WEDNESDAY || null,
+      thursdaySlotId: selectedSlots.THURSDAY || null,
+      fridaySlotId: selectedSlots.FRIDAY || null,
       };
-      
 
       setBookingDetails(bookingData);
       setShowConfirmation(true);
-
     } catch (error) {
       console.error('Error submitting booking:', error);
       toast.error('Failed to submit booking. Please try again.');
@@ -151,17 +187,20 @@ const BookingDashboard = () => {
       const response = await fetch(`${BASE_URL}/api/Booking`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(bookingDetails)
+        body: JSON.stringify(bookingDetails),
       });
   
       if (!response.ok) throw new Error('Failed to submit booking');
       const result = await response.json();
       toast.success('Booking confirmed successfully!');
+      
+      // Save booking data to localStorage
+      localStorage.setItem('bookingData', JSON.stringify(result));
+      
       setConfirmedBooking(result);
       setSelectedSlots({});
       setShowConfirmation(false);
-      setIsBookingActive(true); 
-      localStorage.setItem('bookingData', JSON.stringify(result)); // Store booking data in localStorage
+      setIsBookingActive(true);
     } catch (error) {
       console.error('Error confirming booking:', error);
       toast.error('Failed to confirm booking. Please try again.');
@@ -174,10 +213,13 @@ const BookingDashboard = () => {
 
   const handleDeleteBooking = async (bookingId) => {
     try {
+      console.log('Attempting to delete booking with ID:', bookingId); // Debugging
       const response = await fetch(`${BASE_URL}/api/Booking/${bookingId}`, {
         method: 'DELETE',
         headers: { 'accept': '*/*' },
       });
+  
+      console.log('Delete response:', response); // Debugging
   
       if (!response.ok) {
         const errorData = await response.json();
@@ -185,25 +227,36 @@ const BookingDashboard = () => {
         throw new Error(errorData.message || 'Failed to delete booking');
       }
   
-      const result = await response.json();
-      toast.success('Booking deleted successfully!'); // Use toast.success for green color
+      toast.success('Booking deleted successfully!');
+      
+      // Clear booking data from localStorage and state
+      localStorage.removeItem('bookingData');
       setConfirmedBooking(null);
       setShowDeleteConfirmation(false);
-      setIsBookingActive(false); 
-      localStorage.removeItem('bookingData'); 
+      setIsBookingActive(false);
     } catch (error) {
       console.error('Error deleting booking:', error);
-      
+      toast.error('Failed to delete booking. Please try again.');
     }
   };
-  
   const getShiftTiming = (slotId) => {
-    if (slotId === 'PTO') return 'PTO';
+    if (slotId === null || slotId === undefined) {
+      return 'Leave'; // Return "Leave" if slotId is null or undefined
+    }
+    if (slotId === 'PTO') {
+      return 'PTO'; // Return "PTO" if slotId is "PTO"
+    }
     const slot = timeSlots.find(slot => slot.id === slotId);
-    return slot ? `${slot.startTime} - ${slot.endTime}` : 'Leave';
+    return slot ? `${slot.startTime} - ${slot.endTime}` : 'Leave'; // Return shift timing or "Leave"
   };
 
-  const days = ['MON', 'TUE', 'WED', 'THUR', 'FRI'];
+  const days = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY'];
+
+  const handleLogout = () => {
+    localStorage.removeItem('userId');      
+    localStorage.removeItem('userName');   
+    navigate('/');                         
+  };
 
   return (
     <div>
@@ -224,13 +277,13 @@ const BookingDashboard = () => {
         <img src={BizMoveLogo} alt="BizMove Logo" className="logo" />
         <div className="navbar-right">
           <a href="/profile-update" className="navbar-link">Update Profile</a>
-          <span className="navbar-link" onClick={() => navigate("/")}>Logout</span>
+          <span className="navbar-link" onClick={handleLogout}>Logout</span>
         </div>
       </div>
 
       <div className="booking-container">
         <h1>Book Your Cab for Next Week</h1>
-        <h4 className="choose-tag">Welcome, {userName}!</h4>
+        <h1 className="choose-tag">Welcome!</h1>
 
         <div className="week-view">
           {days.map((day, index) => (
@@ -300,22 +353,22 @@ const BookingDashboard = () => {
 
       {/* Booking Card */}
       {isBookingActive && confirmedBooking && (
-        <div className="booking-card">
-          <h3>Your Booking</h3>
-          <div className="booking-details">
-            <p><strong>From:</strong> {confirmedBooking.from}</p>
-            <p><strong>To:</strong> {confirmedBooking.to}</p>
-            <p><strong>Monday:</strong> {getShiftTiming(confirmedBooking.mondaySlotId)}</p>
-            <p><strong>Tuesday:</strong> {getShiftTiming(confirmedBooking.tuesdaySlotId)}</p>
-            <p><strong>Wednesday:</strong> {getShiftTiming(confirmedBooking.wednesdaySlotId)}</p>
-            <p><strong>Thursday:</strong> {getShiftTiming(confirmedBooking.thursdaySlotId)}</p>
-            <p><strong>Friday:</strong> {getShiftTiming(confirmedBooking.fridaySlotId)}</p>
-          </div>
-          <button className="delete-button" onClick={() => setShowDeleteConfirmation(true)}>
-            Delete Booking
-          </button>
-        </div>
-      )}
+  <div className="booking-card">
+    <h3>Your Booking</h3>
+    <div className="booking-details">
+      <p><strong>From:</strong> {confirmedBooking.from}</p>
+      <p><strong>To:</strong> {confirmedBooking.to}</p>
+      <p><strong>Monday:</strong> {getShiftTiming(confirmedBooking.mondaySlotId)}</p>
+      <p><strong>Tuesday:</strong> {getShiftTiming(confirmedBooking.tuesdaySlotId)}</p>
+      <p><strong>Wednesday:</strong> {getShiftTiming(confirmedBooking.wednesdaySlotId)}</p>
+      <p><strong>Thursday:</strong> {getShiftTiming(confirmedBooking.thursdaySlotId)}</p>
+      <p><strong>Friday:</strong> {getShiftTiming(confirmedBooking.fridaySlotId)}</p>
+    </div>
+    <button className="delete-button" onClick={() => setShowDeleteConfirmation(true)}>
+      Delete Booking
+    </button>
+  </div>
+)}
 
       {/* Delete Confirmation Dialog */}
       {showDeleteConfirmation && (
@@ -327,7 +380,7 @@ const BookingDashboard = () => {
               <button className="cancel-button" onClick={() => setShowDeleteConfirmation(false)}>No</button>
               <button className="confirm-button" onClick={() => handleDeleteBooking(confirmedBooking.id)}>Yes</button>
             </div>
-          </div>
+            </div>
         </div>
       )}
 
