@@ -19,80 +19,110 @@ const BookingDashboard = () => {
   const [bookingDetails, setBookingDetails] = useState(null);
   const [confirmedBooking, setConfirmedBooking] = useState(null);
   const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
+  const [isBookingClosed, setIsBookingClosed] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
     fetchTimeSlots();
     calculateFutureWeekDates();
     fetchUserName();
+    checkBookingDeadline();
+    
     const storedBookingData = localStorage.getItem('bookingData');
-  if (storedBookingData) {
-    try {
-      const bookingData = JSON.parse(storedBookingData);
-      console.log('Booking data retrieved from localStorage:', bookingData); // Debugging
-      setConfirmedBooking(bookingData);
-      setIsBookingActive(true);
-    } catch (error) {
-      console.error('Invalid booking data in localStorage:', error);
-      localStorage.removeItem('bookingData'); // Clear corrupted data
-      fetchUserBookingData(); 
+    if (storedBookingData) {
+      try {
+        const bookingData = JSON.parse(storedBookingData);
+        console.log('Booking data retrieved from localStorage:', bookingData);
+        setConfirmedBooking(bookingData);
+        setIsBookingActive(true);
+      } catch (error) {
+        console.error('Invalid booking data in localStorage:', error);
+        localStorage.removeItem('bookingData');
+        fetchUserBookingData(); 
+      }
+    } else {
+      fetchUserBookingData();
     }
-  } else {
-    fetchUserBookingData();
-  }
-}, []);
+    
+    // Set up an interval to check the booking deadline every minute
+    const deadlineInterval = setInterval(checkBookingDeadline, 60000);
+    
+    // Cleanup the interval when component unmounts
+    return () => clearInterval(deadlineInterval);
+  }, []);
 
-const fetchUserBookingData = async () => {
-  try {
-    const userId = localStorage.getItem('userId');
-    if (!userId) {
-      console.warn('User ID not found in localStorage.');
-      clearBookingData();
+  const checkBookingDeadline = () => {
+    const now = new Date();
+    const currentDay = now.getDay(); // 0 = Sunday, 5 = Friday, 6 = Saturday
+    const currentHour = now.getHours();
+    const currentMinutes = now.getMinutes();
+    
+    // Check if it's weekend (Saturday or Sunday)
+    if (currentDay === 6 || currentDay === 0) {
+      setIsBookingClosed(true);
       return;
     }
+    
+    // Check if it's Friday after 11:55 PM
+    if (currentDay === 5 && (currentHour >= 23 && currentMinutes >= 55)) {
+      setIsBookingClosed(true);
+      return;
+    }
+    
+    setIsBookingClosed(false);
+  };
 
-    console.log('Fetching booking from API for user:', userId);
-    const response = await fetch(`${BASE_URL}/api/Booking/user/${userId}`);
-
-    if (!response.ok) {
-      if (response.status === 404) {
+  const fetchUserBookingData = async () => {
+    try {
+      const userId = localStorage.getItem('userId');
+      if (!userId) {
+        console.warn('User ID not found in localStorage.');
         clearBookingData();
         return;
       }
-      throw new Error(`Failed to fetch booking data: ${response.status}`);
-    }
 
-    const data = await response.json();
-    console.log('API returned booking data:', data);
+      console.log('Fetching booking from API for user:', userId);
+      const response = await fetch(`${BASE_URL}/api/Booking/user/${userId}`);
 
-    if (Array.isArray(data)) {
-      if (data.length > 0) {
-        const mostRecentBooking = data[0];
-        setConfirmedBooking(mostRecentBooking);
+      if (!response.ok) {
+        if (response.status === 404) {
+          clearBookingData();
+          return;
+        }
+        throw new Error(`Failed to fetch booking data: ${response.status}`);
+      }
+
+      const data = await response.json();
+      console.log('API returned booking data:', data);
+
+      if (Array.isArray(data)) {
+        if (data.length > 0) {
+          const mostRecentBooking = data[0];
+          setConfirmedBooking(mostRecentBooking);
+          setIsBookingActive(true);
+          localStorage.setItem('bookingData', JSON.stringify(mostRecentBooking));
+        } else {
+          clearBookingData();
+        }
+      } else if (data && Object.keys(data).length > 0) {
+        setConfirmedBooking(data);
         setIsBookingActive(true);
-        localStorage.setItem('bookingData', JSON.stringify(mostRecentBooking));
+        localStorage.setItem('bookingData', JSON.stringify(data));
       } else {
         clearBookingData();
       }
-    } else if (data && Object.keys(data).length > 0) {
-      setConfirmedBooking(data);
-      setIsBookingActive(true);
-      localStorage.setItem('bookingData', JSON.stringify(data));
-    } else {
+    } catch (error) {
+      console.error('Error in fetchUserBookingData:', error);
+      toast.error('Failed to retrieve your booking data');
       clearBookingData();
     }
-  } catch (error) {
-    console.error('Error in fetchUserBookingData:', error);
-    toast.error('Failed to retrieve your booking data');
-    clearBookingData();
-  }
-};
+  };
 
-const clearBookingData = () => {
-  localStorage.removeItem('bookingData');
-  setConfirmedBooking(null);
-  setIsBookingActive(false);
-};
+  const clearBookingData = () => {
+    localStorage.removeItem('bookingData');
+    setConfirmedBooking(null);
+    setIsBookingActive(false);
+  };
   
   const fetchTimeSlots = async () => {
     try {
@@ -140,15 +170,26 @@ const clearBookingData = () => {
   };
 
   const handleSlotSelect = (day, slotId, isPTO = false) => {
+    if (isBookingClosed || isBookingActive) {
+      return; // Don't allow selection if booking is closed or active
+    }
     setSelectedSlots({ ...selectedSlots, [day]: isPTO ? 'PTO' : slotId });
     setShowDropdown(null);
   };
 
   const toggleDropdown = (day) => {
+    if (isBookingClosed || isBookingActive) {
+      return; // Don't open dropdown if booking is closed or active
+    }
     setShowDropdown(showDropdown === day ? null : day);
   };
 
   const handleSubmit = async () => {
+    if (isBookingClosed) {
+      toast.error('Booking is currently closed. Bookings close at 11:55 PM on Friday.');
+      return;
+    }
+    
     try {
       setLoading(true);
       const userId = localStorage.getItem('userId');
@@ -166,10 +207,10 @@ const clearBookingData = () => {
         from: startDate.toISOString().split('T')[0],
         to: endDate.toISOString().split('T')[0],
         mondaySlotId: selectedSlots.MONDAY || null,
-      tuesdaySlotId: selectedSlots.TUESDAY || null,
-      wednesdaySlotId: selectedSlots.WEDNESDAY || null,
-      thursdaySlotId: selectedSlots.THURSDAY || null,
-      fridaySlotId: selectedSlots.FRIDAY || null,
+        tuesdaySlotId: selectedSlots.TUESDAY || null,
+        wednesdaySlotId: selectedSlots.WEDNESDAY || null,
+        thursdaySlotId: selectedSlots.THURSDAY || null,
+        fridaySlotId: selectedSlots.FRIDAY || null,
       };
 
       setBookingDetails(bookingData);
@@ -183,6 +224,12 @@ const clearBookingData = () => {
   };
 
   const handleConfirm = async () => {
+    if (isBookingClosed) {
+      toast.error('Booking is currently closed. Bookings close at 11:55 PM on Friday.');
+      setShowConfirmation(false);
+      return;
+    }
+    
     try {
       const response = await fetch(`${BASE_URL}/api/Booking`, {
         method: 'POST',
@@ -190,7 +237,11 @@ const clearBookingData = () => {
         body: JSON.stringify(bookingDetails),
       });
   
-      if (!response.ok) throw new Error('Failed to submit booking');
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Failed to submit booking');
+      }
+      
       const result = await response.json();
       toast.success('Booking confirmed successfully!');
       
@@ -203,7 +254,7 @@ const clearBookingData = () => {
       setIsBookingActive(true);
     } catch (error) {
       console.error('Error confirming booking:', error);
-      toast.error('Failed to confirm booking. Please try again.');
+      toast.error(error.message || 'Failed to confirm booking. Please try again.');
     }
   };
 
@@ -213,13 +264,13 @@ const clearBookingData = () => {
 
   const handleDeleteBooking = async (bookingId) => {
     try {
-      console.log('Attempting to delete booking with ID:', bookingId); // Debugging
+      console.log('Attempting to delete booking with ID:', bookingId);
       const response = await fetch(`${BASE_URL}/api/Booking/${bookingId}`, {
         method: 'DELETE',
         headers: { 'accept': '*/*' },
       });
   
-      console.log('Delete response:', response); // Debugging
+      console.log('Delete response:', response);
   
       if (!response.ok) {
         const errorData = await response.json();
@@ -239,6 +290,7 @@ const clearBookingData = () => {
       toast.error('Failed to delete booking. Please try again.');
     }
   };
+  
   const getShiftTiming = (slotId) => {
     if (slotId === null || slotId === undefined) {
       return 'Leave'; // Return "Leave" if slotId is null or undefined
@@ -283,7 +335,15 @@ const clearBookingData = () => {
 
       <div className="booking-container">
         <h1>Book Your Cab for Next Week</h1>
-        <h1 className="choose-tag">Welcome!</h1>
+        <h1 className="choose-tag">Welcome</h1>
+        
+        {isBookingClosed && !isBookingActive && (
+          <div className="booking-closed-message">
+            <p className="text-red-500 font-bold text-center my-4">
+              Booking for next week is now closed. Bookings reopen after the weekend.
+            </p>
+          </div>
+        )}
 
         <div className="week-view">
           {days.map((day, index) => (
@@ -294,7 +354,10 @@ const clearBookingData = () => {
               </div>
 
               <div className="time-slot-container">
-                <div className="time-slot-selector" onClick={() => !isBookingActive && toggleDropdown(day)}>
+                <div 
+                  className={`time-slot-selector ${(isBookingClosed || isBookingActive) ? 'disabled' : ''}`} 
+                  onClick={() => toggleDropdown(day)}
+                >
                   {selectedSlots[day] 
                     ? selectedSlots[day] === 'PTO' 
                       ? 'PTO' 
@@ -307,14 +370,14 @@ const clearBookingData = () => {
                   <div className="dropdown-menu">
                     {timeSlots.length > 0 ? (
                       timeSlots.map(slot => (
-                        <div key={slot.id} className="dropdown-item" onClick={() => !isBookingActive && handleSlotSelect(day, slot.id)}>
+                        <div key={slot.id} className="dropdown-item" onClick={() => handleSlotSelect(day, slot.id)}>
                           {slot.startTime} - {slot.endTime}
                         </div>
                       ))
                     ) : (
                       <div className="dropdown-item">No Shifts Available</div>
                     )}
-                    <div className="dropdown-item" onClick={() => !isBookingActive && handleSlotSelect(day, null, true)}>
+                    <div className="dropdown-item" onClick={() => handleSlotSelect(day, null, true)}>
                       PTO
                     </div>
                   </div>
@@ -324,8 +387,12 @@ const clearBookingData = () => {
           ))}
         </div>
 
-        <button className="submit-button" onClick={handleSubmit} disabled={loading || isBookingActive}>
-          {loading ? 'SUBMITTING...' : 'SUBMIT'}
+        <button 
+          className="submit-button" 
+          onClick={handleSubmit} 
+          disabled={loading || isBookingActive || isBookingClosed}
+        >
+          {loading ? 'SUBMITTING...' : isBookingClosed ? 'BOOKING CLOSED' : 'SUBMIT'}
         </button>
       </div>
 
