@@ -18,7 +18,7 @@ namespace ReactWithASP.Server.Data
         {
             _logger = logger;
         }
-
+        public DbSet<Admin> Admins { get; set; }
         public DbSet<Shift> Shifts { get; set; }
         public DbSet<CabBooking> CabBookings { get; set; }
         public DbSet<NodalPoint> NodalPoints { get; set; }
@@ -26,6 +26,7 @@ namespace ReactWithASP.Server.Data
         public DbSet<OtpDetails> OtpDetails { get; set; }
         public DbSet<TimeSlot> TimeSlots { get; set; }
         public DbSet<Booking> Bookings { get; set; }
+
 
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -66,7 +67,15 @@ namespace ReactWithASP.Server.Data
                 .HasOne(cb => cb.NodalPoint)
                 .WithMany()
                 .HasForeignKey(cb => cb.NodalPointId)
-                .OnDelete(DeleteBehavior.Restrict); 
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Admin>(entity =>
+            {
+                entity.HasKey(a => a.Id);
+                entity.Property(a => a.Email).IsRequired();
+                entity.Property(a => a.PasswordHash).IsRequired();
+                entity.Property(a => a.IsApproved).HasDefaultValue(true);
+            });
 
 
             modelBuilder.Entity<OtpDetails>()

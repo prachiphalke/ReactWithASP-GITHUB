@@ -13,11 +13,32 @@ const CabBookingPage = () => {
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [filteredBookings, setFilteredBookings] = useState([]);
+  const [weekDates, setWeekDates] = useState({}); // State to store the week's dates
   const navigate = useNavigate();
 
   useEffect(() => {
     fetchBookings();
+    calculateWeekDates(); // Calculate dates for the upcoming week
   }, []);
+
+  // Function to calculate the dates for the upcoming week
+  const calculateWeekDates = () => {
+    const currentDate = new Date();
+    const currentDay = currentDate.getDay();
+    const daysToNextMonday = currentDay === 0 ? 1 : 8 - currentDay; // Days until next Monday
+    const nextMonday = new Date(currentDate);
+    nextMonday.setDate(currentDate.getDate() + daysToNextMonday);
+
+    const dates = {
+      Monday: nextMonday.toISOString().split('T')[0],
+      Tuesday: new Date(nextMonday.setDate(nextMonday.getDate() + 1)).toISOString().split('T')[0],
+      Wednesday: new Date(nextMonday.setDate(nextMonday.getDate() + 1)).toISOString().split('T')[0],
+      Thursday: new Date(nextMonday.setDate(nextMonday.getDate() + 1)).toISOString().split('T')[0],
+      Friday: new Date(nextMonday.setDate(nextMonday.getDate() + 1)).toISOString().split('T')[0],
+    };
+
+    setWeekDates(dates);
+  };
 
   const fetchBookings = async () => {
     try {
@@ -97,7 +118,22 @@ const CabBookingPage = () => {
       alert("No bookings available to export.");
       return;
     }
-
+  
+    // Combine day and date with a line break for each column header
+    const headers = {
+      "Sr No": "Sr No",
+      "Name": "Name",
+      "Address": "Address",
+      "Nodal Point": "Nodal Point",
+      "Mobile Number": "Mobile Number",
+      "Monday": `Monday\n(${weekDates.Monday})`, // Add line break and date
+      "Tuesday": `Tuesday\n(${weekDates.Tuesday})`, // Add line break and date
+      "Wednesday": `Wednesday\n(${weekDates.Wednesday})`, // Add line break and date
+      "Thursday": `Thursday\n(${weekDates.Thursday})`, // Add line break and date
+      "Friday": `Friday\n(${weekDates.Friday})`, // Add line break and date
+    };
+  
+    // Map the bookings data with the updated headers
     const data = bookings.map((booking, index) => ({
       "Sr No": index + 1,
       "Name": booking.user,
@@ -110,8 +146,8 @@ const CabBookingPage = () => {
       "Thursday": booking.ThursdaySlot,
       "Friday": booking.FridaySlot,
     }));
-
-    const worksheet = XLSX.utils.json_to_sheet(data);
+    const worksheet = XLSX.utils.json_to_sheet(data, { header: Object.keys(headers) });
+    XLSX.utils.sheet_add_aoa(worksheet, [Object.values(headers)], { origin: "A1" });
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, "Bookings");
     XLSX.writeFile(workbook, "Bookings.xlsx");
@@ -155,20 +191,35 @@ const CabBookingPage = () => {
         ) : (
           <div className="booking-list-container">
             <table className="booking-list-table">
-              <thead>
-                <tr>
-                  <th>Sr No</th>
-                  <th>Name</th>
-                  <th>Address</th>
-                  <th>Nodal Point</th>
-                  <th>Mobile Number</th>
-                  <th>Monday</th>
-                  <th>Tuesday</th>
-                  <th>Wednesday</th>
-                  <th>Thursday</th>
-                  <th>Friday</th>
-                </tr>
-              </thead>
+            <thead>
+  <tr>
+    <th>Sr No</th>
+    <th>Name</th>
+    <th>Address</th>
+    <th>Nodal Point</th>
+    <th>Mobile Number</th>
+    <th>
+      Monday <br /> 
+      <span className="date-text">({weekDates.Monday})</span> 
+    </th>
+    <th>
+      Tuesday <br /> 
+      <span className="date-text">({weekDates.Tuesday})</span>
+    </th>
+    <th>
+      Wednesday <br /> 
+      <span className="date-text">({weekDates.Wednesday})</span> 
+    </th>
+    <th>
+      Thursday <br /> 
+      <span className="date-text">({weekDates.Thursday})</span> 
+    </th>
+    <th>
+      Friday <br /> 
+      <span className="date-text">({weekDates.Friday})</span>
+    </th>
+  </tr>
+</thead>
               <tbody>
                 {filteredBookings.length > 0 ? (
                   filteredBookings.map((booking, index) => (
