@@ -1,10 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
-import { TimePicker } from "@mui/x-date-pickers";
-import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
-import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
-import TextField from '@mui/material/TextField';
 import { useNavigate } from 'react-router-dom';
 import dayjs from 'dayjs';
 import '../assets/styles/AddShift.css';
@@ -13,8 +9,8 @@ import BizMoveLogo from "../assets/images/BizMoveLogo.png";
 const BASE_URL = 'http://localhost:5182';
 
 const AddShift = () => {
-    const [startTime, setStartTime] = useState(null);
-    const [endTime, setEndTime] = useState(null);
+    const [startTime, setStartTime] = useState({ hour: '12', minute: '00', period: 'AM' });
+    const [endTime, setEndTime] = useState({ hour: '12', minute: '00', period: 'AM' });
     const [timeSlots, setTimeSlots] = useState([]);
     const navigate = useNavigate();
 
@@ -38,14 +34,18 @@ const AddShift = () => {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        if (!startTime || !endTime) {
-            toast.error('Both start time and end time are required');
-            return;
-        }
+
+        // Convert the selected time to a format that can be parsed by the backend
+        const start = `${startTime.hour}:${startTime.minute} ${startTime.period}`;
+        const end = `${endTime.hour}:${endTime.minute} ${endTime.period}`;
+
+        // Convert to TimeSpan format (HH:mm:ss) for the backend
+        const startTimeSpan = dayjs(`01/01/2000 ${start}`).format("HH:mm:ss");
+        const endTimeSpan = dayjs(`01/01/2000 ${end}`).format("HH:mm:ss");
 
         const newSlot = {
-            startTime: dayjs(startTime).format("hh:mm"),
-            endTime: dayjs(endTime).format("hh:mm")
+            startTime: startTimeSpan,
+            endTime: endTimeSpan
         };
 
         try {
@@ -58,12 +58,13 @@ const AddShift = () => {
             if (response.ok) {
                 toast.success('Time slot added successfully!');
                 setTimeout(() => {
-                    setStartTime(null);
-                    setEndTime(null);
+                    setStartTime({ hour: '12', minute: '00', period: 'AM' });
+                    setEndTime({ hour: '12', minute: '00', period: 'AM' });
                     fetchTimeSlots();
                 }, 500);
             } else {
-                toast.error('Failed to add time slot');
+                const errorData = await response.json();
+                toast.error(errorData.message || 'Failed to add time slot');
             }
         } catch (error) {
             toast.error('Error adding time slot');
@@ -87,7 +88,42 @@ const AddShift = () => {
             toast.error('Error deleting time slot');
         }
     };
-    
+
+    const renderTimeDropdown = (time, setTime) => {
+        const hours = Array.from({ length: 12 }, (_, i) => (i + 1).toString().padStart(2, '0'));
+        const minutes = Array.from({ length: 60 }, (_, i) => i.toString().padStart(2, '0'));
+        const periods = ['AM', 'PM'];
+
+        return (
+            <div className="time-dropdown">
+                <select
+                    value={time.hour}
+                    onChange={(e) => setTime({ ...time, hour: e.target.value })}
+                >
+                    {hours.map((hour) => (
+                        <option key={hour} value={hour}>{hour}</option>
+                    ))}
+                </select>
+                <span>:</span>
+                <select
+                    value={time.minute}
+                    onChange={(e) => setTime({ ...time, minute: e.target.value })}
+                >
+                    {minutes.map((minute) => (
+                        <option key={minute} value={minute}>{minute}</option>
+                    ))}
+                </select>
+                <select
+                    value={time.period}
+                    onChange={(e) => setTime({ ...time, period: e.target.value })}
+                >
+                    {periods.map((period) => (
+                        <option key={period} value={period}>{period}</option>
+                    ))}
+                </select>
+            </div>
+        );
+    };
 
     return (
         <div className="add-slot-page">
@@ -108,30 +144,15 @@ const AddShift = () => {
                 <div className="add-slot-container">
                     <h3 className='slot-head'>Add New Time Slot</h3>
                     <form onSubmit={handleSubmit} className="add-slot-form">
+                      
                         <div className="form-group-slot">
-                            <label className='from-lbl'>Start Time:</label>
-                            <LocalizationProvider dateAdapter={AdapterDayjs}>
-                                <TimePicker
-                                    value={startTime}
-                                    onChange={setStartTime}
-                                    renderInput={(params) => <TextField {...params} />}
-                                    ampm={false}
-                                    required
-                                />
-                            </LocalizationProvider>
+                            <label className='from-lbl'>From:</label>
+                            {renderTimeDropdown(startTime, setStartTime)}
                         </div>
 
                         <div className="form-group-slot">
-                            <label className='to-lbl' >End Time:</label>
-                            <LocalizationProvider dateAdapter={AdapterDayjs}>
-                                <TimePicker
-                                    value={endTime}
-                                    onChange={setEndTime}
-                                    renderInput={(params) => <TextField {...params} />}
-                                    ampm={false}
-                                    required
-                                />
-                            </LocalizationProvider>
+                            <label className='to-lbl'>To:</label>
+                            {renderTimeDropdown(endTime, setEndTime)}
                         </div>
 
                         <button type="submit" className='submit-btn-slot'>Add</button>
