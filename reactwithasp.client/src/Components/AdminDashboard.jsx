@@ -9,7 +9,7 @@ import BizMoveLogo from "../assets/images/BizMoveLogo.png";
 const BASE_URL = 'http://localhost:5182';
 
 const AdminDashboard = () => {
-  const [value, setValue] = useState(0); // For tab selection
+  const [value, setValue] = useState(0);
   const [pendingUsers, setPendingUsers] = useState([]);
   const [approvedUsers, setApprovedUsers] = useState([]);
   const [rejectedUsers, setRejectedUsers] = useState([]);
@@ -17,6 +17,7 @@ const AdminDashboard = () => {
   const [errorMessage, setErrorMessage] = useState('');
   const [rejectionReason, setRejectionReason] = useState('');
   const [userIdToReject, setUserIdToReject] = useState(null);
+  const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -24,32 +25,53 @@ const AdminDashboard = () => {
     if (!isAdmin) {
       navigate('/login');
     } else {
-      const fetchUsers = async () => {
-        try {
-          const response = await fetch(`${BASE_URL}/api/Admin/get-all-users`);
-          const data = await response.json();
-          console.log('Fetched users:', data);
-          if (response.ok) {
-            setApprovedUsers(data.approvedUsers || []);
-            setPendingUsers(data.pendingUsers || []);
-            setRejectedUsers(data.rejectedUsers || []);
-          } else {
-            throw new Error(data.Message || 'Failed to fetch users.');
-          }
-        } catch (error) {
-          setErrorMessage(error.message || 'An error occurred while fetching users.');
-          console.error('Error fetching users:', error);
-        }
-      };
       fetchUsers();
     }
   }, [navigate]);
+
+  const fetchUsers = async () => {
+    try {
+      const response = await fetch(`${BASE_URL}/api/Admin/get-all-users`);
+      const data = await response.json();
+      if (response.ok) {
+        setApprovedUsers(data.approvedUsers || []);
+        setPendingUsers(data.pendingUsers || []);
+        setRejectedUsers(data.rejectedUsers || []);
+      } else {
+        throw new Error(data.Message || 'Failed to fetch users.');
+      }
+    } catch (error) {
+      setErrorMessage(error.message || 'An error occurred while fetching users.');
+      console.error('Error fetching users:', error);
+    }
+  };
 
   const handleChange = (event, newValue) => {
     setValue(newValue);
   };
 
   const approveUser = async (userId) => {
+    setIsLoading(true);
+    const userToMove = pendingUsers.find((user) => user.id === userId);
+    if (!userToMove) {
+      setIsLoading(false);
+      return;
+    }
+
+    // Optimistic UI update
+    setPendingUsers((prev) => prev.filter((user) => user.id !== userId));
+    setApprovedUsers((prev) => [...prev, { ...userToMove, status: 'Approved' }]);
+
+    // Show success toast immediately
+    toast.success('User approved successfully!', {
+      position: 'top-right',
+      autoClose: 3000,
+      hideProgressBar: false,
+      closeOnClick: true,
+      pauseOnHover: true,
+      draggable: true,
+    });
+
     try {
       const response = await fetch(`${BASE_URL}/api/Admin/approve-user`, {
         method: 'POST',
@@ -59,14 +81,25 @@ const AdminDashboard = () => {
         body: JSON.stringify({ userId: userId }),
       });
 
-      if (response.ok) {
-        toast.success('User approved successfully!', { position: 'top-right', autoClose: 1000 });
-        updateUserLists(userId, 'approve');
-      } else {
-        handleError('Failed to approve the user.');
+      if (!response.ok) {
+        throw new Error('Failed to approve the user.');
       }
     } catch (error) {
-      handleError('An error occurred while approving the user.');
+      // Revert UI changes on error
+      setPendingUsers((prev) => [...prev, userToMove]);
+      setApprovedUsers((prev) => prev.filter((user) => user.id !== userId));
+
+      // Show error toast
+      toast.error(error.message || 'An error occurred while approving the user.', {
+        position: 'top-right',
+        autoClose: 3000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+      });
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -75,6 +108,27 @@ const AdminDashboard = () => {
       toast.error('Please provide a rejection reason.', { position: 'top-right' });
       return;
     }
+
+    setIsLoading(true);
+    const userToMove = pendingUsers.find((user) => user.id === userId);
+    if (!userToMove) {
+      setIsLoading(false);
+      return;
+    }
+
+    // Optimistic UI update
+    setPendingUsers((prev) => prev.filter((user) => user.id !== userId));
+    setRejectedUsers((prev) => [...prev, userToMove]);
+
+    // Show success toast immediately
+    toast.info('User rejected successfully!', {
+      position: 'top-right',
+      autoClose: 3000,
+      hideProgressBar: false,
+      closeOnClick: true,
+      pauseOnHover: true,
+      draggable: true,
+    });
 
     try {
       const response = await fetch(`${BASE_URL}/api/Admin/reject-user`, {
@@ -88,32 +142,28 @@ const AdminDashboard = () => {
         }),
       });
 
-      if (response.ok) {
-        toast.info('User rejected successfully!', { position: 'top-right', autoClose: 1000 });
-        updateUserLists(userId, 'reject');
-        setRejectionReason('');
-        setUserIdToReject(null);
-      } else {
-        handleError('Failed to reject the user.');
+      if (!response.ok) {
+        throw new Error('Failed to reject the user.');
       }
-    } catch (error) {
-      handleError('An error occurred while rejecting the user.');
-    }
-  };
 
-  const updateUserLists = (userId, action) => {
-    if (action === 'approve') {
-      setPendingUsers((prev) => prev.filter((user) => user.id !== userId));
-      const userToMove = pendingUsers.find((user) => user.id === userId);
-      if (userToMove) {
-        setApprovedUsers((prev) => [...prev, { ...userToMove, status: 'Approved' }]);
-      }
-    } else if (action === 'reject') {
-      setPendingUsers((prev) => prev.filter((user) => user.id !== userId));
-      const userToMove = pendingUsers.find((user) => user.id === userId);
-      if (userToMove) {
-        setRejectedUsers((prev) => [...prev, userToMove]);
-      }
+      setRejectionReason('');
+      setUserIdToReject(null);
+    } catch (error) {
+      // Revert UI changes on error
+      setPendingUsers((prev) => [...prev, userToMove]);
+      setRejectedUsers((prev) => prev.filter((user) => user.id !== userId));
+
+      // Show error toast
+      toast.error(error.message || 'An error occurred while rejecting the user.', {
+        position: 'top-right',
+        autoClose: 3000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+      });
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -147,11 +197,6 @@ const AdminDashboard = () => {
     }
   };
 
-  const handleError = (message) => {
-    setErrorMessage(message);
-    toast.error(message, { position: 'top-right' });
-  };
-
   const handleLogout = () => {
     localStorage.removeItem('isAdmin');
     navigate('/login');
@@ -182,13 +227,20 @@ const AdminDashboard = () => {
                 <td>{user.nodalPoint}</td>
                 {approveAction && rejectAction && (
                   <td>
-                    <button onClick={() => approveAction(user.id)} className='approve-btn'>Approve</button>
+                    <button
+                      onClick={() => approveAction(user.id)}
+                      className='approve-btn'
+                      disabled={isLoading}
+                    >
+                      Approve
+                    </button>
                     <button
                       onClick={() => {
                         setUserIdToReject(user.id);
                         setRejectionReason('');
                       }}
                       className="reject-btn"
+                      disabled={isLoading}
                     >
                       Reject
                     </button>
@@ -205,7 +257,6 @@ const AdminDashboard = () => {
       </table>
     </div>
   );
-  
 
   return (
     <div className="admin-dashboard">
@@ -257,6 +308,7 @@ const AdminDashboard = () => {
             color="error"
             className="reject-submit-btn"
             fullWidth
+            disabled={isLoading}
           >
             Submit Rejection
           </Button>
