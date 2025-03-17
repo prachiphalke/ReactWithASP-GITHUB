@@ -105,7 +105,7 @@ namespace ReactWithASP.Server.Repositories.Implementation
         public async Task<BookingResponseDTO> GetBookingByUserId(Guid userId)
         {
             var booking = await _context.Bookings
-                .Where(b => b.UserId == userId.ToString()) 
+                .Where(b => b.UserId == userId.ToString())
                 .Select(b => new BookingResponseDTO
                 {
                     Id = b.Id,
@@ -118,6 +118,11 @@ namespace ReactWithASP.Server.Repositories.Implementation
                 b.ThursdaySlotId ?? 0,
                 b.FridaySlotId ?? 0
                     },
+                    MondaySlotId = b.MondaySlotId,
+                    TuesdaySlotId = b.TuesdaySlotId,
+                    WednesdaySlotId = b.WednesdaySlotId,
+                    ThursdaySlotId = b.ThursdaySlotId,
+                    FridaySlotId = b.FridaySlotId,
                     NodalPointId = Guid.Empty,
                     From = b.From,
                     To = b.To
