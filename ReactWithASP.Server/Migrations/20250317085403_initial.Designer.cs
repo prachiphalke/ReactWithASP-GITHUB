@@ -12,8 +12,8 @@ using ReactWithASP.Server.Data;
 namespace ReactWithASP.Server.Migrations
 {
     [DbContext(typeof(ReactWithASPDbContext))]
-    [Migration("20250312125711_initial1")]
-    partial class initial1
+    [Migration("20250317085403_initial")]
+    partial class initial
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -158,6 +158,32 @@ namespace ReactWithASP.Server.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("ReactWithASP.Server.Models.Admin", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsApproved")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Admins");
+                });
+
             modelBuilder.Entity("ReactWithASP.Server.Models.ApplicationUser", b =>
                 {
                     b.Property<string>("Id")
@@ -278,9 +304,6 @@ namespace ReactWithASP.Server.Migrations
 
                     b.Property<DateOnly>("From")
                         .HasColumnType("date");
-
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("bit");
 
                     b.Property<int?>("MondaySlotId")
                         .HasColumnType("int");
