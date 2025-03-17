@@ -6,6 +6,12 @@ namespace ReactWithASP.Server.DTOs
     {
         public int Id { get; set; }
         public string UserId { get; set; }
+
+        public List<int> SlotIds { get; set; }
+
+        public Guid NodalPointId { get; set; }
+
+
         public DateOnly From { get; set; }
         public DateOnly To { get; set; }
         public int? MondaySlotId { get; set; }

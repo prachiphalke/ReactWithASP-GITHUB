@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using ReactWithASP.Server.Data;
+using ReactWithASP.Server.DTOs;
 using ReactWithASP.Server.Models;
 using ReactWithASP.Server.Repositories.Interfaces;
 using System;
@@ -100,6 +101,32 @@ namespace ReactWithASP.Server.Repositories.Implementation
 
             return await _context.SaveChangesAsync() > 0;
         }
+
+        public async Task<BookingResponseDTO> GetBookingByUserId(Guid userId)
+        {
+            var booking = await _context.Bookings
+                .Where(b => b.UserId == userId.ToString()) 
+                .Select(b => new BookingResponseDTO
+                {
+                    Id = b.Id,
+                    UserId = b.UserId,
+                    SlotIds = new List<int>
+                    {
+                b.MondaySlotId ?? 0,
+                b.TuesdaySlotId ?? 0,
+                b.WednesdaySlotId ?? 0,
+                b.ThursdaySlotId ?? 0,
+                b.FridaySlotId ?? 0
+                    },
+                    NodalPointId = Guid.Empty,
+                    From = b.From,
+                    To = b.To
+                })
+                .FirstOrDefaultAsync();
+
+            return booking;
+        }
+
 
 
 

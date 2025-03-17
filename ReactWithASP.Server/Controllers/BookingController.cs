@@ -73,5 +73,16 @@ namespace ReactWithASP.Server.Controllers
                 return NotFound("Booking not found.");
             return Ok(new { message = "Booking deleted successfully." });
         }
+
+        [HttpGet("user/{userId}")]
+        public async Task<ActionResult<BookingResponseDTO>> GetBookingByUserId(Guid userId)
+        {
+            var result = await _mediator.Send(new GetBookingByUserIdQuery(userId));
+            if (result == null)
+                return NotFound("Booking not found for the user.");
+            return Ok(result);
+        }
+
+
     }
 }

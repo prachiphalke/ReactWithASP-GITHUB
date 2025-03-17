@@ -80,21 +80,22 @@ const BookingDashboard = () => {
         clearBookingData();
         return;
       }
-
+  
       console.log('Fetching booking from API for user:', userId);
       const response = await fetch(`${BASE_URL}/api/Booking/user/${userId}`);
-
+  
       if (!response.ok) {
         if (response.status === 404) {
+          console.log('No booking found for user:', userId);
           clearBookingData();
           return;
         }
         throw new Error(`Failed to fetch booking data: ${response.status}`);
       }
-
+  
       const data = await response.json();
       console.log('API returned booking data:', data);
-
+  
       if (Array.isArray(data)) {
         if (data.length > 0) {
           const mostRecentBooking = data[0];
@@ -199,25 +200,36 @@ const BookingDashboard = () => {
         return;
       }
       
+      // Ensure startDate is properly initialized
+      if (!startDate) {
+        calculateFutureWeekDates();
+        if (!startDate) {
+          toast.error('Failed to calculate booking dates. Please refresh the page.');
+          return;
+        }
+      }
+      
       const endDate = new Date(startDate);
       endDate.setDate(startDate.getDate() + 4);
 
+      // Make sure mondaySlotId through fridaySlotId are properly set
+      // Convert 'PTO' to null and ensure IDs are numbers or null
       const bookingData = {
         userId,
         from: startDate.toISOString().split('T')[0],
         to: endDate.toISOString().split('T')[0],
-        mondaySlotId: selectedSlots.MONDAY || null,
-        tuesdaySlotId: selectedSlots.TUESDAY || null,
-        wednesdaySlotId: selectedSlots.WEDNESDAY || null,
-        thursdaySlotId: selectedSlots.THURSDAY || null,
-        fridaySlotId: selectedSlots.FRIDAY || null,
+        mondaySlotId: selectedSlots.MONDAY === 'PTO' ? null : selectedSlots.MONDAY || null,
+        tuesdaySlotId: selectedSlots.TUESDAY === 'PTO' ? null : selectedSlots.TUESDAY || null,
+        wednesdaySlotId: selectedSlots.WEDNESDAY === 'PTO' ? null : selectedSlots.WEDNESDAY || null,
+        thursdaySlotId: selectedSlots.THURSDAY === 'PTO' ? null : selectedSlots.THURSDAY || null,
+        fridaySlotId: selectedSlots.FRIDAY === 'PTO' ? null : selectedSlots.FRIDAY || null,
       };
 
       setBookingDetails(bookingData);
       setShowConfirmation(true);
     } catch (error) {
-      console.error('Error submitting booking:', error);
-      toast.error('Failed to submit booking. Please try again.');
+      console.error('Error preparing booking:', error);
+      toast.error('Failed to prepare booking. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -229,25 +241,56 @@ const BookingDashboard = () => {
       setShowConfirmation(false);
       return;
     }
-    
+  
+    // Ensure all values in bookingDetails are properly formatted
+    const formattedBookingDetails = {
+      ...bookingDetails,
+      mondaySlotId: bookingDetails.mondaySlotId === 'PTO' ? null : 
+                  (bookingDetails.mondaySlotId ? parseInt(bookingDetails.mondaySlotId) : null),
+      tuesdaySlotId: bookingDetails.tuesdaySlotId === 'PTO' ? null : 
+                   (bookingDetails.tuesdaySlotId ? parseInt(bookingDetails.tuesdaySlotId) : null),
+      wednesdaySlotId: bookingDetails.wednesdaySlotId === 'PTO' ? null : 
+                     (bookingDetails.wednesdaySlotId ? parseInt(bookingDetails.wednesdaySlotId) : null),
+      thursdaySlotId: bookingDetails.thursdaySlotId === 'PTO' ? null : 
+                    (bookingDetails.thursdaySlotId ? parseInt(bookingDetails.thursdaySlotId) : null),
+      fridaySlotId: bookingDetails.fridaySlotId === 'PTO' ? null : 
+                  (bookingDetails.fridaySlotId ? parseInt(bookingDetails.fridaySlotId) : null),
+    };
+  
+    console.log('Submitting Booking Details:', formattedBookingDetails);
+  
     try {
+      setLoading(true);
       const response = await fetch(`${BASE_URL}/api/Booking`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(bookingDetails),
+        body: JSON.stringify(formattedBookingDetails),
       });
   
       if (!response.ok) {
         const errorData = await response.json();
-        throw new Error(errorData.message || 'Failed to submit booking');
+        console.error('Backend Error:', errorData);
+        
+        // Better error handling based on error response
+        let errorMessage = 'Failed to submit booking';
+        if (errorData.errors) {
+          // Extract validation errors
+          const validationErrors = Object.values(errorData.errors).flat();
+          if (validationErrors.length > 0) {
+            errorMessage = validationErrors.join(', ');
+          }
+        } else if (errorData.title) {
+          errorMessage = errorData.title;
+        } else if (errorData.message) {
+          errorMessage = errorData.message;
+        }
+        
+        throw new Error(errorMessage);
       }
-      
+  
       const result = await response.json();
       toast.success('Booking confirmed successfully!');
-      
-      // Save booking data to localStorage
       localStorage.setItem('bookingData', JSON.stringify(result));
-      
       setConfirmedBooking(result);
       setSelectedSlots({});
       setShowConfirmation(false);
@@ -255,27 +298,38 @@ const BookingDashboard = () => {
     } catch (error) {
       console.error('Error confirming booking:', error);
       toast.error(error.message || 'Failed to confirm booking. Please try again.');
+    } finally {
+      setLoading(false);
+      setShowConfirmation(false);
     }
   };
-
+  
   const handleCancel = () => {
     setShowConfirmation(false);
   };
 
   const handleDeleteBooking = async (bookingId) => {
     try {
+      setLoading(true);
       console.log('Attempting to delete booking with ID:', bookingId);
       const response = await fetch(`${BASE_URL}/api/Booking/${bookingId}`, {
         method: 'DELETE',
-        headers: { 'accept': '*/*' },
+        headers: { 'Accept': '*/*', 'Content-Type': 'application/json' },
       });
   
-      console.log('Delete response:', response);
+      console.log('Delete response status:', response.status);
   
       if (!response.ok) {
-        const errorData = await response.json();
-        console.error('Failed to delete booking:', errorData);
-        throw new Error(errorData.message || 'Failed to delete booking');
+        let errorMessage = 'Failed to delete booking';
+        try {
+          const errorData = await response.json();
+          console.error('Delete error response:', errorData);
+          errorMessage = errorData.message || errorData.title || errorMessage;
+        } catch (e) {
+          // If response is not JSON, use status text
+          errorMessage = response.statusText || errorMessage;
+        }
+        throw new Error(errorMessage);
       }
   
       toast.success('Booking deleted successfully!');
@@ -287,7 +341,9 @@ const BookingDashboard = () => {
       setIsBookingActive(false);
     } catch (error) {
       console.error('Error deleting booking:', error);
-      toast.error('Failed to delete booking. Please try again.');
+      toast.error(error.message || 'Failed to delete booking. Please try again.');
+    } finally {
+      setLoading(false);
     }
   };
   
@@ -307,6 +363,7 @@ const BookingDashboard = () => {
   const handleLogout = () => {
     localStorage.removeItem('userId');      
     localStorage.removeItem('userName');   
+    localStorage.removeItem('bookingData');
     navigate('/');                         
   };
 
