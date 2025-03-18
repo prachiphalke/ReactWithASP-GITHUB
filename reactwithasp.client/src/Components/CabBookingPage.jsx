@@ -20,46 +20,46 @@ const CabBookingPage = () => {
   const navigate = useNavigate()
 
   useEffect(() => {
-    const dates = calculateWeekDates() // Calculate dates for the current week
-    setCurrentWeekStart(dates.Monday)
-    fetchBookings()
-  }, [])
+    const dates = calculateWeekDates(); // Calculate dates for the next week
+    setCurrentWeekStart(dates.Monday);
+    fetchBookings();
+  }, []);
 
   // Function to calculate the dates for the current week (not next week)
   const calculateWeekDates = () => {
-    const currentDate = new Date()
-    const currentDay = currentDate.getDay() // 0 is Sunday, 1 is Monday, etc.
-
-    // Calculate the date of the current week's Monday
-    const mondayOffset = currentDay === 0 ? -6 : 1 - currentDay // If today is Sunday, go back 6 days, otherwise go back to Monday
-    const currentMonday = new Date(currentDate)
-    currentMonday.setDate(currentDate.getDate() + mondayOffset)
-
+    const currentDate = new Date();
+    const currentDay = currentDate.getDay(); // 0 is Sunday, 1 is Monday, etc.
+  
+    // Calculate the date of the next week's Monday
+    const mondayOffset = currentDay === 0 ? 1 : 8 - currentDay; // If today is Sunday, next Monday is 1 day ahead; otherwise, calculate days to next Monday
+    const nextMonday = new Date(currentDate);
+    nextMonday.setDate(currentDate.getDate() + mondayOffset);
+  
     // Format dates as YYYY-MM-DD
-    const formatDate = (date) => date.toISOString().split("T")[0]
-
-    // Calculate all weekdays for the current week
-    const monday = new Date(currentMonday)
-    const tuesday = new Date(currentMonday)
-    tuesday.setDate(monday.getDate() + 1)
-    const wednesday = new Date(currentMonday)
-    wednesday.setDate(monday.getDate() + 2)
-    const thursday = new Date(currentMonday)
-    thursday.setDate(monday.getDate() + 3)
-    const friday = new Date(currentMonday)
-    friday.setDate(monday.getDate() + 4)
-
+    const formatDate = (date) => date.toISOString().split("T")[0];
+  
+    // Calculate all weekdays for the next week
+    const monday = new Date(nextMonday);
+    const tuesday = new Date(nextMonday);
+    tuesday.setDate(monday.getDate() + 1);
+    const wednesday = new Date(nextMonday);
+    wednesday.setDate(monday.getDate() + 2);
+    const thursday = new Date(nextMonday);
+    thursday.setDate(monday.getDate() + 3);
+    const friday = new Date(nextMonday);
+    friday.setDate(monday.getDate() + 4);
+  
     const dates = {
       Monday: formatDate(monday),
       Tuesday: formatDate(tuesday),
       Wednesday: formatDate(wednesday),
       Thursday: formatDate(thursday),
       Friday: formatDate(friday),
-    }
-
-    setWeekDates(dates)
-    return dates
-  }
+    };
+  
+    setWeekDates(dates);
+    return dates;
+  };
 
   const fetchBookings = async () => {
     try {
@@ -126,30 +126,13 @@ const CabBookingPage = () => {
 
   // Function to filter bookings to only show current week's data
   const filterCurrentWeekBookings = (allBookings) => {
-    // Get the current week's Monday date
-    const dates = weekDates
-    const mondayDate = dates.Monday
-
-    if (!mondayDate) return allBookings // Safety check
-
-    // Filter bookings that were created/updated for the current week
-    // This is a frontend filter since we're not modifying the backend
+    const dates = weekDates;
+    const mondayDate = dates.Monday;
+  
+    if (!mondayDate) return allBookings; // Safety check
+  
     return allBookings.filter((booking) => {
-      // Check if the booking has data for the current week
-      // We'll consider a booking relevant for this week if it has any shifts set for this week
-      // or if it was created/updated recently
-
-      // Check if booking was created/updated recently (within last 7 days)
-      const bookingDate = new Date(booking.createdAt)
-      const currentDate = new Date()
-      const daysDifference = Math.floor((currentDate - bookingDate) / (1000 * 60 * 60 * 24))
-
-      // If booking was created/updated within the last 7 days, include it
-      if (daysDifference <= 7) return true
-
-      // Check if booking has any shifts set for the current week
-      // This is a simplified check - in a real implementation, you might want to check
-      // if the shifts correspond to the current week's dates
+      // Check if the booking has shifts set for the next week
       if (
         booking.mondaySlotId ||
         booking.tuesdaySlotId ||
@@ -157,13 +140,12 @@ const CabBookingPage = () => {
         booking.thursdaySlotId ||
         booking.fridaySlotId
       ) {
-        return true
+        return true;
       }
-
-      // If none of the above conditions are met, don't include this booking
-      return false
-    })
-  }
+  
+      return false;
+    });
+  };
 
   const handleSearch = (event) => {
     event.preventDefault()
