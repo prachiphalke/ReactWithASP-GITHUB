@@ -15,30 +15,26 @@ const CabBookingPage = () => {
   const [loading, setLoading] = useState(true)
   const [searchTerm, setSearchTerm] = useState("")
   const [filteredBookings, setFilteredBookings] = useState([])
-  const [weekDates, setWeekDates] = useState({}) // State to store the week's dates
-  const [currentWeekStart, setCurrentWeekStart] = useState(null) // Track current week start date
+  const [weekDates, setWeekDates] = useState({}) 
+  const [currentWeekStart, setCurrentWeekStart] = useState(null)
   const navigate = useNavigate()
 
   useEffect(() => {
-    const dates = calculateWeekDates(); // Calculate dates for the next week
+    const dates = calculateWeekDates(); 
     setCurrentWeekStart(dates.Monday);
     fetchBookings();
   }, []);
 
-  // Function to calculate the dates for the current week (not next week)
   const calculateWeekDates = () => {
     const currentDate = new Date();
-    const currentDay = currentDate.getDay(); // 0 is Sunday, 1 is Monday, etc.
+    const currentDay = currentDate.getDay(); 
   
-    // Calculate the date of the next week's Monday
-    const mondayOffset = currentDay === 0 ? 1 : 8 - currentDay; // If today is Sunday, next Monday is 1 day ahead; otherwise, calculate days to next Monday
+    const mondayOffset = currentDay === 0 ? 1 : 8 - currentDay;
     const nextMonday = new Date(currentDate);
     nextMonday.setDate(currentDate.getDate() + mondayOffset);
-  
-    // Format dates as YYYY-MM-DD
+
     const formatDate = (date) => date.toISOString().split("T")[0];
-  
-    // Calculate all weekdays for the next week
+ 
     const monday = new Date(nextMonday);
     const tuesday = new Date(nextMonday);
     tuesday.setDate(monday.getDate() + 1);
@@ -65,7 +61,6 @@ const CabBookingPage = () => {
     try {
       setLoading(true)
 
-      // Fetch bookings and timeslots in parallel
       const [bookingResponse, timeslotResponse] = await Promise.all([
         fetch(`${BASE_URL}/api/Booking`),
         fetch(`${BASE_URL}/api/timeslot`),
@@ -80,20 +75,17 @@ const CabBookingPage = () => {
       console.log("Fetched bookings:", bookingData)
       console.log("Fetched timeslots:", timeslotData)
 
-      // Create a mapping of timeslot ID -> shift time string
       const timeslotMap = timeslotData.reduce((acc, slot) => {
         acc[slot.id] = `${slot.startTime} - ${slot.endTime}`
         return acc
       }, {})
 
-      // Fetch user details for each booking and map shift IDs to their corresponding times
       const bookingsWithUserDetails = await Promise.all(
         bookingData.map(async (booking) => {
           const userResponse = await fetch(`${BASE_URL}/api/Users/${booking.userId}`)
           if (!userResponse.ok) throw new Error("Failed to fetch user details")
           const userData = await userResponse.json()
 
-          // Add a createdAt timestamp if it doesn't exist (for filtering)
           const bookingWithTimestamp = {
             ...booking,
             createdAt: booking.createdAt || new Date().toISOString(),
@@ -112,7 +104,6 @@ const CabBookingPage = () => {
         }),
       )
 
-      // Filter bookings to only show current week's data
       const currentWeekBookings = filterCurrentWeekBookings(bookingsWithUserDetails)
 
       setBookings(currentWeekBookings)
@@ -124,15 +115,14 @@ const CabBookingPage = () => {
     }
   }
 
-  // Function to filter bookings to only show current week's data
   const filterCurrentWeekBookings = (allBookings) => {
     const dates = weekDates;
     const mondayDate = dates.Monday;
   
-    if (!mondayDate) return allBookings; // Safety check
+    if (!mondayDate) return allBookings;
   
     return allBookings.filter((booking) => {
-      // Check if the booking has shifts set for the next week
+    
       if (
         booking.mondaySlotId ||
         booking.tuesdaySlotId ||
@@ -161,25 +151,24 @@ const CabBookingPage = () => {
 
   const handleExport = () => {
     if (bookings.length === 0) {
-      alert("No bookings available to export.")
-      return
+      alert("No bookings available to export.");
+      return;
     }
-
-    // Combine day and date with a line break for each column header
+  
     const headers = {
       "Sr No": "Sr No",
       Name: "Name",
       Address: "Address",
       "Nodal Point": "Nodal Point",
       "Mobile Number": "Mobile Number",
-      Monday: `Monday\n(${weekDates.Monday})`, // Add line break and date
-      Tuesday: `Tuesday\n(${weekDates.Tuesday})`, // Add line break and date
-      Wednesday: `Wednesday\n(${weekDates.Wednesday})`, // Add line break and date
-      Thursday: `Thursday\n(${weekDates.Thursday})`, // Add line break and date
-      Friday: `Friday\n(${weekDates.Friday})`, // Add line break and date
-    }
-
-    // Map the bookings data with the updated headers - only current week data
+      Monday: `Monday\n(${weekDates.Monday})`, 
+      Tuesday: `Tuesday\n(${weekDates.Tuesday})`, 
+      Wednesday: `Wednesday\n(${weekDates.Wednesday})`, 
+      Thursday: `Thursday\n(${weekDates.Thursday})`, 
+      Friday: `Friday\n(${weekDates.Friday})`, 
+    };
+  
+    
     const data = bookings.map((booking, index) => ({
       "Sr No": index + 1,
       Name: booking.user,
@@ -191,17 +180,29 @@ const CabBookingPage = () => {
       Wednesday: booking.WednesdaySlot,
       Thursday: booking.ThursdaySlot,
       Friday: booking.FridaySlot,
-    }))
-
-    const worksheet = XLSX.utils.json_to_sheet(data, { header: Object.keys(headers) })
-    XLSX.utils.sheet_add_aoa(worksheet, [Object.values(headers)], { origin: "A1" })
-    const workbook = XLSX.utils.book_new()
-    XLSX.utils.book_append_sheet(workbook, worksheet, "Current Week Bookings")
-
-    // Include current week in the filename
-    const filename = `Bookings_${weekDates.Monday}_to_${weekDates.Friday}.xlsx`
-    XLSX.writeFile(workbook, filename)
-  }
+    }));
+  
+    const worksheet = XLSX.utils.json_to_sheet(data, { header: Object.keys(headers) });
+    XLSX.utils.sheet_add_aoa(worksheet, [Object.values(headers)], { origin: "A1" });
+  
+    
+    const columnWidths = Object.keys(headers).map((key) => {
+      const maxLength = Math.max(
+        ...data.map((row) => String(row[key]).length), 
+        key.length 
+      );
+      return { wch: maxLength + 2 }; 
+    });
+  
+   
+    worksheet["!cols"] = columnWidths;
+  
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Current Week Bookings");
+  
+    const filename = `Bookings_${weekDates.Monday}_to_${weekDates.Friday}.xlsx`;
+    XLSX.writeFile(workbook, filename);
+  };
 
   return (
     <div className="cab-booking-page">
