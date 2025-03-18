@@ -95,16 +95,16 @@ namespace ReactWithASP.Server.Services
             try
             {
                 using var mail = new MailMessage();
-                mail.From = new MailAddress("prachi.intern092024@gmail.com");
+                mail.From = new MailAddress("srv_bizmoveeversana@eversana.com");
                 mail.To.Add(to);
-                mail.Subject = "Your OTP Code";
+                mail.Subject = "Your BizMove OTP for Secure Access";
                 mail.Body = $"Your OTP Code is {otp}. It is valid for {OtpExpiryMinutes} minutes.";
                 mail.IsBodyHtml = true;
 
-                using var smtp = new SmtpClient("smtp.gmail.com")
+                using var smtp = new SmtpClient("smtp.office365.com")
                 {
                     Port = 587,
-                    Credentials = new System.Net.NetworkCredential("prachi.intern092024@gmail.com", "kwrm uybt lgjo eusb"),
+                    Credentials = new System.Net.NetworkCredential("srv_bizmoveeversana@eversana.com", "^iUwT4NC1bgGt0b2rKZA"),
                     EnableSsl = true
                 };
 
