@@ -61,17 +61,17 @@ namespace ReactWithASP.Server.CQRS.Commands.UserCommands
 
             try
             {
-                var smtpClient = new SmtpClient("smtp.gmail.com")
+                var smtpClient = new SmtpClient("smtp.office365.com")
                 {
                     Port = 587,
-                    Credentials = new NetworkCredential("prachi.intern092024@gmail.com", "kwrm uybt lgjo eusb"),
+                    Credentials = new NetworkCredential("srv_bizmoveeversana@eversana.com", "^iUwT4NC1bgGt0b2rKZA"),
                     EnableSsl = true
                 };
 
                 var mailMessage = new MailMessage
                 {
-                    From = new MailAddress("prachi.intern092024@gmail.com"),
-                    Subject = "Your OTP Code",
+                    From = new MailAddress("srv_bizmoveeversana@eversana.com"),
+                    Subject = "Your BizMove OTP for Secure Access",
                     Body = $"Your OTP code is {otpCode}. It is valid for 5 minutes.",
                     IsBodyHtml = true
                 };

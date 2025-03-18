@@ -12,10 +12,10 @@ namespace ReactWithASP.Server.Services
 
     public class EmailSender : IEmailSender
     {
-        private readonly string _smtpServer = "smtp.gmail.com";
+        private readonly string _smtpServer = "smtp.office365.com";
         private readonly int _smtpPort = 587;
-        private readonly string _senderEmail = "prachi.intern092024@gmail.com";
-        private readonly string _senderPassword = "kwrm uybt lgjo eusb";
+        private readonly string _senderEmail = "srv_bizmoveeversana@eversana.com";
+        private readonly string _senderPassword = "^iUwT4NC1bgGt0b2rKZA";
 
         public async Task SendEmailAsync(string recipientEmail, string subject, string body)
         {
