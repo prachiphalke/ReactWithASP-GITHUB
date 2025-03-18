@@ -28,11 +28,7 @@ const BookingDashboard = () => {
     fetchUserName();
     checkBookingDeadline();
     fetchUserBookingData();
-
-    // Set up an interval to check the booking deadline every minute
     const deadlineInterval = setInterval(checkBookingDeadline, 60000);
-
-    // Cleanup the interval when component unmounts
     return () => clearInterval(deadlineInterval);
   }, []);
 
@@ -41,19 +37,20 @@ const BookingDashboard = () => {
     const currentDay = now.getDay(); // 0 = Sunday, 5 = Friday, 6 = Saturday
     const currentHour = now.getHours();
     const currentMinutes = now.getMinutes();
-
+  
     // Check if it's weekend (Saturday or Sunday)
     if (currentDay === 6 || currentDay === 0) {
       setIsBookingClosed(true);
       return;
     }
-
-    // Check if it's Friday after 11:55 PM
-    if (currentDay === 5 && (currentHour >= 23 && currentMinutes >= 55)) {
+  
+    // Check if it's Friday after 6:55 PM
+    if (currentDay === 5 && (currentHour >= 18 && currentMinutes >= 55)) {
       setIsBookingClosed(true);
       return;
     }
-
+  
+    // If it's not Friday after 6:55 PM or a weekend, allow booking
     setIsBookingClosed(false);
   };
 
@@ -117,6 +114,19 @@ const BookingDashboard = () => {
     setConfirmedBooking(null);
     setIsBookingActive(false);
   };
+  const getMonthName = (date) => {
+    return date.toLocaleString('default', { month: 'long' }); // Returns full month name (e.g., "March")
+  };
+
+  const getDayInfo = (dayIndex) => {
+    if (!startDate) return { date: '', month: '' };
+    const date = new Date(startDate);
+    date.setDate(startDate.getDate() + dayIndex);
+    return {
+      date: date.getDate(),
+      month: getMonthName(date),
+    };
+  };
 
   const fetchTimeSlots = async () => {
     try {
@@ -148,6 +158,7 @@ const BookingDashboard = () => {
 
   const fetchUserName = () => {
     const name = localStorage.getItem('userName');
+    console.log('Retrieved username from localStorage:', name); // Debugging
     if (name) {
       setUserName(name);
     } else {
@@ -387,7 +398,7 @@ const BookingDashboard = () => {
 
       <div className="booking-container">
         <h1>Book Your Cab for Next Week</h1>
-        <h1 className="choose-tag">Welcome</h1>
+        <h1 className="choose-tag">Welcome!</h1>
 
         {isBookingClosed && !isBookingActive && (
           <div className="booking-closed-message">
@@ -397,47 +408,51 @@ const BookingDashboard = () => {
           </div>
         )}
 
-        <div className="week-view">
-          {days.map((day, index) => (
-            <div key={day} className="day-column">
-              <div className="day-card">
-                <div className="day-number">{getDayNumber(index)}</div>
-                <div className="day-name">{day}</div>
-              </div>
+<div className="week-view">
+  {days.map((day, index) => {
+    const dayInfo = getDayInfo(index); // Get date and month info
+    return (
+      <div key={day} className="day-column">
+        <div className="day-card">
+          <div className="month-name">{dayInfo.month}</div> {/* Display month name */}
+          <div className="day-number">{dayInfo.date}</div> {/* Display date */}
+          <div className="day-name">{day}</div> {/* Display day name */}
+        </div>
 
-              <div className="time-slot-container">
-                <div
-                  className={`time-slot-selector ${(isBookingClosed || isBookingActive) ? 'disabled' : ''}`}
-                  onClick={() => toggleDropdown(day)}
-                >
-                  {selectedSlots[day]
-                    ? selectedSlots[day] === 'PTO'
-                      ? 'PTO'
-                      : `${timeSlots.find(slot => slot.id === selectedSlots[day])?.startTime} - ${timeSlots.find(slot => slot.id === selectedSlots[day])?.endTime}`
-                    : 'Select Shift'}
-                  <span className="dropdown-icon">▼</span>
-                </div>
+        <div className="time-slot-container">
+          <div
+            className={`time-slot-selector ${(isBookingClosed || isBookingActive) ? 'disabled' : ''}`}
+            onClick={() => toggleDropdown(day)}
+          >
+            {selectedSlots[day]
+              ? selectedSlots[day] === 'PTO'
+                ? 'PTO'
+                : `${timeSlots.find(slot => slot.id === selectedSlots[day])?.startTime} - ${timeSlots.find(slot => slot.id === selectedSlots[day])?.endTime}`
+              : 'Select Shift'}
+            <span className="dropdown-icon">▼</span>
+          </div>
 
-                {showDropdown === day && (
-                  <div className="dropdown-menu">
-                    {timeSlots.length > 0 ? (
-                      timeSlots.map(slot => (
-                        <div key={slot.id} className="dropdown-item" onClick={() => handleSlotSelect(day, slot.id)}>
-                          {slot.startTime} - {slot.endTime}
-                        </div>
-                      ))
-                    ) : (
-                      <div className="dropdown-item">No Shifts Available</div>
-                    )}
-                    <div className="dropdown-item" onClick={() => handleSlotSelect(day, null, true)}>
-                      PTO
-                    </div>
+          {showDropdown === day && (
+            <div className="dropdown-menu">
+              {timeSlots.length > 0 ? (
+                timeSlots.map(slot => (
+                  <div key={slot.id} className="dropdown-item" onClick={() => handleSlotSelect(day, slot.id)}>
+                    {slot.startTime} - {slot.endTime}
                   </div>
-                )}
+                ))
+              ) : (
+                <div className="dropdown-item">No Shifts Available</div>
+              )}
+              <div className="dropdown-item" onClick={() => handleSlotSelect(day, null, true)}>
+                PTO
               </div>
             </div>
-          ))}
+          )}
         </div>
+      </div>
+    );
+  })}
+</div>
 
         <button
           className="submit-button"

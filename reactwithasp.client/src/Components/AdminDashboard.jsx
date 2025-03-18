@@ -18,6 +18,7 @@ const AdminDashboard = () => {
   const [rejectionReason, setRejectionReason] = useState('');
   const [userIdToReject, setUserIdToReject] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [processingUsers, setProcessingUsers] = useState(new Set()); // Track users being processed
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -48,20 +49,32 @@ const AdminDashboard = () => {
 
   const handleChange = (event, newValue) => {
     setValue(newValue);
+    // Reset search when changing tabs
+    setSearchTerm('');
+    fetchUsers(); // Refresh the data when changing tabs
   };
 
   const approveUser = async (userId) => {
-    setIsLoading(true);
+    // Skip if this user is already being processed
+    if (processingUsers.has(userId)) return;
+    
+    // Add user to processing set
+    setProcessingUsers(prev => new Set(prev).add(userId));
+    
     const userToMove = pendingUsers.find((user) => user.id === userId);
     if (!userToMove) {
-      setIsLoading(false);
+      setProcessingUsers(prev => {
+        const newSet = new Set(prev);
+        newSet.delete(userId);
+        return newSet;
+      });
       return;
     }
-
-    // Optimistic UI update
-    setPendingUsers((prev) => prev.filter((user) => user.id !== userId));
-    setApprovedUsers((prev) => [...prev, { ...userToMove, status: 'Approved' }]);
-
+  
+    // Update UI immediately
+    setPendingUsers(prev => prev.filter(user => user.id !== userId));
+    setApprovedUsers(prev => [...prev, { ...userToMove, status: 'Approved' }]);
+  
     // Show success toast immediately
     toast.success('User approved successfully!', {
       position: 'top-right',
@@ -71,7 +84,7 @@ const AdminDashboard = () => {
       pauseOnHover: true,
       draggable: true,
     });
-
+  
     try {
       const response = await fetch(`${BASE_URL}/api/Admin/approve-user`, {
         method: 'POST',
@@ -80,26 +93,30 @@ const AdminDashboard = () => {
         },
         body: JSON.stringify({ userId: userId }),
       });
-
+  
       if (!response.ok) {
         throw new Error('Failed to approve the user.');
       }
+      
+      // No need to call fetchUsers() here - we've already updated our state
     } catch (error) {
+      console.error('Error approving user:', error);
+      
       // Revert UI changes on error
-      setPendingUsers((prev) => [...prev, userToMove]);
-      setApprovedUsers((prev) => prev.filter((user) => user.id !== userId));
-
-      // Show error toast
+      setPendingUsers(prev => [...prev, userToMove]);
+      setApprovedUsers(prev => prev.filter(user => user.id !== userId));
+  
       toast.error(error.message || 'An error occurred while approving the user.', {
         position: 'top-right',
         autoClose: 3000,
-        hideProgressBar: false,
-        closeOnClick: true,
-        pauseOnHover: true,
-        draggable: true,
       });
     } finally {
-      setIsLoading(false);
+      // Remove user from processing set
+      setProcessingUsers(prev => {
+        const newSet = new Set(prev);
+        newSet.delete(userId);
+        return newSet;
+      });
     }
   };
 
@@ -108,18 +125,31 @@ const AdminDashboard = () => {
       toast.error('Please provide a rejection reason.', { position: 'top-right' });
       return;
     }
-
-    setIsLoading(true);
+    
+    // Skip if this user is already being processed
+    if (processingUsers.has(userId)) return;
+    
+    // Add user to processing set
+    setProcessingUsers(prev => new Set(prev).add(userId));
+    
     const userToMove = pendingUsers.find((user) => user.id === userId);
     if (!userToMove) {
-      setIsLoading(false);
+      setProcessingUsers(prev => {
+        const newSet = new Set(prev);
+        newSet.delete(userId);
+        return newSet;
+      });
       return;
     }
-
-    // Optimistic UI update
-    setPendingUsers((prev) => prev.filter((user) => user.id !== userId));
-    setRejectedUsers((prev) => [...prev, userToMove]);
-
+  
+    // Update UI immediately
+    setPendingUsers(prev => prev.filter(user => user.id !== userId));
+    setRejectedUsers(prev => [...prev, { ...userToMove, rejectionReason }]);
+    
+    // Clear the rejection form
+    setRejectionReason('');
+    setUserIdToReject(null);
+  
     // Show success toast immediately
     toast.info('User rejected successfully!', {
       position: 'top-right',
@@ -129,7 +159,7 @@ const AdminDashboard = () => {
       pauseOnHover: true,
       draggable: true,
     });
-
+  
     try {
       const response = await fetch(`${BASE_URL}/api/Admin/reject-user`, {
         method: 'POST',
@@ -141,60 +171,67 @@ const AdminDashboard = () => {
           reason: rejectionReason,
         }),
       });
-
+  
       if (!response.ok) {
         throw new Error('Failed to reject the user.');
       }
-
-      setRejectionReason('');
-      setUserIdToReject(null);
+      
+      // No need to call fetchUsers() here - we've already updated our state
     } catch (error) {
+      console.error('Error rejecting user:', error);
+      
       // Revert UI changes on error
-      setPendingUsers((prev) => [...prev, userToMove]);
-      setRejectedUsers((prev) => prev.filter((user) => user.id !== userId));
-
-      // Show error toast
+      setPendingUsers(prev => [...prev, userToMove]);
+      setRejectedUsers(prev => prev.filter(user => user.id !== userId));
+  
       toast.error(error.message || 'An error occurred while rejecting the user.', {
         position: 'top-right',
         autoClose: 3000,
-        hideProgressBar: false,
-        closeOnClick: true,
-        pauseOnHover: true,
-        draggable: true,
       });
     } finally {
-      setIsLoading(false);
+      // Remove user from processing set
+      setProcessingUsers(prev => {
+        const newSet = new Set(prev);
+        newSet.delete(userId);
+        return newSet;
+      });
     }
   };
 
   const handleSearch = (e) => {
     e.preventDefault();
-    const searchQuery = searchTerm.toLowerCase();
-    setSearchTerm(searchQuery);
+    // Fetch fresh data before searching
+    fetchUsers().then(() => {
+      const searchQuery = searchTerm.toLowerCase();
+      
+      if (value === 0) {
+        const filteredUsers = pendingUsers.filter((user) =>
+          user.name?.toLowerCase().includes(searchQuery) ||
+          user.mobileNumber?.toLowerCase().includes(searchQuery) ||
+          user.email?.toLowerCase().includes(searchQuery)
+        );
+        setPendingUsers(filteredUsers);
+      } else if (value === 1) {
+        const filteredUsers = approvedUsers.filter((user) =>
+          user.name?.toLowerCase().includes(searchQuery) ||
+          user.mobileNumber?.toLowerCase().includes(searchQuery) ||
+          user.email?.toLowerCase().includes(searchQuery)
+        );
+        setApprovedUsers(filteredUsers);
+      } else if (value === 2) {
+        const filteredUsers = rejectedUsers.filter((user) =>
+          user.name?.toLowerCase().includes(searchQuery) ||
+          user.mobileNumber?.toLowerCase().includes(searchQuery) ||
+          user.email?.toLowerCase().includes(searchQuery)
+        );
+        setRejectedUsers(filteredUsers);
+      }
+    });
+  };
 
-    let filteredUsers = [];
-    if (value === 0) {
-      filteredUsers = pendingUsers.filter((user) =>
-        user.name.toLowerCase().includes(searchQuery) ||
-        user.mobileNumber?.toLowerCase().includes(searchQuery) ||
-        user.email.toLowerCase().includes(searchQuery)
-      );
-      setPendingUsers(filteredUsers);
-    } else if (value === 1) {
-      filteredUsers = approvedUsers.filter((user) =>
-        user.name.toLowerCase().includes(searchQuery) ||
-        user.mobileNumber?.toLowerCase().includes(searchQuery) ||
-        user.email.toLowerCase().includes(searchQuery)
-      );
-      setApprovedUsers(filteredUsers);
-    } else if (value === 2) {
-      filteredUsers = rejectedUsers.filter((user) =>
-        user.name.toLowerCase().includes(searchQuery) ||
-        user.mobileNumber?.toLowerCase().includes(searchQuery) ||
-        user.email.toLowerCase().includes(searchQuery)
-      );
-      setRejectedUsers(filteredUsers);
-    }
+  const handleResetSearch = () => {
+    setSearchTerm('');
+    fetchUsers();
   };
 
   const handleLogout = () => {
@@ -230,9 +267,9 @@ const AdminDashboard = () => {
                     <button
                       onClick={() => approveAction(user.id)}
                       className='approve-btn'
-                      disabled={isLoading}
+                      disabled={processingUsers.has(user.id)}
                     >
-                      Approve
+                      {processingUsers.has(user.id) ? 'Processing...' : 'Approve'}
                     </button>
                     <button
                       onClick={() => {
@@ -240,7 +277,7 @@ const AdminDashboard = () => {
                         setRejectionReason('');
                       }}
                       className="reject-btn"
-                      disabled={isLoading}
+                      disabled={processingUsers.has(user.id)}
                     >
                       Reject
                     </button>
@@ -277,11 +314,14 @@ const AdminDashboard = () => {
           <form onSubmit={handleSearch} className="search-form-admin">
             <input
               type="text"
-              placeholder="Search by Name, Mobile"
+              placeholder="Search by Name, Mobile, Email"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
             <button type="submit" className="btn-search-admin">🔍</button>
+            {searchTerm && (
+              <button type="button" onClick={handleResetSearch} className="btn-reset">Reset</button>
+            )}
           </form>
         </div>
       </header>
@@ -302,16 +342,24 @@ const AdminDashboard = () => {
             variant="outlined"
             className="reject-textfield"
           />
-          <Button
-            onClick={() => rejectUser(userIdToReject)}
-            variant="contained"
-            color="error"
-            className="reject-submit-btn"
-            fullWidth
-            disabled={isLoading}
-          >
-            Submit Rejection
-          </Button>
+          <div className="rejection-buttons">
+            <Button
+              onClick={() => rejectUser(userIdToReject)}
+              variant="contained"
+              color="error"
+              className="reject-submit-btn1"
+              disabled={processingUsers.has(userIdToReject)}
+            >
+              Submit Rejection
+            </Button>
+            <Button
+              onClick={() => setUserIdToReject(null)}
+              variant="outlined"
+              className="cancel-btn"
+            >
+              Cancel
+            </Button>
+          </div>
         </div>
       )}
 
