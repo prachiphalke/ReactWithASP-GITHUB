@@ -120,7 +120,7 @@ const BookingDashboard = () => {
     setIsBookingActive(false);
   };
   const getMonthName = (date) => {
-    return date.toLocaleString('default', { month: 'long' }); // Returns full month name (e.g., "March")
+    return date.toLocaleString('default', { month: 'long' });
   };
 
   const getDayInfo = (dayIndex) => {
@@ -163,7 +163,7 @@ const BookingDashboard = () => {
 
   const fetchUserName = () => {
     const name = localStorage.getItem('userName');
-    console.log('Retrieved username from localStorage:', name); // Debugging
+    console.log('Retrieved username from localStorage:', name); 
     if (name) {
       setUserName(name);
     } else {
@@ -409,13 +409,13 @@ const BookingDashboard = () => {
 
 <div className="week-view">
   {days.map((day, index) => {
-    const dayInfo = getDayInfo(index); // Get date and month info
+    const dayInfo = getDayInfo(index); 
     return (
       <div key={day} className="day-column">
         <div className="day-card">
-          <div className="month-name">{dayInfo.month}</div> {/* Display month name */}
-          <div className="day-number">{dayInfo.date}</div> {/* Display date */}
-          <div className="day-name">{day}</div> {/* Display day name */}
+          <div className="month-name">{dayInfo.month}</div>
+          <div className="day-number">{dayInfo.date}</div>
+          <div className="day-name">{day}</div>
         </div>
 
         <div className="time-slot-container">
