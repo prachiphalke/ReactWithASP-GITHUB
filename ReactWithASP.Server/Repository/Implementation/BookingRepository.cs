@@ -77,7 +77,6 @@ namespace ReactWithASP.Server.Repositories.Implementation
 
             if (existingBooking == null) return false;
 
-            // Update fields
             existingBooking.UserId = booking.UserId;
             existingBooking.From = booking.From;
             existingBooking.To = booking.To;
@@ -97,7 +96,7 @@ namespace ReactWithASP.Server.Repositories.Implementation
 
             if (booking == null) return false;
 
-            _context.Bookings.Remove(booking); // Always hard delete
+            _context.Bookings.Remove(booking);
 
             return await _context.SaveChangesAsync() > 0;
         }
@@ -131,9 +130,5 @@ namespace ReactWithASP.Server.Repositories.Implementation
 
             return booking;
         }
-
-
-
-
     }
 }

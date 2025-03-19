@@ -39,21 +39,19 @@ namespace ReactWithASP.Server.Controllers
         [HttpPost]
         public async Task<ActionResult<BookingResponseDTO>> CreateBooking([FromBody] BookingDTO booking)
         {
-            // Check if it's past the booking deadline
             var now = DateTime.Now;
-            bool isFridayAfter1155PM = now.DayOfWeek == DayOfWeek.Friday &&
-                                       (now.TimeOfDay >= new TimeSpan(23, 55, 0));
-            bool isWeekend = now.DayOfWeek == DayOfWeek.Saturday ||
-                             now.DayOfWeek == DayOfWeek.Sunday;
+            bool isFridayAfter5PM = now.DayOfWeek == DayOfWeek.Friday && now.TimeOfDay >= new TimeSpan(17, 0, 0);
+            bool isWeekend = now.DayOfWeek == DayOfWeek.Saturday || now.DayOfWeek == DayOfWeek.Sunday;
 
-            if (isFridayAfter1155PM || isWeekend)
+            if (isFridayAfter5PM || isWeekend)
             {
-                return BadRequest("Booking is closed after Friday 11:55 PM until the end of weekend.");
+                return BadRequest("Booking is closed after Friday 5:00 PM until the end of the weekend.");
             }
 
             var result = await _mediator.Send(new CreateBookingCommand(booking));
             return CreatedAtAction(nameof(GetBookingById), new { id = result.Id }, result);
         }
+
 
 
         [HttpPut("{id}")]
