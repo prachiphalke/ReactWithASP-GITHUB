@@ -29,28 +29,33 @@ const BookingDashboard = () => {
     checkBookingDeadline();
     fetchUserBookingData();
     const deadlineInterval = setInterval(checkBookingDeadline, 60000);
+
     return () => clearInterval(deadlineInterval);
   }, []);
 
   const checkBookingDeadline = () => {
     const now = new Date();
-    const currentDay = now.getDay(); // 0 = Sunday, 5 = Friday, 6 = Saturday
+    const currentDay = now.getDay(); 
     const currentHour = now.getHours();
     const currentMinutes = now.getMinutes();
-  
-    // Check if it's weekend (Saturday or Sunday)
+
     if (currentDay === 6 || currentDay === 0) {
       setIsBookingClosed(true);
       return;
     }
-  
-    // Check if it's Friday after 6:55 PM
-    if (currentDay === 5 && (currentHour >= 18 && currentMinutes >= 55)) {
+    
+    //Check if it's Friday after 11:55 PM
+    // if (currentDay === 5 && (currentHour >= 23 && currentMinutes >= 55)) {
+    //   setIsBookingClosed(true);
+    //   return;
+    // }
+
+    // Check if it's Friday after 5:00 PM
+    if (currentDay === 5 && currentHour >= 17) {
       setIsBookingClosed(true);
       return;
     }
-  
-    // If it's not Friday after 6:55 PM or a weekend, allow booking
+
     setIsBookingClosed(false);
   };
 
@@ -62,10 +67,10 @@ const BookingDashboard = () => {
         clearBookingData();
         return;
       }
-  
+
       console.log(`Fetching booking data for user: ${userId}`);
       const response = await fetch(`${BASE_URL}/api/Booking/user/${userId}`);
-  
+
       if (!response.ok) {
         if (response.status === 404) {
           console.log(`No booking found for user: ${userId}`);
@@ -74,25 +79,25 @@ const BookingDashboard = () => {
         }
         throw new Error(`Failed to fetch booking data. Status: ${response.status}`);
       }
-  
+
       const data = await response.json();
       console.log('API Response:', data);
-  
+
       if (!data || (Array.isArray(data) && data.length === 0) || Object.keys(data).length === 0) {
         console.log('No valid booking data received.');
         clearBookingData();
         return;
       }
-  
+
       let latestBooking = null;
-  
+
       if (Array.isArray(data)) {
         // Sort bookings by date (descending) and get the latest
         latestBooking = data.sort((a, b) => new Date(b.createdAt || b.from) - new Date(a.createdAt || a.from))[0];
       } else {
         latestBooking = data;
       }
-  
+
       if (latestBooking && latestBooking.userId === userId) {
         setConfirmedBooking(latestBooking);
         setIsBookingActive(true);
@@ -107,7 +112,7 @@ const BookingDashboard = () => {
       clearBookingData();
     }
   };
-  
+
 
   const clearBookingData = () => {
     localStorage.removeItem('bookingData');
@@ -176,7 +181,7 @@ const BookingDashboard = () => {
 
   const handleSlotSelect = (day, slotId, isPTO = false) => {
     if (isBookingClosed || isBookingActive) {
-      return; // Don't allow selection if booking is closed or active
+      return; 
     }
     setSelectedSlots({ ...selectedSlots, [day]: isPTO ? 'PTO' : slotId });
     setShowDropdown(null);
@@ -184,14 +189,14 @@ const BookingDashboard = () => {
 
   const toggleDropdown = (day) => {
     if (isBookingClosed || isBookingActive) {
-      return; // Don't open dropdown if booking is closed or active
+      return;
     }
     setShowDropdown(showDropdown === day ? null : day);
   };
 
   const handleSubmit = async () => {
     if (isBookingClosed) {
-      toast.error('Booking is currently closed. Bookings close at 11:55 PM on Friday.');
+      toast.error('Booking is currently closed. Bookings close at 5:00 PM on Friday.');
       return;
     }
 
@@ -204,7 +209,6 @@ const BookingDashboard = () => {
         return;
       }
 
-      // Ensure startDate is properly initialized
       if (!startDate) {
         calculateFutureWeekDates();
         if (!startDate) {
@@ -216,8 +220,6 @@ const BookingDashboard = () => {
       const endDate = new Date(startDate);
       endDate.setDate(startDate.getDate() + 4);
 
-      // Make sure mondaySlotId through fridaySlotId are properly set
-      // Convert 'PTO' to null and ensure IDs are numbers or null
       const bookingData = {
         userId,
         from: startDate.toISOString().split('T')[0],
@@ -241,12 +243,11 @@ const BookingDashboard = () => {
 
   const handleConfirm = async () => {
     if (isBookingClosed) {
-      toast.error('Booking is currently closed. Bookings close at 11:55 PM on Friday.');
+      toast.error('Booking is currently closed. Bookings close at 5:00 PM on Friday.');
       setShowConfirmation(false);
       return;
     }
 
-    // Ensure all values in bookingDetails are properly formatted
     const formattedBookingDetails = {
       ...bookingDetails,
       mondaySlotId: bookingDetails.mondaySlotId === 'PTO' ? null :
@@ -275,10 +276,9 @@ const BookingDashboard = () => {
         const errorData = await response.json();
         console.error('Backend Error:', errorData);
 
-        // Better error handling based on error response
         let errorMessage = 'Failed to submit booking';
         if (errorData.errors) {
-          // Extract validation errors
+
           const validationErrors = Object.values(errorData.errors).flat();
           if (validationErrors.length > 0) {
             errorMessage = validationErrors.join(', ');
@@ -300,7 +300,7 @@ const BookingDashboard = () => {
       setShowConfirmation(false);
       setIsBookingActive(true);
 
-      await fetchUserBookingData(); 
+      await fetchUserBookingData();
     } catch (error) {
       console.error('Error confirming booking:', error);
       toast.error(error.message || 'Failed to confirm booking. Please try again.');
@@ -332,7 +332,7 @@ const BookingDashboard = () => {
           console.error('Delete error response:', errorData);
           errorMessage = errorData.message || errorData.title || errorMessage;
         } catch (e) {
-          // If response is not JSON, use status text
+          
           errorMessage = response.statusText || errorMessage;
         }
         throw new Error(errorMessage);
@@ -340,7 +340,7 @@ const BookingDashboard = () => {
 
       toast.success('Booking deleted successfully!');
 
-      // Clear booking data from localStorage and state
+     
       localStorage.removeItem('bookingData');
       setConfirmedBooking(null);
       setShowDeleteConfirmation(false);
@@ -355,13 +355,13 @@ const BookingDashboard = () => {
 
   const getShiftTiming = (slotId) => {
     if (slotId === null || slotId === undefined || slotId === 0) {
-      return 'Leave'; // Return "Leave" if slotId is null, undefined, or 0
+      return 'Leave'; 
     }
     if (slotId === 'PTO') {
-      return 'PTO'; // Return "PTO" if slotId is "PTO"
+      return 'PTO'; 
     }
     const slot = timeSlots.find(slot => slot.id === slotId);
-    return slot ? `${slot.startTime} - ${slot.endTime}` : 'Leave'; // Return shift timing or "Leave"
+    return slot ? `${slot.startTime} - ${slot.endTime}` : 'Leave'; 
   };
 
   const days = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY'];
@@ -375,7 +375,7 @@ const BookingDashboard = () => {
 
   return (
     <div>
-      {/* Toast Container */}
+
       <ToastContainer
         position="top-right"
         autoClose={3000}
@@ -398,6 +398,7 @@ const BookingDashboard = () => {
 
       <div className="booking-container">
         <h1>Book Your Cab for Next Week</h1>
+
         {isBookingClosed && !isBookingActive && (
           <div className="booking-closed-message">
             <p className="text-red-500 font-bold text-center my-4">
@@ -461,7 +462,7 @@ const BookingDashboard = () => {
         </button>
       </div>
 
-      {/* Confirmation Popup */}
+
       {showConfirmation && (
         <div className="confirmation-popup">
           <div className="confirmation-content">
@@ -483,26 +484,24 @@ const BookingDashboard = () => {
         </div>
       )}
 
-      {/* Booking Card */}
       {isBookingActive && confirmedBooking && (
-  <div className="booking-card">
-    <h3>Your Booking</h3>
-    <div className="booking-details">
-      <p><strong>From:</strong> {confirmedBooking.from}</p>
-      <p><strong>To:</strong> {confirmedBooking.to}</p>
-      <p><strong>Monday:</strong> {confirmedBooking.slotIds ? getShiftTiming(confirmedBooking.slotIds[0]) : 'Leave'}</p>
-      <p><strong>Tuesday:</strong> {confirmedBooking.slotIds ? getShiftTiming(confirmedBooking.slotIds[1]) : 'Leave'}</p>
-      <p><strong>Wednesday:</strong> {confirmedBooking.slotIds ? getShiftTiming(confirmedBooking.slotIds[2]) : 'Leave'}</p>
-      <p><strong>Thursday:</strong> {confirmedBooking.slotIds ? getShiftTiming(confirmedBooking.slotIds[3]) : 'Leave'}</p>
-      <p><strong>Friday:</strong> {confirmedBooking.slotIds ? getShiftTiming(confirmedBooking.slotIds[4]) : 'Leave'}</p>
-    </div>
-    <button className="delete-button" onClick={() => setShowDeleteConfirmation(true)}>
-      Delete Booking
-    </button>
-  </div>
-)}
+        <div className="booking-card">
+          <h3>Your Booking</h3>
+          <div className="booking-details">
+            <p><strong>From:</strong> {confirmedBooking.from}</p>
+            <p><strong>To:</strong> {confirmedBooking.to}</p>
+            <p><strong>Monday:</strong> {confirmedBooking.slotIds ? getShiftTiming(confirmedBooking.slotIds[0]) : 'Leave'}</p>
+            <p><strong>Tuesday:</strong> {confirmedBooking.slotIds ? getShiftTiming(confirmedBooking.slotIds[1]) : 'Leave'}</p>
+            <p><strong>Wednesday:</strong> {confirmedBooking.slotIds ? getShiftTiming(confirmedBooking.slotIds[2]) : 'Leave'}</p>
+            <p><strong>Thursday:</strong> {confirmedBooking.slotIds ? getShiftTiming(confirmedBooking.slotIds[3]) : 'Leave'}</p>
+            <p><strong>Friday:</strong> {confirmedBooking.slotIds ? getShiftTiming(confirmedBooking.slotIds[4]) : 'Leave'}</p>
+          </div>
+          <button className="delete-button" onClick={() => setShowDeleteConfirmation(true)}>
+            Delete Booking
+          </button>
+        </div>
+      )}
 
-      {/* Delete Confirmation Dialog */}
       {showDeleteConfirmation && (
         <div className="confirmation-popup">
           <div className="confirmation-content">
@@ -512,7 +511,7 @@ const BookingDashboard = () => {
               <button className="cancel-button" onClick={() => setShowDeleteConfirmation(false)}>No</button>
               <button className="confirm-button" onClick={() => handleDeleteBooking(confirmedBooking.id)}>Yes</button>
             </div>
-            </div>
+          </div>
         </div>
       )}
 
