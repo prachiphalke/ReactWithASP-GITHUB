@@ -44,17 +44,12 @@ const BookingDashboard = () => {
       return;
     }
     
-    //Check if it's Friday after 11:55 PM
-    // if (currentDay === 5 && (currentHour >= 23 && currentMinutes >= 55)) {
-    //   setIsBookingClosed(true);
-    //   return;
-    // }
 
-    // Check if it's Friday after 5:00 PM
-    if (currentDay === 5 && currentHour >= 17) {
+    if (currentDay === 5 && currentHour >= 19) {
       setIsBookingClosed(true);
       return;
     }
+    
 
     setIsBookingClosed(false);
   };
@@ -196,7 +191,7 @@ const BookingDashboard = () => {
 
   const handleSubmit = async () => {
     if (isBookingClosed) {
-      toast.error('Booking is currently closed. Bookings close at 5:00 PM on Friday.');
+      toast.error('Booking is currently closed. Bookings close at 7:00 PM on Friday.');
       return;
     }
 
@@ -243,7 +238,7 @@ const BookingDashboard = () => {
 
   const handleConfirm = async () => {
     if (isBookingClosed) {
-      toast.error('Booking is currently closed. Bookings close at 5:00 PM on Friday.');
+      toast.error('Booking is currently closed. Bookings close at 7:00 PM on Friday.');
       setShowConfirmation(false);
       return;
     }
@@ -545,7 +540,7 @@ const BookingDashboard = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
           <div className="text-sm text-gray-700 space-y-4">
             <p><strong>✅ Weekdays Only:</strong> Bookings are allowed from Monday to Friday of the upcoming week.</p>
-            <p><strong>⏳ Deadline:</strong> Booking will close at 5 PM on Friday.</p>
+            <p><strong>⏳ Deadline:</strong> Booking will close at 7 PM on Friday.</p>
             <p><strong>🚫 No Weekends:</strong> Saturday and Sunday are blocked for booking.</p>
             <p><strong>🛑 No Past Dates:</strong> Previous dates are not available for selection.</p>
           </div>
