@@ -40,17 +40,18 @@ namespace ReactWithASP.Server.Controllers
         public async Task<ActionResult<BookingResponseDTO>> CreateBooking([FromBody] BookingDTO booking)
         {
             var now = DateTime.Now;
-            bool isFridayAfter5PM = now.DayOfWeek == DayOfWeek.Friday && now.TimeOfDay >= new TimeSpan(17, 0, 0);
+            bool isFridayAfter7PM = now.DayOfWeek == DayOfWeek.Friday && now.TimeOfDay >= new TimeSpan(19, 0, 0);
             bool isWeekend = now.DayOfWeek == DayOfWeek.Saturday || now.DayOfWeek == DayOfWeek.Sunday;
 
-            if (isFridayAfter5PM || isWeekend)
+            if (isFridayAfter7PM || isWeekend)
             {
-                return BadRequest("Booking is closed after Friday 5:00 PM until the end of the weekend.");
+                return BadRequest("Booking is closed after Friday 7:00 PM until the end of the weekend.");
             }
 
             var result = await _mediator.Send(new CreateBookingCommand(booking));
             return CreatedAtAction(nameof(GetBookingById), new { id = result.Id }, result);
         }
+
 
 
 
