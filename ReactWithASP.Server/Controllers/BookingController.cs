@@ -82,7 +82,13 @@ namespace ReactWithASP.Server.Controllers
                 return NotFound("Booking not found for the user.");
             return Ok(result);
         }
-
-
+        [HttpPut("modify/{id}")]
+        public async Task<ActionResult<ModifyBookingResponse>> ModifyBooking(int id, [FromBody] BookingDTO booking)
+        {
+            var result = await _mediator.Send(new ModifyBookingCommand { Id = id, Booking = booking });
+            return result ? Ok(new ModifyBookingResponse { Success = true, Message = "Booking modified successfully." })
+                         : NotFound(new ModifyBookingResponse { Success = false, Message = "Booking not found or modification failed." });
+        }
     }
+    
 }
