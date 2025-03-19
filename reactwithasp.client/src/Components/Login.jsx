@@ -50,13 +50,11 @@ const Login = () => {
           return; 
         }
 
-        // Then handle other error cases
         if (!response.ok) {
           const errors = data.errors ? Object.values(data.errors).flat().join(", ") : "Unexpected error occurred";
           throw new Error(errors);
         }
 
-        // Success case
         if (data.userId && data.userName) {
           localStorage.setItem('userId', data.userId);
           localStorage.setItem('isAdmin', data.isAdmin);
@@ -91,7 +89,6 @@ const Login = () => {
     try {
       console.log("Starting re-registration process for email:", email);
       
-      // Step 1: Get registration details
       console.log("Fetching registration details from:", `${BASE_URL}/api/Users/get-registration-details/${email}`);
       const detailsResponse = await fetch(`${BASE_URL}/api/Users/get-registration-details/${email}`);
       
@@ -131,7 +128,6 @@ const Login = () => {
       const responseText = await otpResponse.text();
       console.log('OTP response text:', responseText);
       
-      // Success path
       setAlertType('success');
       setAlertMessage('Re-registration process started. Please check your email for OTP.');
       
@@ -167,7 +163,7 @@ const Login = () => {
 
       <div className="login-background">
         <div className="login-card">
-          <h2>{role.toUpperCase()} LOGIN</h2>
+          <h2>LOGIN</h2>
           <div className="role-selector">
             <select
               value={role}
