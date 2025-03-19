@@ -397,7 +397,7 @@ const BookingDashboard = () => {
 
   return (
     <div>
-
+      {/* Toast Container */}
       <ToastContainer
         position="top-right"
         autoClose={3000}
@@ -420,7 +420,6 @@ const BookingDashboard = () => {
 
       <div className="booking-container">
         <h1>Book Your Cab for Next Week</h1>
-
         {isBookingClosed && !isBookingActive && (
           <div className="booking-closed-message">
             <p className="text-red-500 font-bold text-center my-4">
@@ -451,14 +450,6 @@ const BookingDashboard = () => {
                         : `${timeSlots.find(slot => slot.id === selectedSlots[day])?.startTime} - ${timeSlots.find(slot => slot.id === selectedSlots[day])?.endTime}`
                       : 'Select Shift'}
                     <span className="dropdown-icon">▼</span>
-          </div>
-
-          {showDropdown === day && (
-            <div className="dropdown-menu">
-              {timeSlots.length > 0 ? (
-                timeSlots.map(slot => (
-                  <div key={slot.id} className="dropdown-item" onClick={() => handleSlotSelect(day, slot.id)}>
-                    {slot.startTime} - {slot.endTime}
                   </div>
 
                   {showDropdown === day && (
@@ -492,7 +483,7 @@ const BookingDashboard = () => {
         </button>
       </div>
 
-
+      {/* Confirmation Popup */}
       {showConfirmation && (
         <div className="confirmation-popup">
           <div className="confirmation-content">
@@ -514,6 +505,7 @@ const BookingDashboard = () => {
         </div>
       )}
 
+      {/* Booking Card */}
       {isBookingActive && confirmedBooking && (
         <div className="booking-card">
           <h3>Your Booking</h3>
@@ -531,6 +523,7 @@ const BookingDashboard = () => {
           </button>
         </div>
       )}
+
 
       {showDeleteConfirmation && (
         <div className="confirmation-popup">
