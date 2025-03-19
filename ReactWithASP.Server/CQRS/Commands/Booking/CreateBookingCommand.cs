@@ -46,7 +46,7 @@ namespace ReactWithASP.Server.CQRS.Bookings
 
             var createdBooking = await _bookingRepository.CreateBookingAsync(bookingEntity);
 
-            if (createdBooking == null)  // Ensure repository returns Booking, not bool
+            if (createdBooking == null) 
             {
                 throw new Exception("Failed to create booking.");
             }
