@@ -176,7 +176,7 @@ const BookingDashboard = () => {
 
   const handleSlotSelect = (day, slotId, isPTO = false) => {
     if (isBookingClosed || isBookingActive) {
-      return; // Don't allow selection if booking is closed or active
+      return; 
     }
     setSelectedSlots({ ...selectedSlots, [day]: isPTO ? 'PTO' : slotId });
     setShowDropdown(null);
@@ -204,7 +204,6 @@ const BookingDashboard = () => {
         return;
       }
 
-      // Ensure startDate is properly initialized
       if (!startDate) {
         calculateFutureWeekDates();
         if (!startDate) {
@@ -245,8 +244,7 @@ const BookingDashboard = () => {
       setShowConfirmation(false);
       return;
     }
-
-    // Ensure all values in bookingDetails are properly formatted
+  
     const formattedBookingDetails = {
       ...bookingDetails,
       mondaySlotId: bookingDetails.mondaySlotId === 'PTO' ? null :
@@ -260,25 +258,25 @@ const BookingDashboard = () => {
       fridaySlotId: bookingDetails.fridaySlotId === 'PTO' ? null :
         (bookingDetails.fridaySlotId ? parseInt(bookingDetails.fridaySlotId) : null),
     };
-
+  
     console.log('Submitting Booking Details:', formattedBookingDetails);
-
+  
     try {
       setLoading(true);
-      const response = await fetch(`${BASE_URL}/api/Booking`, {
-        method: 'POST',
+      const method = confirmedBooking ? 'PUT' : 'POST';
+      const url = confirmedBooking ? `${BASE_URL}/api/Booking/modify/${confirmedBooking.id}` : `${BASE_URL}/api/Booking`;
+  
+      const response = await fetch(url, {
+        method,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formattedBookingDetails),
       });
-
+  
       if (!response.ok) {
         const errorData = await response.json();
         console.error('Backend Error:', errorData);
-
-        // Better error handling based on error response
         let errorMessage = 'Failed to submit booking';
         if (errorData.errors) {
-          // Extract validation errors
           const validationErrors = Object.values(errorData.errors).flat();
           if (validationErrors.length > 0) {
             errorMessage = validationErrors.join(', ');
@@ -288,19 +286,18 @@ const BookingDashboard = () => {
         } else if (errorData.message) {
           errorMessage = errorData.message;
         }
-
         throw new Error(errorMessage);
       }
-
+  
       const result = await response.json();
-      toast.success('Booking confirmed successfully!');
+      toast.success(confirmedBooking ? 'Booking modified successfully!' : 'Booking confirmed successfully!');
       localStorage.setItem('bookingData', JSON.stringify(result));
       setConfirmedBooking(result);
       setSelectedSlots({});
       setShowConfirmation(false);
       setIsBookingActive(true);
-
-      await fetchUserBookingData(); 
+  
+      await fetchUserBookingData();
     } catch (error) {
       console.error('Error confirming booking:', error);
       toast.error(error.message || 'Failed to confirm booking. Please try again.');
@@ -351,6 +348,22 @@ const BookingDashboard = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleModify = () => {
+    if (!confirmedBooking) return;
+  
+    // Reset the selected slots with the current booking data
+    setSelectedSlots({
+      MONDAY: confirmedBooking.mondaySlotId,
+      TUESDAY: confirmedBooking.tuesdaySlotId,
+      WEDNESDAY: confirmedBooking.wednesdaySlotId,
+      THURSDAY: confirmedBooking.thursdaySlotId,
+      FRIDAY: confirmedBooking.fridaySlotId,
+    });
+  
+    // Set the booking as inactive temporarily to allow modifications
+    setIsBookingActive(false);
   };
 
   const getShiftTiming = (slotId) => {
@@ -406,58 +419,58 @@ const BookingDashboard = () => {
           </div>
         )}
 
-<div className="week-view">
-  {days.map((day, index) => {
-    const dayInfo = getDayInfo(index); // Get date and month info
-    return (
-      <div key={day} className="day-column">
-        <div className="day-card">
-          <div className="month-name">{dayInfo.month}</div> {/* Display month name */}
-          <div className="day-number">{dayInfo.date}</div> {/* Display date */}
-          <div className="day-name">{day}</div> {/* Display day name */}
-        </div>
+        <div className="week-view">
+          {days.map((day, index) => {
+            const dayInfo = getDayInfo(index);
+            return (
+              <div key={day} className="day-column">
+                <div className="day-card">
+                  <div className="month-name">{dayInfo.month}</div>
+                  <div className="day-number">{dayInfo.date}</div>
+                  <div className="day-name">{day}</div>
+                </div>
 
-        <div className="time-slot-container">
-          <div
-            className={`time-slot-selector ${(isBookingClosed || isBookingActive) ? 'disabled' : ''}`}
-            onClick={() => toggleDropdown(day)}
-          >
-            {selectedSlots[day]
-              ? selectedSlots[day] === 'PTO'
-                ? 'PTO'
-                : `${timeSlots.find(slot => slot.id === selectedSlots[day])?.startTime} - ${timeSlots.find(slot => slot.id === selectedSlots[day])?.endTime}`
-              : 'Select Shift'}
-            <span className="dropdown-icon">▼</span>
-          </div>
-
-          {showDropdown === day && (
-            <div className="dropdown-menu">
-              {timeSlots.length > 0 ? (
-                timeSlots.map(slot => (
-                  <div key={slot.id} className="dropdown-item" onClick={() => handleSlotSelect(day, slot.id)}>
-                    {slot.startTime} - {slot.endTime}
+                <div className="time-slot-container">
+                  <div
+                    className={`time-slot-selector ${(isBookingClosed || isBookingActive) ? 'disabled' : ''}`}
+                    onClick={() => toggleDropdown(day)}
+                  >
+                    {selectedSlots[day]
+                      ? selectedSlots[day] === 'PTO'
+                        ? 'PTO'
+                        : `${timeSlots.find(slot => slot.id === selectedSlots[day])?.startTime} - ${timeSlots.find(slot => slot.id === selectedSlots[day])?.endTime}`
+                      : 'Select Shift'}
+                    <span className="dropdown-icon">▼</span>
                   </div>
-                ))
-              ) : (
-                <div className="dropdown-item">No Shifts Available</div>
-              )}
-              <div className="dropdown-item" onClick={() => handleSlotSelect(day, null, true)}>
-                PTO
+
+                  {showDropdown === day && (
+                    <div className="dropdown-menu">
+                      {timeSlots.length > 0 ? (
+                        timeSlots.map(slot => (
+                          <div key={slot.id} className="dropdown-item" onClick={() => handleSlotSelect(day, slot.id)}>
+                            {slot.startTime} - {slot.endTime}
+                          </div>
+                        ))
+                      ) : (
+                        <div className="dropdown-item">No Shifts Available</div>
+                      )}
+                      <div className="dropdown-item" onClick={() => handleSlotSelect(day, null, true)}>
+                        PTO
+                      </div>
+                    </div>
+                  )}
+                </div>
               </div>
-            </div>
-          )}
+            );
+          })}
         </div>
-      </div>
-    );
-  })}
-</div>
 
         <button
           className="submit-button"
-          onClick={handleSubmit}
-          disabled={loading || isBookingActive || isBookingClosed}
+          onClick={isBookingActive ? handleModify : handleSubmit}
+          disabled={loading || isBookingClosed}
         >
-          {loading ? 'SUBMITTING...' : isBookingClosed ? 'BOOKING CLOSED' : 'SUBMIT'}
+          {loading ? 'SUBMITTING...' : isBookingClosed ? 'BOOKING CLOSED' : isBookingActive ? 'MODIFY' : 'SUBMIT'}
         </button>
       </div>
 
@@ -485,22 +498,22 @@ const BookingDashboard = () => {
 
       {/* Booking Card */}
       {isBookingActive && confirmedBooking && (
-  <div className="booking-card">
-    <h3>Your Booking</h3>
-    <div className="booking-details">
-      <p><strong>From:</strong> {confirmedBooking.from}</p>
-      <p><strong>To:</strong> {confirmedBooking.to}</p>
-      <p><strong>Monday:</strong> {confirmedBooking.slotIds ? getShiftTiming(confirmedBooking.slotIds[0]) : 'Leave'}</p>
-      <p><strong>Tuesday:</strong> {confirmedBooking.slotIds ? getShiftTiming(confirmedBooking.slotIds[1]) : 'Leave'}</p>
-      <p><strong>Wednesday:</strong> {confirmedBooking.slotIds ? getShiftTiming(confirmedBooking.slotIds[2]) : 'Leave'}</p>
-      <p><strong>Thursday:</strong> {confirmedBooking.slotIds ? getShiftTiming(confirmedBooking.slotIds[3]) : 'Leave'}</p>
-      <p><strong>Friday:</strong> {confirmedBooking.slotIds ? getShiftTiming(confirmedBooking.slotIds[4]) : 'Leave'}</p>
-    </div>
-    <button className="delete-button" onClick={() => setShowDeleteConfirmation(true)}>
-      Delete Booking
-    </button>
-  </div>
-)}
+        <div className="booking-card">
+          <h3>Your Booking</h3>
+          <div className="booking-details">
+            <p><strong>From:</strong> {confirmedBooking.from}</p>
+            <p><strong>To:</strong> {confirmedBooking.to}</p>
+            <p><strong>Monday:</strong> {confirmedBooking.slotIds ? getShiftTiming(confirmedBooking.slotIds[0]) : 'Leave'}</p>
+            <p><strong>Tuesday:</strong> {confirmedBooking.slotIds ? getShiftTiming(confirmedBooking.slotIds[1]) : 'Leave'}</p>
+            <p><strong>Wednesday:</strong> {confirmedBooking.slotIds ? getShiftTiming(confirmedBooking.slotIds[2]) : 'Leave'}</p>
+            <p><strong>Thursday:</strong> {confirmedBooking.slotIds ? getShiftTiming(confirmedBooking.slotIds[3]) : 'Leave'}</p>
+            <p><strong>Friday:</strong> {confirmedBooking.slotIds ? getShiftTiming(confirmedBooking.slotIds[4]) : 'Leave'}</p>
+          </div>
+          <button className="delete-button" onClick={() => setShowDeleteConfirmation(true)}>
+            Delete Booking
+          </button>
+        </div>
+      )}
 
       {/* Delete Confirmation Dialog */}
       {showDeleteConfirmation && (
@@ -512,7 +525,7 @@ const BookingDashboard = () => {
               <button className="cancel-button" onClick={() => setShowDeleteConfirmation(false)}>No</button>
               <button className="confirm-button" onClick={() => handleDeleteBooking(confirmedBooking.id)}>Yes</button>
             </div>
-            </div>
+          </div>
         </div>
       )}
 
