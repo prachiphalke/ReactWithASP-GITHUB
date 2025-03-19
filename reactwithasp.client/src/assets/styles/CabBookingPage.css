@@ -243,3 +243,17 @@ font-size: 16px;
 
 
 
+
+
+.no-bookings-message {
+  text-align: center;
+  padding: 40px;
+  background-color: #f9f9f9;
+  border-radius: 8px;
+  margin: 20px 0;
+  color: #666;
+  font-size: 18px;
+}
+
+
+

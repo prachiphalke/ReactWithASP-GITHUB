@@ -52,8 +52,13 @@ namespace ReactWithASP.Server.Repository.Implementation
             user.IsApproved = true;
             await _context.SaveChangesAsync();
 
-            string subject = "Account Approved";
-            string body = $"<p>Dear {user.Name},</p><p>Your account has been <b>approved</b>. You can now log in.</p><p>Regards,<br>Admin</p>";
+            string subject = "Account Approved - BizMove";
+            string body = $@"
+        <p>Dear {user.Name},</p>
+        <p>We are pleased to inform you that your account has been <b>approved</b>.</p>
+        <p>You can now log in to your account and start using BizMove services.</p>
+        <p>Safe & Convenient Rides,<br><b>BizMove Team<b></p>
+        <p><small>This is an automated message. Please do not reply to this email.</small></p>";
 
             await _emailSender.SendEmailAsync(user.Email, subject, body);
 
@@ -69,8 +74,14 @@ namespace ReactWithASP.Server.Repository.Implementation
             user.ReasonForRejection = reason;
             await _context.SaveChangesAsync();
 
-            string subject = "Account Rejected";
-            string body = $"<p>Dear {user.Name},</p><p>Unfortunately, your account was <b>rejected</b> for the following reason:</p><p><i>{reason}</i></p><p>Regards,<br>Admin</p>";
+            string subject = "Update on Your BizMove Account Registration Status";
+            string body = $@"
+        <p>Dear {user.Name},</p>
+        <p>Unfortunately, your account has been <b>rejected</b> for the following reason:</p>
+        <p><i>{reason}</i></p>
+        <p>If you believe this is a mistake, please contact the admin.</p>
+        <p>Best Regards,<br>BizMove Team</p>
+        <p><small>This is an automated message. Please do not reply to this email.</small></p>";
 
             await _emailSender.SendEmailAsync(user.Email, subject, body);
             return true;

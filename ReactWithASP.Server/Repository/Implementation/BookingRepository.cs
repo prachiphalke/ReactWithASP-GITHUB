@@ -22,7 +22,6 @@ namespace ReactWithASP.Server.Repositories.Implementation
         public async Task<List<Booking>> GetAllBookingsAsync()
         {
             return await _context.Bookings
-          
                 .Include(b => b.MondaySlot)
                 .Include(b => b.TuesdaySlot)
                 .Include(b => b.WednesdaySlot)
@@ -40,14 +39,17 @@ namespace ReactWithASP.Server.Repositories.Implementation
                 .Include(b => b.ThursdaySlot)
                 .Include(b => b.FridaySlot)
                 .FirstOrDefaultAsync(b => b.Id == id);
-
         }
 
         public async Task<Booking> GetBookingByUserAndWeekAsync(string userId, DateOnly from, DateOnly to)
         {
             return await _context.Bookings
+                .Include(b => b.MondaySlot)
+                .Include(b => b.TuesdaySlot)
+                .Include(b => b.WednesdaySlot)
+                .Include(b => b.ThursdaySlot)
+                .Include(b => b.FridaySlot)
                 .FirstOrDefaultAsync(b => b.UserId == userId && b.From == from && b.To == to);
-
         }
 
         public async Task<Booking> CreateBookingAsync(Booking booking)
@@ -62,8 +64,6 @@ namespace ReactWithASP.Server.Repositories.Implementation
             await _context.SaveChangesAsync();
             return booking;
         }
-
-
 
         public async Task<bool> UpdateBookingAsync(int id, Booking booking)
         {
@@ -88,8 +88,6 @@ namespace ReactWithASP.Server.Repositories.Implementation
 
             return await _context.SaveChangesAsync() > 0;
         }
-
-
         public async Task<bool> DeleteBookingAsync(int id)
         {
             var booking = await _context.Bookings.FirstOrDefaultAsync(b => b.Id == id);
@@ -111,11 +109,11 @@ namespace ReactWithASP.Server.Repositories.Implementation
                     UserId = b.UserId,
                     SlotIds = new List<int>
                     {
-                b.MondaySlotId ?? 0,
-                b.TuesdaySlotId ?? 0,
-                b.WednesdaySlotId ?? 0,
-                b.ThursdaySlotId ?? 0,
-                b.FridaySlotId ?? 0
+                        b.MondaySlotId ?? 0,
+                        b.TuesdaySlotId ?? 0,
+                        b.WednesdaySlotId ?? 0,
+                        b.ThursdaySlotId ?? 0,
+                        b.FridaySlotId ?? 0
                     },
                     MondaySlotId = b.MondaySlotId,
                     TuesdaySlotId = b.TuesdaySlotId,

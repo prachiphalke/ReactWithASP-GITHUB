@@ -91,6 +91,7 @@ body {
   margin-bottom: 20px;
   position: relative;
   overflow: hidden;
+  margin-top: 60px;
 }
 
 .dashboard-header-admin-1::after {
@@ -182,7 +183,7 @@ body {
   font-weight: 500;
 }
 
-/* Rejection Form */
+
 .reject-reason-form {
   background-color: white;
   border-radius: 8px;
@@ -190,6 +191,9 @@ body {
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
   margin-bottom: 25px;
   border-top: 4px solid var(--reject-red);
+  width: 500px;
+  margin: auto;
+  margin-bottom: 30px;
 }
 
 .reject-reason-form h3 {
@@ -381,6 +385,7 @@ button.reject-btn:hover {
   .dashboard-header-admin-1 {
     flex-direction: column;
     align-items: flex-start;
+   
   }
   
   .header-actions-admin {
@@ -396,3 +401,4 @@ button.reject-btn:hover {
     width: 100%;
   }
 }
+

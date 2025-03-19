@@ -76,7 +76,7 @@ body {
   width: 100%;
   background-color: white;
   padding: 30px 40px;
-  border-radius: 10px;
+  border-radius: 20px;
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
   height: 550px;
 }
@@ -163,7 +163,7 @@ textarea {
 .form-group textarea {
   min-height: 10px;
   width: 555px;
-  width: 570px;
+  width: 580px;
 }
 
 
