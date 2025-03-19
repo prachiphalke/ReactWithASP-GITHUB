@@ -247,8 +247,9 @@ const BookingDashboard = () => {
       setShowConfirmation(false);
       return;
     }
+
   
-    // Ensure all values in bookingDetails are properly formatted
+
     const formattedBookingDetails = {
       ...bookingDetails,
       mondaySlotId: bookingDetails.mondaySlotId === 'PTO' ? null :
@@ -282,6 +283,8 @@ const BookingDashboard = () => {
 
         let errorMessage = 'Failed to submit booking';
         if (errorData.errors) {
+     
+
 
           const validationErrors = Object.values(errorData.errors).flat();
           if (validationErrors.length > 0) {
@@ -394,7 +397,7 @@ const BookingDashboard = () => {
 
   return (
     <div>
-
+      {/* Toast Container */}
       <ToastContainer
         position="top-right"
         autoClose={3000}
@@ -417,7 +420,6 @@ const BookingDashboard = () => {
 
       <div className="booking-container">
         <h1>Book Your Cab for Next Week</h1>
-
         {isBookingClosed && !isBookingActive && (
           <div className="booking-closed-message">
             <p className="text-red-500 font-bold text-center my-4">
@@ -481,7 +483,7 @@ const BookingDashboard = () => {
         </button>
       </div>
 
-
+      {/* Confirmation Popup */}
       {showConfirmation && (
         <div className="confirmation-popup">
           <div className="confirmation-content">
@@ -503,6 +505,7 @@ const BookingDashboard = () => {
         </div>
       )}
 
+      {/* Booking Card */}
       {isBookingActive && confirmedBooking && (
         <div className="booking-card">
           <h3>Your Booking</h3>
@@ -520,6 +523,7 @@ const BookingDashboard = () => {
           </button>
         </div>
       )}
+
 
       {showDeleteConfirmation && (
         <div className="confirmation-popup">
