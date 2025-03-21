@@ -15,54 +15,54 @@ const CabBookingPage = () => {
   const [loading, setLoading] = useState(true)
   const [searchTerm, setSearchTerm] = useState("")
   const [filteredBookings, setFilteredBookings] = useState([])
-  const [weekDates, setWeekDates] = useState({}) 
+  const [weekDates, setWeekDates] = useState({})
   const [currentWeekStart, setCurrentWeekStart] = useState(null)
   const navigate = useNavigate()
 
   useEffect(() => {
-    const dates = calculateWeekDates(); 
-    setCurrentWeekStart(dates.Monday);
-    fetchBookings();
-  }, []);
+    const dates = calculateWeekDates()
+    setCurrentWeekStart(dates.Monday)
+    fetchBookings()
+  }, [])
 
   const calculateWeekDates = () => {
-    const currentDate = new Date();
-    const currentDay = currentDate.getDay(); 
-  
-    const mondayOffset = currentDay === 0 ? 1 : 8 - currentDay;
-    const nextMonday = new Date(currentDate);
-    nextMonday.setDate(currentDate.getDate() + mondayOffset);
+    const currentDate = new Date()
+    const currentDay = currentDate.getDay()
 
-    const formatDate = (date) => date.toISOString().split("T")[0];
- 
-    const monday = new Date(nextMonday);
-    const tuesday = new Date(nextMonday);
-    tuesday.setDate(monday.getDate() + 1);
-    const wednesday = new Date(nextMonday);
-    wednesday.setDate(monday.getDate() + 2);
-    const thursday = new Date(nextMonday);
-    thursday.setDate(monday.getDate() + 3);
-    const friday = new Date(nextMonday);
-    friday.setDate(monday.getDate() + 4);
-  
+    const mondayOffset = currentDay === 0 ? 1 : 8 - currentDay
+    const nextMonday = new Date(currentDate)
+    nextMonday.setDate(currentDate.getDate() + mondayOffset)
+
+    const formatDate = (date) => date.toISOString().split("T")[0]
+
+    const monday = new Date(nextMonday)
+    const tuesday = new Date(nextMonday)
+    tuesday.setDate(monday.getDate() + 1)
+    const wednesday = new Date(nextMonday)
+    wednesday.setDate(monday.getDate() + 2)
+    const thursday = new Date(nextMonday)
+    thursday.setDate(monday.getDate() + 3)
+    const friday = new Date(nextMonday)
+    friday.setDate(monday.getDate() + 4)
+
     const dates = {
       Monday: formatDate(monday),
       Tuesday: formatDate(tuesday),
       Wednesday: formatDate(wednesday),
       Thursday: formatDate(thursday),
       Friday: formatDate(friday),
-    };
-  
-    setWeekDates(dates);
-    return dates;
-  };
+    }
+
+    setWeekDates(dates)
+    return dates
+  }
 
   const fetchBookings = async () => {
     try {
       setLoading(true)
 
       const [bookingResponse, timeslotResponse] = await Promise.all([
-        fetch(`${BASE_URL}/api/Booking`),
+        fetch(`${BASE_URL}/api/Booking?isActive=true`), // Fetch only active bookings
         fetch(`${BASE_URL}/api/timeslot`),
       ])
 
@@ -70,7 +70,10 @@ const CabBookingPage = () => {
         throw new Error("Failed to fetch data")
       }
 
-      const [bookingData, timeslotData] = await Promise.all([bookingResponse.json(), timeslotResponse.json()])
+      const [bookingData, timeslotData] = await Promise.all([
+        bookingResponse.json(),
+        timeslotResponse.json(),
+      ])
 
       console.log("Fetched bookings:", bookingData)
       console.log("Fetched timeslots:", timeslotData)
@@ -101,7 +104,7 @@ const CabBookingPage = () => {
           }
 
           return bookingWithTimestamp
-        }),
+        })
       )
 
       const currentWeekBookings = filterCurrentWeekBookings(bookingsWithUserDetails)
@@ -116,30 +119,30 @@ const CabBookingPage = () => {
   }
 
   const filterCurrentWeekBookings = (allBookings) => {
-    const dates = weekDates;
-    const mondayDate = dates.Monday;
-  
-    if (!mondayDate) return allBookings;
-  
+    const dates = weekDates
+    const mondayDate = dates.Monday
+
+    if (!mondayDate) return allBookings
+
+    const currentWeekStart = new Date(mondayDate)
+    const currentWeekEnd = new Date(currentWeekStart)
+    currentWeekEnd.setDate(currentWeekStart.getDate() + 4) // Friday of the current week
+
     return allBookings.filter((booking) => {
-    
-      if (
-        booking.mondaySlotId ||
-        booking.tuesdaySlotId ||
-        booking.wednesdaySlotId ||
-        booking.thursdaySlotId ||
-        booking.fridaySlotId
-      ) {
-        return true;
-      }
-  
-      return false;
-    });
-  };
+      const bookingDate = new Date(booking.from)
+      return (
+        bookingDate >= currentWeekStart &&
+        bookingDate <= currentWeekEnd &&
+        booking.isActive !== false // Ensure only active bookings are included
+      )
+    })
+  }
 
   const handleSearch = (event) => {
     event.preventDefault()
-    const results = bookings.filter((booking) => booking.user.toLowerCase().includes(searchTerm.toLowerCase()))
+    const results = bookings.filter((booking) =>
+      booking.user.toLowerCase().includes(searchTerm.toLowerCase())
+    )
     setFilteredBookings(results)
   }
 
@@ -161,14 +164,13 @@ const CabBookingPage = () => {
       Address: "Address",
       "Nodal Point": "Nodal Point",
       "Mobile Number": "Mobile Number",
-      Monday: `Monday\n(${weekDates.Monday})`, 
-      Tuesday: `Tuesday\n(${weekDates.Tuesday})`, 
-      Wednesday: `Wednesday\n(${weekDates.Wednesday})`, 
-      Thursday: `Thursday\n(${weekDates.Thursday})`, 
-      Friday: `Friday\n(${weekDates.Friday})`, 
+      Monday: `Monday\n(${weekDates.Monday})`,
+      Tuesday: `Tuesday\n(${weekDates.Tuesday})`,
+      Wednesday: `Wednesday\n(${weekDates.Wednesday})`,
+      Thursday: `Thursday\n(${weekDates.Thursday})`,
+      Friday: `Friday\n(${weekDates.Friday})`,
     };
   
-    
     const data = bookings.map((booking, index) => ({
       "Sr No": index + 1,
       Name: booking.user,
@@ -185,16 +187,25 @@ const CabBookingPage = () => {
     const worksheet = XLSX.utils.json_to_sheet(data, { header: Object.keys(headers) });
     XLSX.utils.sheet_add_aoa(worksheet, [Object.values(headers)], { origin: "A1" });
   
-    
+    // Center align all cells
+    const range = XLSX.utils.decode_range(worksheet["!ref"]);
+    for (let R = range.s.r; R <= range.e.r; ++R) {
+      for (let C = range.s.c; C <= range.e.c; ++C) {
+        const cellAddress = XLSX.utils.encode_cell({ r: R, c: C });
+        if (worksheet[cellAddress]) {
+          worksheet[cellAddress].s = { alignment: { horizontal: "center" } };
+        }
+      }
+    }
+  
     const columnWidths = Object.keys(headers).map((key) => {
       const maxLength = Math.max(
-        ...data.map((row) => String(row[key]).length), 
-        key.length 
+        ...data.map((row) => String(row[key]).length),
+        key.length
       );
-      return { wch: maxLength + 2 }; 
+      return { wch: maxLength + 2 };
     });
   
-   
     worksheet["!cols"] = columnWidths;
   
     const workbook = XLSX.utils.book_new();
@@ -226,7 +237,7 @@ const CabBookingPage = () => {
 
       <header className="cab-header">
         <h1 className="page-title-cab">Cab Booking Management</h1>
-        
+
         <form onSubmit={handleSearch} className="search-form-cab">
           <input
             className="text-field-search-admin"
@@ -297,7 +308,6 @@ const CabBookingPage = () => {
                     ))}
                   </tbody>
                 </table>
-                
               </>
             ) : (
               <div className="no-bookings-message">
@@ -308,13 +318,12 @@ const CabBookingPage = () => {
         )}
       </main>
       <div className="export-container">
-                  <button className="export-btn btn btn-primary" onClick={handleExport}>
-                    <FaDownload className="mr-2" /> Export
-                  </button>
-                </div>
+        <button className="export-btn btn btn-primary" onClick={handleExport}>
+          <FaDownload className="mr-2" /> Export
+        </button>
+      </div>
     </div>
   )
 }
 
 export default CabBookingPage
-

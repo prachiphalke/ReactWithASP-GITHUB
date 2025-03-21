@@ -78,22 +78,19 @@ const BookingDashboard = () => {
     const currentDay = now.getDay(); // 0 = Sunday, 5 = Friday, 6 = Saturday
     const currentHour = now.getHours();
     const currentMinutes = now.getMinutes();
-
     // Check if it's weekend (Saturday or Sunday)
     if (currentDay === 6 || currentDay === 0) {
-      setIsBookingClosed(true);
-      return;
+        setIsBookingClosed(true);
+        return;
     }
-
-    // Check if it's Friday after 5:00 PM
-    if (currentDay === 5 && currentHour >= 17) {
-      setIsBookingClosed(true);
-      return;
+    // Check if it's Friday after 7:00 PM
+    if (currentDay === 5 && currentHour >= 19) {
+        setIsBookingClosed(true);
+        return;
     }
 
     setIsBookingClosed(false);
-  };
-
+};
   const fetchUserBookingData = async () => {
     try {
       const userId = localStorage.getItem('userId');
@@ -457,12 +454,12 @@ const BookingDashboard = () => {
       <div className="booking-container">
         <h1>Book Your Cab for Next Week</h1>
         {isBookingClosed && !isBookingActive && (
-          <div className="booking-closed-message">
+        <div className="booking-closed-message">
             <p className="text-red-500 font-bold text-center my-4">
-              Booking for next week is now closed. Bookings reopen after the weekend.
+                Booking for next week is now closed. Bookings reopen after the weekend.
             </p>
-          </div>
-        )}
+        </div>
+    )}
         
         {/* Booking Status Indicator */}
         <div className="booking-status">
