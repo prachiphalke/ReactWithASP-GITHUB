@@ -570,46 +570,7 @@ const BookingDashboard = () => {
         </div>
       )}
 
-      {/* Booking Card */}
-       {/* {isBookingActive && confirmedBooking && (
-        <div className="booking-card">
-          <h3>Your Booking Details</h3>
-          <div className="booking-details">
-            <div className="detail-item">
-              <span className="detail-label">📅 From:</span>
-              <span className="detail-value1">{confirmedBooking.from}</span>
-            </div>
-            <div className="detail-item">
-              <span className="detail-label">📅 To:</span>
-              <span className="detail-value1">{confirmedBooking.to}</span>
-            </div>
-            <div className="detail-item">
-              <span className="detail-label"><b>Monday :</b><br></br>{weekDates.Monday}</span>
-              <span className="detail-value">{confirmedBooking.slotIds ? getShiftTiming(confirmedBooking.slotIds[0]) : 'Leave'}</span>
-            </div>
-            <div className="detail-item">
-              <span className="detail-label"><b>Tuesday : </b><br></br>{weekDates.Tuesday}</span>
-              <span className="detail-value">{confirmedBooking.slotIds ? getShiftTiming(confirmedBooking.slotIds[1]) : 'Leave'}</span>
-            </div>
-            <div className="detail-item">
-              <span className="detail-label"><b>Wednesday : </b><br></br>{weekDates.Wednesday}</span>
-              <span className="detail-value">{confirmedBooking.slotIds ? getShiftTiming(confirmedBooking.slotIds[2]) : 'Leave'}</span>
-            </div>
-            <div className="detail-item">
-              <span className="detail-label"><b>Thursday :</b><br></br>{weekDates.Thursday}</span>
-              <span className="detail-value">{confirmedBooking.slotIds ? getShiftTiming(confirmedBooking.slotIds[3]) : 'Leave'}</span>
-            </div>
-            <div className="detail-item">
-              <span className="detail-label"><b>Friday :</b><br></br>{weekDates.Friday}</span>
-              <span className="detail-value">{confirmedBooking.slotIds ? getShiftTiming(confirmedBooking.slotIds[4]) : 'Leave'}</span>
-            </div>
-          </div>
-          <button className="delete-button" onClick={() => setShowDeleteConfirmation(true)}>
-            Delete Booking
-          </button>
-        </div>
-      )}  */}
-      
+    
 
       {/* Delete Confirmation Dialog */}
       {showDeleteConfirmation && (
