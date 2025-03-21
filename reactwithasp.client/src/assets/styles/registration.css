@@ -118,6 +118,7 @@ input {
   background-color: #fff;
   outline: none;
   transition: border 0.3s ease;
+  margin-top: 9px;
 }
 
 .registration-form .form-group input:focus {
