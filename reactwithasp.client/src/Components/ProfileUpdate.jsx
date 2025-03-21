@@ -3,6 +3,7 @@ import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import "../assets/styles/ProfileUpdate.css";
 import BizMoveLogo from "../assets/images/BizMoveLogo.png";
+import { MdAccountCircle, MdSave, MdRefresh, MdError } from 'react-icons/md';
 
 const BASE_URL = 'http://localhost:5182';
 
@@ -14,7 +15,7 @@ const EditProfile = () => {
     address: "",
     nodalPoint: "",
   });
-  const [nodalPoints, setNodalPoints] = useState([]); 
+  const [nodalPoints, setNodalPoints] = useState([]);
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
@@ -28,10 +29,11 @@ const EditProfile = () => {
 
     const fetchUserData = async () => {
       try {
+        setLoading(true);
         const response = await axios.get(`${BASE_URL}/api/Users/${userId}`);
         if (response && response.data.success) {
           setUserData(response.data.data);
-          sessionStorage.setItem("nodalPoint", response.data.data.nodalPoint); // Store nodal point in sessionStorage
+          sessionStorage.setItem("nodalPoint", response.data.data.nodalPoint);
         } else {
           setMessage("Failed to load profile data.");
         }
@@ -87,7 +89,7 @@ const EditProfile = () => {
           sessionStorage.clear();
           localStorage.clear();
           navigate("/");
-        }, 2000); 
+        }, 2000);
       }
     } catch (error) {
       console.error("Error updating profile:", error);
@@ -98,7 +100,7 @@ const EditProfile = () => {
   };
 
   return (
-    <div>
+    <div className="profile-update-container">
       <div className="user-dashboard-header">
         <img src={BizMoveLogo} alt="BizMove Logo" className="logo" />
         <div className="navbar-right">
@@ -107,71 +109,46 @@ const EditProfile = () => {
         </div>
       </div>
 
-      <div className="edit-profile-page">
-        <div className="edit-profile-container">
+      <div className="profile-card">
+        <div className="profile-header">
+          <MdAccountCircle className="profile-icon" />
+          <div className="edit-profile">
           <h2>Edit Profile</h2>
-          {loading && <p>Loading...</p>}
-          {message && <p className={`message ${message.includes("successfully") ? "success" : "error"}`}>{message}</p>}
-          <form onSubmit={handleSubmit} className="edit-profile-form">
-            <div className="form-group NameUpdate">
-              <label htmlFor="name" className="edit-name">Name:</label>
-              <input
-                type="text"
-                id="name"
-                name="name"
-                value={userData.name || ""}
-                onChange={handleChange}
-                required
-                className="name-update-profile"
-              />
-            </div>
-            <div className="form-group mob-num-update">
-              <label htmlFor="mobileNumber">Mobile Number:</label>
-              <input
-                type="tel"
-                id="mobileNumber"
-                name="mobileNumber"
-                value={userData.mobileNumber || ""}
-                onChange={handleChange}
-                required
-                className="add-edit-prof"
-              />
-            </div>
-            <div className="form-group add-update-profile">
-              <label htmlFor="address">Address:</label>
-              <textarea
-                id="address"
-                name="address"
-                value={userData.address || ""}
-                onChange={handleChange}
-                required
-              />
-            </div>
-            <div className="form-group nodal-update-profile">
-              <label htmlFor="nodalPoint">Nodal Point:</label>
-              <select
-                id="nodalPoint"
-                name="nodalPoint"
-                value={userData.nodalPoint || ""}
-                onChange={handleChange}
-                required
-              >
-                <option value="" disabled>
-                  Select your nodal point
-                </option>
-                {nodalPoints.map((point) => (
-                  <option key={point.id} value={point.locationName}>
-                    {point.locationName}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <button type="submit" className="update-btn">
-              Update
-            </button>
-          </form>
+          </div>
         </div>
+
+        {loading && <div className="loading-message"><MdRefresh className="loading-icon" /> Loading...</div>}
+        {message && (
+          <div className={`message ${message.includes("successfully") ? "success" : "error"}`}>
+            {message.includes("successfully") ? <MdSave className="message-icon success-icon" /> : <MdError className="message-icon error-icon" />}
+            {message}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="profile-form">
+          <div className="form-group1">
+            <label htmlFor="name">Name:</label>
+            <input type="text" id="name" name="name" value={userData.name || ""} onChange={handleChange} required className="input-field" />
+          </div>
+          <div className="form-group2">
+            <label htmlFor="mobileNumber">Mobile Number:</label>
+            <input type="tel" id="mobileNumber" name="mobileNumber" value={userData.mobileNumber || ""} onChange={handleChange} required className="input-field" />
+          </div>
+          <div className="form-group3">
+            <label htmlFor="address">Address:</label>
+            <textarea id="address" name="address" value={userData.address || ""} onChange={handleChange} required className="input-field" />
+          </div>
+          <div className="form-group4">
+            <label htmlFor="nodalPoint">Nodal Point:</label>
+            <select id="nodalPoint" name="nodalPoint" value={userData.nodalPoint || ""} onChange={handleChange} required className="input-field">
+              <option value="" disabled>Select your nodal point</option>
+              {nodalPoints.map((point) => (
+                <option key={point.id} value={point.locationName}>{point.locationName}</option>
+              ))}
+            </select>
+          </div>
+          <button type="submit" className="save-button">Save Changes</button>
+        </form>
       </div>
     </div>
   );
