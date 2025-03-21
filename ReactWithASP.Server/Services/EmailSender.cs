@@ -20,7 +20,7 @@ namespace ReactWithASP.Server.Services
         public async Task SendEmailAsync(string recipientEmail, string subject, string body)
         {
             var message = new MimeMessage();
-            message.From.Add(new MailboxAddress("CabRosterApp", _senderEmail));
+            message.From.Add(new MailboxAddress("BizMove Eversana", _senderEmail));
             message.To.Add(new MailboxAddress("", recipientEmail));
             message.Subject = subject;
 

@@ -3,6 +3,7 @@ using ReactWithASP.Server.Data;
 using ReactWithASP.Server.DTOs;
 using ReactWithASP.Server.Models;
 using ReactWithASP.Server.Repositories.Interfaces;
+using ReactWithASP.Server.Services;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,10 +14,12 @@ namespace ReactWithASP.Server.Repositories.Implementation
     public class BookingRepository : IBookingRepository
     {
         private readonly ReactWithASPDbContext _context;
+        private readonly IEmailSender _emailSender;
 
-        public BookingRepository(ReactWithASPDbContext context)
+        public BookingRepository(ReactWithASPDbContext context, IEmailSender emailSender)
         {
             _context = context;
+            _emailSender = emailSender;
         }
 
         public async Task<List<Booking>> GetAllBookingsAsync()
@@ -62,6 +65,10 @@ namespace ReactWithASP.Server.Repositories.Implementation
 
             _context.Bookings.Add(booking);
             await _context.SaveChangesAsync();
+
+            // Send email notification for successful booking
+            await SendBookingConfirmationEmail(booking, "created");
+
             return booking;
         }
 
@@ -86,8 +93,17 @@ namespace ReactWithASP.Server.Repositories.Implementation
             existingBooking.ThursdaySlotId = booking.ThursdaySlotId == 0 ? null : booking.ThursdaySlotId;
             existingBooking.FridaySlotId = booking.FridaySlotId == 0 ? null : booking.FridaySlotId;
 
-            return await _context.SaveChangesAsync() > 0;
+            var result = await _context.SaveChangesAsync() > 0;
+
+            if (result)
+            {
+                // Send email notification for successful modification
+                await SendBookingConfirmationEmail(existingBooking, "modified");
+            }
+
+            return result;
         }
+
         public async Task<bool> DeleteBookingAsync(int id)
         {
             var booking = await _context.Bookings.FirstOrDefaultAsync(b => b.Id == id);
@@ -128,5 +144,52 @@ namespace ReactWithASP.Server.Repositories.Implementation
 
             return booking;
         }
+
+        private async Task SendBookingConfirmationEmail(Booking booking, string action)
+        {
+            var user = await _context.Users.FirstOrDefaultAsync(u => u.Id == booking.UserId);
+            if (user == null) return;
+
+            string subject = $"Booking {action} Successfully - BizMove";
+            string body = $@"
+<html>
+<body style='font-family: Arial, sans-serif; color: #000000; background-color: #ffffff; padding: 20px;'>
+    <p style='font-size: 14px;'><b>Dear {user.Name},</b></p>
+    <p style='font-size: 14px;'>Your booking has been successfully {action}. Below are your booking details:</p>
+
+    <p style='font-size: 14px;'><b>Booking Details:</b></p>
+    <p style='margin-left: 10px;'><b>📅 From:</b> {booking.From:dd-MM-yyyy}<br><b>📅 To:</b> {booking.To:dd-MM-yyyy}</p>
+
+    <p style='font-size: 14px;'><b>Daily Schedule:</b></p>
+    <ul style='list-style-type: disc;'>
+        <li><b>Monday:</b> {GetSlotName(booking.MondaySlotId)}</li>
+        <li><b>Tuesday:</b> {GetSlotName(booking.TuesdaySlotId)}</li>
+        <li><b>Wednesday:</b> {GetSlotName(booking.WednesdaySlotId)}</li>
+        <li><b>Thursday:</b> {GetSlotName(booking.ThursdaySlotId)}</li>
+        <li><b>Friday:</b> {GetSlotName(booking.FridaySlotId)}</li>
+    </ul>
+
+    <p style='font-size: 14px;'>Safe & Convenient Rides,<br><b>BizMove Team</b></p>
+    <p style='font-size: 12px; color: #666666;'>This is an automated message. Please do not reply to this email.</p>
+</body>
+</html>";
+
+
+
+            await _emailSender.SendEmailAsync(user.Email, subject, body);
+        }
+
+        private string GetSlotName(int? slotId)
+        {
+            if (slotId == null || slotId == 0) return "Leave";
+            var slot = _context.TimeSlots.FirstOrDefault(s => s.Id == slotId);
+            if (slot == null) return "Leave";
+
+            // Format the times as "hh:mm tt" (e.g., 10:00 AM, 7:00 PM)
+            string formattedStartTime = DateTime.Today.Add(slot.StartTime).ToString("hh:mm tt");
+            string formattedEndTime = DateTime.Today.Add(slot.EndTime).ToString("hh:mm tt");
+            return $"{formattedStartTime} - {formattedEndTime}";
+        }
+
     }
 }

@@ -1,23 +1,28 @@
-
+body{
+  background-color: white;
+}
 /* Booking Container */
 .booking-container {
   max-width: 1000px;
   margin: 0 auto;
   padding: 20px;
   font-family: Arial, sans-serif;
-  height: 500px;
+  height: 460px;
   margin-top: 79px;
-  margin-right: 165px;
-  background-color: rgba(255, 255, 255, 0.788); /* Semi-transparent white background */
-  border-radius: 20px;
-  backdrop-filter: blur(-5px); /* Adds a blur effect to the background */
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1); /* Subtle shadow for depth */
+  margin-right: -11px;
+  background-color: rgba(255, 255, 255, 0.788);
+  border-radius: 10px;
+  backdrop-filter: blur(-5px);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  width: 3000px;
+  position: relative; /* Add this line */
 }
 
 .week-view {
   display: flex;
   justify-content: space-between;
   margin-bottom: 80px;
+  margin-left: 9.9px;
 }
 
 .day-column {
@@ -26,22 +31,26 @@
 }
 
 .day-card {
-  background-color: #509b9b;
+  background-color: #203333;
   color: white;
   padding: 15px 0;
-  border-radius: 16px;
+  border-radius: 10px;
   margin-bottom: 5px;
   transition: transform 0.3s ease, box-shadow 0.3s ease;
+  height: 100px;
+  width: 170px;
 }
 
 .day-card:hover {
   transform: translateY(-5px);
-  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 8px 16px rgba(253, 251, 251, 0);
 }
 
 .day-number {
   font-size: 50px;
   font-weight: bold;
+  margin-bottom: -18px;
+  margin-top: -14px;
 }
 
 .day-name {
@@ -49,7 +58,7 @@
   margin-top: 5px;
 }
 
-/* Time Slot Selector */
+
 .time-slot-container {
   position: relative;
 }
@@ -58,13 +67,14 @@
   background-color: #e0e0e0;
   padding: 10px;
   cursor: pointer;
-  border-radius: 10px;
+  border-radius: 7px;
   display: flex;
   justify-content: space-between;
   align-items: center;
   font-size: 14px;
-  margin-top: 20px;
+  margin-top: 1px;
   transition: background-color 0.3s ease;
+  width: 150px;
 }
 
 .time-slot-selector:hover {
@@ -77,19 +87,20 @@
 
 .dropdown-menu {
   position: absolute;
-  width: 100%;
+  width: 95%;
   background-color: white;
   border: 1px solid #ccc;
-  border-radius: 4px;
+  border-radius: 8px;
   z-index: 100;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  margin-top: 1.9px;
 }
 
 .dropdown-item {
   padding: 5px;
   cursor: pointer;
   text-align: left;
-  border-bottom: 3px solid #eee;
+  font-size: 16px;
   transition: background-color 0.3s ease;
 }
 
@@ -106,21 +117,21 @@
   font-weight: bold;
 }
 
-/* Submit Button */
 .submit-button {
-  background-color: #4caf50;
+  background-color: #203333;
   color: white;
   border: none;
   padding: 12px 30px;
-  font-size: 16px;
+  font-size: 15px;
   border-radius: 10px;
   cursor: pointer;
-  margin-top: -40px;
+  margin-top: -1px;
   display: block;
   margin-left: auto;
   margin-right: auto;
   width: 200px;
   transition: background-color 0.3s ease, transform 0.3s ease;
+  margin-top: -35px;
 }
 
 .submit-button:disabled {
@@ -133,7 +144,7 @@
   transform: translateY(-2px);
 }
 
-/* Confirmation Popup */
+
 .confirmation-popup {
   position: fixed;
   top: 0;
@@ -157,9 +168,9 @@
 }
 
 .booking-details {
-  margin: 20px 0;
-  text-align: center;
-  
+  text-align: left;
+  margin-bottom: 15px;
+  margin-left: 20px;
 }
 
 .confirmation-buttons {
@@ -191,27 +202,128 @@
   border-radius: 10px;
 }
 
-/* Booking Card */
 .booking-card {
-  margin: 20px auto;
+  max-width: 1000px;
+  margin: 0 auto;
   padding: 20px;
-  border: 1px solid #ccc;
-  border-radius: 50px;
-  width: 900px;
-  text-align: center;
-  background-color: rgba(249, 249, 249, 0.562); /* Semi-transparent background */
-  backdrop-filter: blur(5px); /* Adds a blur effect */
+  font-family: Arial, sans-serif;
+  height: 650px;
+  margin-top: 25px;
+  margin-right: -11px;
+  background-color: rgba(255, 255, 255, 0.788);
+  border-radius: 10px;
+  backdrop-filter: blur(-5px);
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  width: 3000px;
+}
+
+.booking-card:hover {
+  transform: translateY(-2px); 
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2); 
 }
 
 .booking-card h3 {
   margin-bottom: 15px;
+  font-size: 1.5em;
+  color: #002F6C; 
+  font-weight: bold;
 }
 
 .booking-details {
-  text-align: center;
+  text-align: left;
   margin-bottom: 15px;
+}
 
+.detail-item {
+  display: flex
+;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px;
+  transition: background-color 0.3s ease;
+  margin-bottom: 10px;
+  background-color: #fbfbfb;
+}
+
+
+.detail-item:last-child {
+  border-bottom: none; 
+}
+
+.detail-item:hover {
+  background-color: #f9f9f9;
+}
+
+.detail-label {
+  
+  color: #002F6C;
+  margin-left: 50px;
+}
+
+.detail-value {
+  color: #333;
+  margin-right: 65px;
+}
+
+.detail-item {
+  display: flex
+;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px;
+
+  border-radius: 10px;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.detail-item:last-child {
+  border-bottom: none; 
+}
+
+.detail-item:hover {
+  background-color: #f9f9f9; 
+}
+
+.delete-button {
+  background-color: #ec6464; 
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 10px;
+  cursor: pointer;
+  width: 200px;
+  transition: background-color 0.3s ease;
+  margin-top: 20px; /* Space above the button */
+}
+
+.delete-button:hover {
+  background-color: #f58585; /* Lighter red on hover */
+}
+.modify-button, .cancel-button {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: background-color 0.3s ease;
+}
+
+.modify-button {
+  background-color: #203333;
+  color: white;
+}
+
+.modify-button:hover {
+  background-color: #45a049;
+}
+
+.cancel-button {
+  background-color: #ec6464;
+  color: white;
+}
+
+.cancel-button:hover {
+  background-color: #f58585;
 }
 
 .delete-button {
@@ -236,8 +348,10 @@
   background-color: rgba(255, 255, 255, 0.308); /* Semi-transparent background */
   backdrop-filter: blur(5px); /* Adds a blur effect */
   padding: 20px;
-  border-radius: 20px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  border-radius: 10px;
+  margin-top: 20px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  width: 3000px;
 }
 
 /* Logo */
@@ -257,7 +371,7 @@
   font-weight: bold;
   color: white;
   /* margin-bottom: 5px; */
-  margin-top: 10px;
+  margin-top: 6px;
 }
 .bg-blue-600 {
   background-color: #002F6C;
@@ -267,10 +381,186 @@
   margin-bottom: 20px;
 }
 h1 {
-  font-size: 2.2em;
+  font-size: 2.1em;
   line-height: 1.1;
 }
 
+.booking-status {
+  margin-bottom: 35px;
+  font-size: 15px;
+  font-weight: bold;
+  color: #5a6b5b;
+  padding: 10px 15px;
+  background-color: #f0f8f0;
+  border-radius: 50px;
+  border: 2px solid #d3e5d4;
+  display: inline-block;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+  margin-top: 8px;
+  height: 20px;
+}
+
+.booking-status:hover {
+  transform: translateY(-2px); 
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); 
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .booking-status {
+    font-size: 16px; 
+    padding: 8px 12px; 
+  }
+}
+
+@media (max-width: 480px) {
+  .booking-status {
+    font-size: 14px; 
+    padding: 6px 10px; 
+  }
+}
+
+.criteria-container {
+  max-width: 1000px;
+  margin: 20px auto;
+  padding: 20px;
+  background-color: rgba(255, 255, 255, 0.9);
+  border-radius: 10px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  margin-right: -11px;
+}
+
+.criteria-header {
+  font-size: 1.5em;
+  font-weight: bold;
+  margin-bottom: 20px;
+  color: #333;
+  text-align: center;
+}
+
+.criteria-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.criteria-item {
+  display: flex;
+  align-items: flex-start;
+  padding: 15px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background-color: white;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.criteria-item:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.criteria-icon {
+  width: 30px;
+  height: 30px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 50%;
+  margin-right: 15px;
+  font-size: 1em;
+}
+
+.criteria-item p {
+  margin: 0;
+  font-size: 0.9em;
+  color: #555;
+}
+
+.criteria-item strong {
+  color: #002F6C;
+  font-size: 15px;
+}
+
+.text-blue-100{
+  margin-right: 230px;
 
 
+}
+.text-blue-200{
+  margin: 0;
+  font-size: 0.95em;
+  color: #333;
+  text-align: left;
 
+}
+.text-blue-300{
+  margin: 0;
+  font-size: 0.95em;
+  color: #333;
+  text-align: left;
+  
+
+}
+.text-blue-400{
+  margin: 0;
+  font-size: 0.95em;
+  color: #333;
+  text-align: left;
+  
+}
+.detail-value1{
+  margin-right: 720px;
+}
+.day-icon {
+  display: inline-block;
+  width: 24px; /* Adjust size as needed */
+  height: 24px; /* Adjust size as needed */
+  background-color: #203333; /* Dark background for the icon */
+  color: white; /* White text for the icon */
+  border-radius: 50%; /* Make it circular */
+  text-align: center;
+  line-height: 24px; /* Center the text vertically */
+  margin-right: 8px; /* Space between the icon and the day name */
+  font-weight: bold;
+  font-size: 14px; /* Adjust font size as needed */
+}
+
+
+.loading-spinner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.animate-spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Adjust the confirmation buttons when loading */
+.confirmation-buttons button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+/* Enhance the loading state visibility */
+.confirm-button:disabled {
+  background-color: #3b82f6;
+}
+
+.booking-details-icon {
+  position: absolute; /* Add this line */
+  top: 10px; /* Adjust as needed */
+  right: 10px; /* Adjust as needed */
+  font-size: 30px;
+}
+  

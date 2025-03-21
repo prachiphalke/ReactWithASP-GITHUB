@@ -1,0 +1,23 @@
+.delete-button1{
+    background-color: #ec6464; 
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 10px;
+  cursor: pointer;
+  width: 200px;
+  transition: background-color 0.3s ease;
+
+}
+.booking-details-container1 {
+    max-width: 800px; 
+    margin: 20px auto; 
+    padding: 20px;
+    background-color: #f9f9f9;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+.delete-button1:hover {
+    background-color: #f58585; 
+  }
+
