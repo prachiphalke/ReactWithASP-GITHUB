@@ -297,11 +297,7 @@ const CabBookingPage = () => {
                     ))}
                   </tbody>
                 </table>
-                <div className="export-container">
-                  <button className="export-btn btn btn-primary" onClick={handleExport}>
-                    <FaDownload className="mr-2" /> Export
-                  </button>
-                </div>
+                
               </>
             ) : (
               <div className="no-bookings-message">
@@ -311,6 +307,11 @@ const CabBookingPage = () => {
           </div>
         )}
       </main>
+      <div className="export-container">
+                  <button className="export-btn btn btn-primary" onClick={handleExport}>
+                    <FaDownload className="mr-2" /> Export
+                  </button>
+                </div>
     </div>
   )
 }

@@ -4,8 +4,40 @@ import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import '../assets/styles/BookingDashboard.css';
 import BizMoveLogo from "../assets/images/BizMoveLogo.png";
+import { FaInfoCircle } from 'react-icons/fa';
 
 const BASE_URL = 'http://localhost:5182';
+const calculateWeekDates = () => {
+  const currentDate = new Date();
+  const currentDay = currentDate.getDay(); // 0 = Sunday, 5 = Friday, 6 = Saturday
+
+  // Calculate the next Monday
+  const daysToNextMonday = currentDay === 0 ? 1 : 8 - currentDay;
+  const nextMonday = new Date(currentDate);
+  nextMonday.setDate(currentDate.getDate() + daysToNextMonday);
+
+  // Format the date as YYYY-MM-DD
+  const formatDate = (date) => date.toISOString().split("T")[0];
+
+  // Calculate dates for Monday to Friday
+  const monday = new Date(nextMonday);
+  const tuesday = new Date(nextMonday);
+  tuesday.setDate(monday.getDate() + 1);
+  const wednesday = new Date(nextMonday);
+  wednesday.setDate(monday.getDate() + 2);
+  const thursday = new Date(nextMonday);
+  thursday.setDate(monday.getDate() + 3);
+  const friday = new Date(nextMonday);
+  friday.setDate(monday.getDate() + 4);
+
+  return {
+    Monday: formatDate(monday),
+    Tuesday: formatDate(tuesday),
+    Wednesday: formatDate(wednesday),
+    Thursday: formatDate(thursday),
+    Friday: formatDate(friday),
+  };
+};
 
 const BookingDashboard = () => {
   const [timeSlots, setTimeSlots] = useState([]);
@@ -20,7 +52,15 @@ const BookingDashboard = () => {
   const [confirmedBooking, setConfirmedBooking] = useState(null);
   const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
   const [isBookingClosed, setIsBookingClosed] = useState(false);
+  const [bookingStatus, setBookingStatus] = useState('Not Booked'); // State for booking status
+  const [confirmLoading, setConfirmLoading] = useState(false); // New state for confirm button loading
   const navigate = useNavigate();
+  const [weekDates, setWeekDates] = useState({});
+
+  useEffect(() => {
+    const dates = calculateWeekDates();
+    setWeekDates(dates);
+  }, []);
 
   useEffect(() => {
     fetchTimeSlots();
@@ -35,10 +75,11 @@ const BookingDashboard = () => {
 
   const checkBookingDeadline = () => {
     const now = new Date();
-    const currentDay = now.getDay(); 
+    const currentDay = now.getDay(); // 0 = Sunday, 5 = Friday, 6 = Saturday
     const currentHour = now.getHours();
     const currentMinutes = now.getMinutes();
 
+    // Check if it's weekend (Saturday or Sunday)
     if (currentDay === 6 || currentDay === 0) {
       setIsBookingClosed(true);
       return;
@@ -96,6 +137,7 @@ const BookingDashboard = () => {
       if (latestBooking && latestBooking.userId === userId) {
         setConfirmedBooking(latestBooking);
         setIsBookingActive(true);
+        setBookingStatus('Booked'); // Set status to "Booked"
         localStorage.setItem('bookingData', JSON.stringify(latestBooking));
       } else {
         console.warn('Retrieved booking does not match current user ID.');
@@ -108,12 +150,13 @@ const BookingDashboard = () => {
     }
   };
 
-
   const clearBookingData = () => {
     localStorage.removeItem('bookingData');
     setConfirmedBooking(null);
     setIsBookingActive(false);
+    setBookingStatus('Not Booked'); // Reset status to "Not Booked"
   };
+
   const getMonthName = (date) => {
     return date.toLocaleString('default', { month: 'long' });
   };
@@ -158,7 +201,7 @@ const BookingDashboard = () => {
 
   const fetchUserName = () => {
     const name = localStorage.getItem('userName');
-    console.log('Retrieved username from localStorage:', name); 
+    console.log('Retrieved username from localStorage:', name);
     if (name) {
       setUserName(name);
     } else {
@@ -176,7 +219,7 @@ const BookingDashboard = () => {
 
   const handleSlotSelect = (day, slotId, isPTO = false) => {
     if (isBookingClosed || isBookingActive) {
-      return; 
+      return;
     }
     setSelectedSlots({ ...selectedSlots, [day]: isPTO ? 'PTO' : slotId });
     setShowDropdown(null);
@@ -243,7 +286,8 @@ const BookingDashboard = () => {
       return;
     }
 
-  
+    // Set confirm button loading state to true
+    setConfirmLoading(true);
 
     const formattedBookingDetails = {
       ...bookingDetails,
@@ -258,29 +302,26 @@ const BookingDashboard = () => {
       fridaySlotId: bookingDetails.fridaySlotId === 'PTO' ? null :
         (bookingDetails.fridaySlotId ? parseInt(bookingDetails.fridaySlotId) : null),
     };
-  
+
     console.log('Submitting Booking Details:', formattedBookingDetails);
-  
+
     try {
       setLoading(true);
       const method = confirmedBooking ? 'PUT' : 'POST';
       const url = confirmedBooking ? `${BASE_URL}/api/Booking/modify/${confirmedBooking.id}` : `${BASE_URL}/api/Booking`;
-  
+
       const response = await fetch(url, {
         method,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formattedBookingDetails),
       });
-  
+
       if (!response.ok) {
         const errorData = await response.json();
         console.error('Backend Error:', errorData);
 
         let errorMessage = 'Failed to submit booking';
         if (errorData.errors) {
-     
-
-
           const validationErrors = Object.values(errorData.errors).flat();
           if (validationErrors.length > 0) {
             errorMessage = validationErrors.join(', ');
@@ -292,7 +333,7 @@ const BookingDashboard = () => {
         }
         throw new Error(errorMessage);
       }
-  
+
       const result = await response.json();
       toast.success(confirmedBooking ? 'Booking modified successfully!' : 'Booking confirmed successfully!');
       localStorage.setItem('bookingData', JSON.stringify(result));
@@ -300,6 +341,7 @@ const BookingDashboard = () => {
       setSelectedSlots({});
       setShowConfirmation(false);
       setIsBookingActive(true);
+      setBookingStatus('Booked'); // Update status to "Booked"
 
       await fetchUserBookingData();
     } catch (error) {
@@ -307,6 +349,7 @@ const BookingDashboard = () => {
       toast.error(error.message || 'Failed to confirm booking. Please try again.');
     } finally {
       setLoading(false);
+      setConfirmLoading(false); // Reset confirm button loading state
       setShowConfirmation(false);
     }
   };
@@ -333,7 +376,6 @@ const BookingDashboard = () => {
           console.error('Delete error response:', errorData);
           errorMessage = errorData.message || errorData.title || errorMessage;
         } catch (e) {
-          
           errorMessage = response.statusText || errorMessage;
         }
         throw new Error(errorMessage);
@@ -341,11 +383,11 @@ const BookingDashboard = () => {
 
       toast.success('Booking deleted successfully!');
 
-     
       localStorage.removeItem('bookingData');
       setConfirmedBooking(null);
       setShowDeleteConfirmation(false);
       setIsBookingActive(false);
+      setBookingStatus('Not Booked'); // Reset status to "Not Booked"
     } catch (error) {
       console.error('Error deleting booking:', error);
       toast.error(error.message || 'Failed to delete booking. Please try again.');
@@ -356,7 +398,7 @@ const BookingDashboard = () => {
 
   const handleModify = () => {
     if (!confirmedBooking) return;
-  
+
     // Reset the selected slots with the current booking data
     setSelectedSlots({
       MONDAY: confirmedBooking.mondaySlotId,
@@ -365,20 +407,20 @@ const BookingDashboard = () => {
       THURSDAY: confirmedBooking.thursdaySlotId,
       FRIDAY: confirmedBooking.fridaySlotId,
     });
-  
+
     // Set the booking as inactive temporarily to allow modifications
     setIsBookingActive(false);
   };
 
   const getShiftTiming = (slotId) => {
     if (slotId === null || slotId === undefined || slotId === 0) {
-      return 'Leave'; 
+      return 'Leave';
     }
     if (slotId === 'PTO') {
-      return 'PTO'; 
+      return 'PTO';
     }
     const slot = timeSlots.find(slot => slot.id === slotId);
-    return slot ? `${slot.startTime} - ${slot.endTime}` : 'Leave'; 
+    return slot ? `${slot.startTime} - ${slot.endTime}` : 'Leave';
   };
 
   const days = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY'];
@@ -422,6 +464,22 @@ const BookingDashboard = () => {
             </p>
           </div>
         )}
+        
+        {/* Booking Status Indicator */}
+        <div className="booking-status">
+          <strong>Status:</strong> {bookingStatus}
+        </div>
+        {isBookingActive && bookingStatus === 'Booked' && (
+        <div className="booking-details-icon">
+                <i
+                    className="info-icon"
+                    onClick={() => navigate('/booking-details', { state: { booking: confirmedBooking, weekDates: weekDates, timeSlots: timeSlots } })}
+                >
+                    <FaInfoCircle />
+                </i>
+            </div>
+            )}
+        
 
         <div className="week-view">
           {days.map((day, index) => {
@@ -474,8 +532,9 @@ const BookingDashboard = () => {
           onClick={isBookingActive ? handleModify : handleSubmit}
           disabled={loading || isBookingClosed}
         >
-          {loading ? 'SUBMITTING...' : isBookingClosed ? 'BOOKING CLOSED' : isBookingActive ? 'MODIFY' : 'SUBMIT'}
+          {loading ? 'SUBMITTING...' : isBookingClosed ? 'BOOKING CLOSED' : isBookingActive ? 'Modify Booking' : 'Book Now'}
         </button>
+        
       </div>
 
       {/* Confirmation Popup */}
@@ -484,42 +543,76 @@ const BookingDashboard = () => {
           <div className="confirmation-content">
             <h2>Booking Confirmation</h2>
             <div className="booking-details">
-              <p><strong>From:</strong> {bookingDetails?.from}</p>
-              <p><strong>To:</strong> {bookingDetails?.to}</p>
-              <p><strong>Monday:</strong> {getShiftTiming(bookingDetails?.mondaySlotId)}</p>
-              <p><strong>Tuesday:</strong> {getShiftTiming(bookingDetails?.tuesdaySlotId)}</p>
-              <p><strong>Wednesday:</strong> {getShiftTiming(bookingDetails?.wednesdaySlotId)}</p>
-              <p><strong>Thursday:</strong> {getShiftTiming(bookingDetails?.thursdaySlotId)}</p>
-              <p><strong>Friday:</strong> {getShiftTiming(bookingDetails?.fridaySlotId)}</p>
+              <p><strong>📅 From : </strong> {bookingDetails?.from}</p>
+              <p><strong>📅 To : </strong> {bookingDetails?.to}</p>
+              <p><strong>Monday :</strong> {getShiftTiming(bookingDetails?.mondaySlotId)}</p>
+              <p><strong>Tuesday :</strong> {getShiftTiming(bookingDetails?.tuesdaySlotId)}</p>
+              <p><strong>Wednesday :</strong> {getShiftTiming(bookingDetails?.wednesdaySlotId)}</p>
+              <p><strong>Thursday :</strong> {getShiftTiming(bookingDetails?.thursdaySlotId)}</p>
+              <p><strong>Friday :</strong> {getShiftTiming(bookingDetails?.fridaySlotId)}</p>
             </div>
             <div className="confirmation-buttons">
-              <button className="cancel-button" onClick={handleCancel}>Cancel</button>
-              <button className="confirm-button" onClick={handleConfirm}>Confirm</button>
+              <button className="cancel-button" onClick={handleCancel} disabled={confirmLoading}>Cancel</button>
+              <button className="confirm-button" onClick={handleConfirm} disabled={confirmLoading}>
+                {confirmLoading ? (
+                  <span className="loading-spinner">
+                    <svg className="animate-spin h-5 w-5 mr-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    Loading...
+                  </span>
+                ) : (
+                  'Confirm'
+                )}
+              </button>
             </div>
           </div>
         </div>
       )}
 
       {/* Booking Card */}
-      {isBookingActive && confirmedBooking && (
+       {/* {isBookingActive && confirmedBooking && (
         <div className="booking-card">
-          <h3>Your Booking</h3>
+          <h3>Your Booking Details</h3>
           <div className="booking-details">
-            <p><strong>From:</strong> {confirmedBooking.from}</p>
-            <p><strong>To:</strong> {confirmedBooking.to}</p>
-            <p><strong>Monday:</strong> {confirmedBooking.slotIds ? getShiftTiming(confirmedBooking.slotIds[0]) : 'Leave'}</p>
-            <p><strong>Tuesday:</strong> {confirmedBooking.slotIds ? getShiftTiming(confirmedBooking.slotIds[1]) : 'Leave'}</p>
-            <p><strong>Wednesday:</strong> {confirmedBooking.slotIds ? getShiftTiming(confirmedBooking.slotIds[2]) : 'Leave'}</p>
-            <p><strong>Thursday:</strong> {confirmedBooking.slotIds ? getShiftTiming(confirmedBooking.slotIds[3]) : 'Leave'}</p>
-            <p><strong>Friday:</strong> {confirmedBooking.slotIds ? getShiftTiming(confirmedBooking.slotIds[4]) : 'Leave'}</p>
+            <div className="detail-item">
+              <span className="detail-label">📅 From:</span>
+              <span className="detail-value1">{confirmedBooking.from}</span>
+            </div>
+            <div className="detail-item">
+              <span className="detail-label">📅 To:</span>
+              <span className="detail-value1">{confirmedBooking.to}</span>
+            </div>
+            <div className="detail-item">
+              <span className="detail-label"><b>Monday :</b><br></br>{weekDates.Monday}</span>
+              <span className="detail-value">{confirmedBooking.slotIds ? getShiftTiming(confirmedBooking.slotIds[0]) : 'Leave'}</span>
+            </div>
+            <div className="detail-item">
+              <span className="detail-label"><b>Tuesday : </b><br></br>{weekDates.Tuesday}</span>
+              <span className="detail-value">{confirmedBooking.slotIds ? getShiftTiming(confirmedBooking.slotIds[1]) : 'Leave'}</span>
+            </div>
+            <div className="detail-item">
+              <span className="detail-label"><b>Wednesday : </b><br></br>{weekDates.Wednesday}</span>
+              <span className="detail-value">{confirmedBooking.slotIds ? getShiftTiming(confirmedBooking.slotIds[2]) : 'Leave'}</span>
+            </div>
+            <div className="detail-item">
+              <span className="detail-label"><b>Thursday :</b><br></br>{weekDates.Thursday}</span>
+              <span className="detail-value">{confirmedBooking.slotIds ? getShiftTiming(confirmedBooking.slotIds[3]) : 'Leave'}</span>
+            </div>
+            <div className="detail-item">
+              <span className="detail-label"><b>Friday :</b><br></br>{weekDates.Friday}</span>
+              <span className="detail-value">{confirmedBooking.slotIds ? getShiftTiming(confirmedBooking.slotIds[4]) : 'Leave'}</span>
+            </div>
           </div>
           <button className="delete-button" onClick={() => setShowDeleteConfirmation(true)}>
             Delete Booking
           </button>
         </div>
-      )}
+      )}  */}
+      
 
-
+      {/* Delete Confirmation Dialog */}
       {showDeleteConfirmation && (
         <div className="confirmation-popup">
           <div className="confirmation-content">
@@ -533,20 +626,49 @@ const BookingDashboard = () => {
         </div>
       )}
 
-      <div className="criteria-container">
-        <div className="bg-blue-600 text-white p-4 mb-6 text-center rounded">
-          <strong>Important Booking Criteria</strong>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-          <div className="text-sm text-gray-700 space-y-4">
-            <p><strong>✅ Weekdays Only:</strong> Bookings are allowed from Monday to Friday of the upcoming week.</p>
-            <p><strong>⏳ Deadline:</strong> Booking will close at 7 PM on Friday.</p>
-            <p><strong>🚫 No Weekends:</strong> Saturday and Sunday are blocked for booking.</p>
-            <p><strong>🛑 No Past Dates:</strong> Previous dates are not available for selection.</p>
+<div className="criteria-container">
+        <h2 className="criteria-header">Important Booking Criteria</h2>
+        <div className="criteria-list">
+          <div className="criteria-item flex items-start p-4 bg-gray-50 rounded-lg border border-gray-200 hover:shadow-md transition-all">
+            <div className="criteria-icon bg-green-100 text-green-600 rounded-full w-6 h-6 flex items-center justify-center mr-3 flex-shrink-0">
+              <span>✓</span>
+            </div>
+            <div>
+              <p><strong className="text-blue-100">Weekdays Only</strong>
+                <br />Bookings are allowed from Monday to Friday of the upcoming week.
+              </p>
+            </div>
+          </div>
+
+          <div className="criteria-item flex items-start p-4 bg-gray-50 rounded-lg border border-gray-200 hover:shadow-md transition-all">
+            <div className="criteria-icon bg-red-100 text-red-600 rounded-full w-6 h-6 flex items-center justify-center mr-3 flex-shrink-0">
+              <span>🚫</span>
+            </div>
+            <div>
+              <p><strong className="text-blue-200">No Weekends</strong><br /> Saturday and Sunday are blocked for booking.</p>
+            </div>
+          </div>
+
+          <div className="criteria-item flex items-start p-4 bg-gray-50 rounded-lg border border-gray-200 hover:shadow-md transition-all">
+            <div className="criteria-icon bg-yellow-100 text-yellow-600 rounded-full w-6 h-6 flex items-center justify-center mr-3 flex-shrink-0">
+              <span>⏳row</span>
+            </div>
+            <div>
+              <p><strong className="text-blue-300">Deadline</strong><br /> Booking will close at 5 PM on Friday.</p>
+            </div>
+          </div>
+
+          <div className="criteria-item flex items-start p-4 bg-gray-50 rounded-lg border border-gray-200 hover:shadow-md transition-all">
+            <div className="criteria-icon bg-red-100 text-red-600 rounded-full w-6 h-6 flex items-center justify-center mr-3 flex-shrink-0">
+              <span>🛑</span>
+            </div>
+            <div>
+              <p><strong className="text-blue-400">No Past Dates</strong><br /> Previous dates are not available for selection.</p>
+            </div>
           </div>
         </div>
       </div>
-    </div>
+      </div>
   );
 };
 
