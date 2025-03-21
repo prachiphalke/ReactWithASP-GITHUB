@@ -4,8 +4,8 @@ import { useNavigate } from "react-router-dom";
 import "../assets/styles/ProfileUpdate.css";
 import BizMoveLogo from "../assets/images/BizMoveLogo.png";
 
-
 const BASE_URL = 'http://localhost:5182';
+
 const EditProfile = () => {
   const [userData, setUserData] = useState({
     id: "",
@@ -19,7 +19,6 @@ const EditProfile = () => {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
-
   useEffect(() => {
     const userId = sessionStorage.getItem("userId") || localStorage.getItem("userId");
     if (!userId) {
@@ -29,9 +28,10 @@ const EditProfile = () => {
 
     const fetchUserData = async () => {
       try {
-          const response = await axios.get(`${BASE_URL}/api/Users/${userId}`);
+        const response = await axios.get(`${BASE_URL}/api/Users/${userId}`);
         if (response && response.data.success) {
           setUserData(response.data.data);
+          sessionStorage.setItem("nodalPoint", response.data.data.nodalPoint); // Store nodal point in sessionStorage
         } else {
           setMessage("Failed to load profile data.");
         }
@@ -46,11 +46,10 @@ const EditProfile = () => {
     fetchUserData();
   }, []);
 
-
   useEffect(() => {
     const fetchNodalPoints = async () => {
       try {
-          const response = await axios.get(`${BASE_URL}/api/NodalPoint/get-nodal-points`);
+        const response = await axios.get(`${BASE_URL}/api/NodalPoint/get-nodal-points`);
         setNodalPoints(response.data || []);
       } catch (error) {
         console.error("Error fetching nodal points:", error);
@@ -60,7 +59,6 @@ const EditProfile = () => {
 
     fetchNodalPoints();
   }, []);
-
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -78,7 +76,7 @@ const EditProfile = () => {
 
     try {
       setLoading(true);
-        const response = await axios.put(`${BASE_URL}/api/Users/edit-profile`, {
+      const response = await axios.put(`${BASE_URL}/api/Users/edit-profile`, {
         id: userId,
         ...userData,
       });
@@ -101,15 +99,13 @@ const EditProfile = () => {
 
   return (
     <div>
-
       <div className="user-dashboard-header">
         <img src={BizMoveLogo} alt="BizMove Logo" className="logo" />
         <div className="navbar-right">
-        <span className="navbar-link" onClick={() => navigate("/BookingDashboard")}>Dashboard</span>
+          <span className="navbar-link" onClick={() => navigate("/BookingDashboard")}>Dashboard</span>
           <span className="navbar-link" onClick={() => navigate("/")}>Logout</span>
         </div>
       </div>
-
 
       <div className="edit-profile-page">
         <div className="edit-profile-container">
