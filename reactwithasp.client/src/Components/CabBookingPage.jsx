@@ -154,10 +154,10 @@ const CabBookingPage = () => {
 
   const handleExport = () => {
     if (bookings.length === 0) {
-      alert("No bookings available to export.");
-      return;
+      alert("No bookings available to export.")
+      return
     }
-  
+
     const headers = {
       "Sr No": "Sr No",
       Name: "Name",
@@ -169,8 +169,8 @@ const CabBookingPage = () => {
       Wednesday: `Wednesday\n(${weekDates.Wednesday})`,
       Thursday: `Thursday\n(${weekDates.Thursday})`,
       Friday: `Friday\n(${weekDates.Friday})`,
-    };
-  
+    }
+
     const data = bookings.map((booking, index) => ({
       "Sr No": index + 1,
       Name: booking.user,
@@ -182,38 +182,27 @@ const CabBookingPage = () => {
       Wednesday: booking.WednesdaySlot,
       Thursday: booking.ThursdaySlot,
       Friday: booking.FridaySlot,
-    }));
-  
-    const worksheet = XLSX.utils.json_to_sheet(data, { header: Object.keys(headers) });
-    XLSX.utils.sheet_add_aoa(worksheet, [Object.values(headers)], { origin: "A1" });
-  
-    // Center align all cells
-    const range = XLSX.utils.decode_range(worksheet["!ref"]);
-    for (let R = range.s.r; R <= range.e.r; ++R) {
-      for (let C = range.s.c; C <= range.e.c; ++C) {
-        const cellAddress = XLSX.utils.encode_cell({ r: R, c: C });
-        if (worksheet[cellAddress]) {
-          worksheet[cellAddress].s = { alignment: { horizontal: "center" } };
-        }
-      }
-    }
-  
+    }))
+
+    const worksheet = XLSX.utils.json_to_sheet(data, { header: Object.keys(headers) })
+    XLSX.utils.sheet_add_aoa(worksheet, [Object.values(headers)], { origin: "A1" })
+
     const columnWidths = Object.keys(headers).map((key) => {
       const maxLength = Math.max(
         ...data.map((row) => String(row[key]).length),
         key.length
-      );
-      return { wch: maxLength + 2 };
-    });
-  
-    worksheet["!cols"] = columnWidths;
-  
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, "Current Week Bookings");
-  
-    const filename = `Bookings_${weekDates.Monday}_to_${weekDates.Friday}.xlsx`;
-    XLSX.writeFile(workbook, filename);
-  };
+      )
+      return { wch: maxLength + 2 }
+    })
+
+    worksheet["!cols"] = columnWidths
+
+    const workbook = XLSX.utils.book_new()
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Current Week Bookings")
+
+    const filename = `Bookings_${weekDates.Monday}_to_${weekDates.Friday}.xlsx`
+    XLSX.writeFile(workbook, filename)
+  }
 
   return (
     <div className="cab-booking-page">
