@@ -72,7 +72,15 @@ namespace ReactWithASP.Server.CQRS.Commands.UserCommands
                 {
                     From = new MailAddress("srv_bizmoveeversana@eversana.com"),
                     Subject = "Your BizMove OTP for Secure Access",
-                    Body = $"Your OTP code is {otpCode}. It is valid for 5 minutes.",
+                    Body = $@"
+        <html>
+        <body>
+            <p>Dear User,</p>
+            <p>Your One-Time Password (OTP) for BizMove Registration is <b>{otpCode}</b>. This code is valid for 5 minutes.</p>
+            <p><b>For security reasons, please do not share this code with anyone.</b></p>
+            <p>Safe & Convenient Rides,<br><b>BizMove Team</b></p>
+        </body>
+        </html>",
                     IsBodyHtml = true
                 };
                 mailMessage.To.Add(model.Email);

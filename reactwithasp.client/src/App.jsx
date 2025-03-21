@@ -15,6 +15,7 @@ import AddShift from './Components/AddShift';
 import ForgotPassword from './Components/ForgotPassword';
 import ReRegistration from "./Components/ReRegistration";
 import BookingDashboard from './Components/BookingDashboard';
+import BookingDetailsPage from './Components/BookingDetailsPage';
 
 function App() {
     return (
@@ -34,6 +35,8 @@ function App() {
                 <Route path="/forgot-password" element={<ForgotPassword />} />
                 <Route path="/re-register" element={<ReRegistration />} />
                 <Route path="/bookingDashboard" element={<BookingDashboard />} />
+                <Route path="/booking-dashboard" element={<BookingDashboard />} />
+        <Route path="/booking-details" element={<BookingDetailsPage />} />
 
             </Routes>
         </Router>

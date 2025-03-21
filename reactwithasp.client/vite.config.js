@@ -47,6 +47,7 @@ export default defineConfig({
             '@mui/lab': path.resolve('node_modules/@mui/lab'),
             '@mui/system': path.resolve('node_modules/@mui/system'),
             '@mui/x-date-pickers': path.resolve('node_modules/@mui/x-date-pickers'),
+           
         },
     },
     server: {
