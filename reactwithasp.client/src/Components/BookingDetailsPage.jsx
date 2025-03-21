@@ -4,7 +4,7 @@ import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import '../assets/styles/BookingDetailsPage.css';
 import BizMoveLogo from "../assets/images/BizMoveLogo.png";
-import { FaArrowLeft, FaTrashAlt } from 'react-icons/fa'; // Import icons
+import { FaArrowLeft } from 'react-icons/fa';
 
 const BASE_URL = 'http://localhost:5182';
 
@@ -12,25 +12,42 @@ const BookingDetailsPage = () => {
     const location = useLocation();
     const navigate = useNavigate();
     const confirmedBooking = location.state?.booking;
-    const weekDates = location.state?.weekDates;
+    const weekDates = location.state?.weekDates; // Fetch weekDates from location state
+    const timeSlots = location.state?.timeSlots || []; // Fetch timeSlots from location state
     const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
     const [loading, setLoading] = useState(false);
+    const nodalPoint = location.state?.nodalPoint || "Not specified"; 
+    const [userNodalPoint, setUserNodalPoint] = useState(nodalPoint || "Not specified");
+
+    console.log("Nodal Point in BookingDetailsPage:", nodalPoint);
+
+    
+
 
     const getShiftTiming = (slotId) => {
         if (slotId === null || slotId === undefined || slotId === 0) {
-            return 'Leave';
+            return 'Leave'; // Display 'Leave' if no shift is selected
         }
         if (slotId === 'PTO') {
-            return 'PTO';
+            return 'Leave'; // Display 'Leave' if PTO is selected
         }
-        const slot = location.state?.timeSlots.find(slot => slot.id === slotId);
-        return slot ? `${slot.startTime} - ${slot.endTime}` : 'Leave';
+        const slot = timeSlots.find(slot => slot.id === slotId);
+        return slot ? `${slot.startTime} - ${slot.endTime}` : 'Leave'; // Default to 'Leave' if no slot is found
+    };
+
+    // Function to get status (Confirmed or Leave)
+    const getStatus = (slotId) => {
+        if (slotId === null || slotId === undefined || slotId === 0 || slotId === 'PTO') {
+            return 'Leave'; // Display 'Leave' if no shift or PTO is selected
+        }
+        return 'Confirmed'; // Display 'Confirmed' if a shift is selected
     };
 
     if (!confirmedBooking) {
         return <p className="text-center mt-8">No booking details available.</p>;
     }
 
+    // Function to handle booking deletion
     const handleDeleteBooking = async (bookingId) => {
         try {
             setLoading(true);
@@ -89,41 +106,74 @@ const BookingDetailsPage = () => {
             </div>
 
             <div className="container mx-auto mt-8 p-6 bg-white rounded-lg shadow-md">
-                <h3 className="text-2xl font-semibold mb-6 text-center">Your Booking Details</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="detail-item">
-                        <span className="detail-label"><b>📅 From : </b> </span>
-                        <span className="detail-value1">{confirmedBooking.from}</span>
-                    </div>
-                    <div className="detail-item">
-                        <span className="detail-label"><b>📅 To : </b></span>
-                        <span className="detail-value1">{confirmedBooking.to}</span>
-                    </div>
-                    <div className="detail-item">
-                        <span className="detail-label"><b>Monday</b> ({weekDates.Monday}):</span>
-                        <span className="detail-value">{confirmedBooking.slotIds ? getShiftTiming(confirmedBooking.slotIds[0]) : 'Leave'}</span>
-                    </div>
-                    <div className="detail-item">
-                        <span className="detail-label"><b>Tuesday </b> ({weekDates.Tuesday}):</span>
-                        <span className="detail-value">{confirmedBooking.slotIds ? getShiftTiming(confirmedBooking.slotIds[1]) : 'Leave'}</span>
-                    </div>
-                    <div className="detail-item">
-                        <span className="detail-label"><b>Wednesday</b> ({weekDates.Wednesday}):</span>
-                        <span className="detail-value">{confirmedBooking.slotIds ? getShiftTiming(confirmedBooking.slotIds[2]) : 'Leave'}</span>
-                    </div>
-                    <div className="detail-item">
-                        <span className="detail-label"><b>Thursday </b> ({weekDates.Thursday}):</span>
-                        <span className="detail-value">{confirmedBooking.slotIds ? getShiftTiming(confirmedBooking.slotIds[3]) : 'Leave'}</span>
-                    </div>
-                    <div className="detail-item">
-                        <span className="detail-label"><b>Friday</b> ({weekDates.Friday}):</span>
-                        <span className="detail-value">{confirmedBooking.slotIds ? getShiftTiming(confirmedBooking.slotIds[4]) : 'Leave'}</span>
-                    </div>
+                <div className="header-container">
+                    <h3 className="Subject">Your Current Booking</h3>
+                    <p className="sub-header">Details of your upcoming scheduled rides</p>
                 </div>
-                <div className="mt-6 text-center">
-                    <button className="delete-button1 bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded flex items-center justify-center mx-auto" onClick={() => setShowDeleteConfirmation(true)}>
-                        <FaTrashAlt className="mr-2" /> Delete Booking
-                    </button>
+
+                <div className="booking-details-container">
+                    <div className="booking-period">
+                        <div className="period-title">
+                            <span className="calendar-icon">📅</span>
+                            Booking Period
+                            <span className="active-status">Active</span>
+                        </div>
+                        <div className="period-dates">
+                            <div className="from-date">
+                                <span className="date-label">From</span>
+                                <span className="date-value">{confirmedBooking.from}</span>
+                            </div>
+                            <div className="to-date">
+                                <span className="date-label">To</span>
+                                <span className="date-value">{confirmedBooking.to}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="schedule-details">
+                        <div className="schedule-title">
+                            <span className="clock-icon">🕒</span>
+                            Schedule
+                        </div>
+                        <div className="schedule-items">
+    {weekDates && Object.keys(weekDates).map((day, index) => (
+        <div className="schedule-item" key={index}>
+            <span className="day-icon">{day.charAt(0)}</span>
+            <span className="day-name">{day}</span>
+            <span className="date-month">
+                {new Date(weekDates[day]).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
+            </span>
+            <span className="time-slot">
+                {getShiftTiming(confirmedBooking.slotIds[index])}
+            </span>
+            <span className={getStatus(confirmedBooking.slotIds[index]) === 'Confirmed' ? "confirmed-status" : "pending-status"}>
+                {getStatus(confirmedBooking.slotIds[index])}
+            </span>
+        </div>
+    ))}
+</div>
+                    </div>
+
+                    <div className="location-details">
+    <div className="location-title">
+        <span className="location-icon">📍</span>
+        Locations
+    </div>
+    <div className="location-items">
+        <div className="location-item">
+            <span className="location-label">Pickup</span>
+            <span className="location-value">{nodalPoint}</span> {/* Display nodal point */}
+        </div>
+        <div className="location-item">
+            <span className="location-label">Drop-off</span>
+            <span className="location-value">Smart Works, 7th Floor, AP81, N Main Road, Near Hard Rock Cafe. Koregoan Park, Mundhwa Pune 411001.</span>
+        </div>
+    </div>
+</div>
+                </div>
+
+                <div className="button-container">
+                    <button className="cancel-button1" onClick={() => setShowDeleteConfirmation(true)}>Delete Booking</button>
                 </div>
             </div>
 
