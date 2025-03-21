@@ -12,8 +12,8 @@ const BookingDetailsPage = () => {
     const location = useLocation();
     const navigate = useNavigate();
     const confirmedBooking = location.state?.booking;
-    const weekDates = location.state?.weekDates; // Fetch weekDates from location state
-    const timeSlots = location.state?.timeSlots || []; // Fetch timeSlots from location state
+    const weekDates = location.state?.weekDates;
+    const timeSlots = location.state?.timeSlots || [];
     const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
     const [loading, setLoading] = useState(false);
     const [userNodalPoint, setUserNodalPoint] = useState("Not specified");
@@ -21,30 +21,32 @@ const BookingDetailsPage = () => {
     useEffect(() => {
         const fetchUserNodalPoint = () => {
             const nodalPoint = sessionStorage.getItem("nodalPoint");
-            if (nodalPoint) {
+            if (nodalPoint && nodalPoint !== "null" && nodalPoint !== "undefined") {
                 setUserNodalPoint(nodalPoint);
+            } else {
+                setUserNodalPoint("Nodal point not set");
             }
         };
-
         fetchUserNodalPoint();
     }, []);
+    
 
     const getShiftTiming = (slotId) => {
         if (slotId === null || slotId === undefined || slotId === 0) {
-            return 'Leave'; // Display 'Leave' if no shift is selected
+            return 'Leave';
         }
         if (slotId === 'PTO') {
-            return 'Leave'; // Display 'Leave' if PTO is selected
+            return 'Leave';
         }
         const slot = timeSlots.find(slot => slot.id === slotId);
-        return slot ? `${slot.startTime} - ${slot.endTime}` : 'Leave'; // Default to 'Leave' if no slot is found
+        return slot ? `${slot.startTime} - ${slot.endTime}` : 'Leave';
     };
 
     const getStatus = (slotId) => {
         if (slotId === null || slotId === undefined || slotId === 0 || slotId === 'PTO') {
-            return 'Leave'; // Display 'Leave' if no shift or PTO is selected
+            return 'Leave';
         }
-        return 'Confirmed'; // Display 'Confirmed' if a shift is selected
+        return 'Confirmed';
     };
 
     if (!confirmedBooking) {
@@ -158,22 +160,26 @@ const BookingDetailsPage = () => {
                     </div>
 
                     <div className="location-details">
-                        <div className="location-title">
-                            <span className="location-icon">📍</span>
-                            Locations
-                        </div>
-                        <div className="location-items">
-                            <div className="location-item">
-                                <span className="location-label">Pickup</span>
-                                <span className="location-value">{userNodalPoint}</span> {/* Display user's nodal point */}
-                            </div>
-                            <div className="location-item">
-                                <span className="location-label">Drop-off</span>
-                                <span className="location-value">Smart Works, 7th Floor, AP81, N Main Road, Near Hard Rock Cafe. Koregoan Park, Mundhwa Pune 411001.</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+    <div className="location-title">
+        <span className="location-icon">📍</span>
+        Locations
+    </div>
+    <div className="parent-container">
+        <div className="pickup-column">
+            <div className="location-item">
+                <span className="location-label">Pickup</span>
+                <span className="pickup-value">{userNodalPoint}</span>
+            </div>
+        </div>
+        <div className="dropoff-column">
+            <div className="location-item">
+                <span className="location-label">Drop-off</span>
+                <div className="dropoff-value">Smart Works, 7th Floor, AP81, N Main Road, Near Hard Rock Cafe. Koregoan Park, Mundhwa Pune 411001.</div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
 
                 <div className="button-container">
                     <button className="cancel-button1" onClick={() => setShowDeleteConfirmation(true)}>Delete Booking</button>
@@ -181,13 +187,13 @@ const BookingDetailsPage = () => {
             </div>
 
             {showDeleteConfirmation && (
-                <div className="confirmation-popup fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full flex justify-center items-center">
-                    <div className="confirmation-content bg-white rounded-lg p-8">
+                <div className="confirmation-popup">
+                    <div className="confirmation-content">
                         <h2 className="text-xl font-semibold mb-4">Are you sure?</h2>
                         <p className="mb-4">Do you want to delete this booking?</p>
                         <div className="flex justify-end">
-                            <button className="cancel-button bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded mr-2" onClick={() => setShowDeleteConfirmation(false)}>No</button>
-                            <button className="confirm-button bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded" onClick={() => handleDeleteBooking(confirmedBooking.id)}>Yes</button>
+                            <button className="cancel-button" onClick={() => setShowDeleteConfirmation(false)}>No</button>
+                            <button className="confirm-button" onClick={() => handleDeleteBooking(confirmedBooking.id)}>Yes</button>
                         </div>
                     </div>
                 </div>
