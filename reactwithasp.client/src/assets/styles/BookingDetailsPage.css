@@ -291,9 +291,10 @@
 }
 
 schedule-item > span, .location-item > span {
-    flex: 1; /* Ensures each span takes equal width */
-    text-align: center; /* Centers the text within each span */
-    margin: 0 5px; /* Adds a small margin between items */
+    flex: 1;
+    text-align: center;
+    margin: 0 5px;
+    margin-left: 160px;
 }
 day-name, .date-month, .time-slot, .location-label, .location-value {
     flex: 1; /* Ensures equal width for all items */
@@ -324,3 +325,36 @@ day-name, .date-month, .time-slot, .location-label, .location-value {
     margin-right: 10px;
     flex: 0 0 auto; /* Prevents the icon from shrinking or growing */
 }
+
+location-details {
+    margin-top: 20px;
+}
+
+.location-items {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 10px;
+}
+
+.location-column {
+    width: 48%; /* Adjust width as needed */
+}
+
+.location-item {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    margin-bottom: 10px;
+}
+
+.location-label {
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.location-value {
+    font-size: 14px;
+    color: #555;
+    
+}
+

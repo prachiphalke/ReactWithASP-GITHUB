@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
@@ -12,42 +12,45 @@ const BookingDetailsPage = () => {
     const location = useLocation();
     const navigate = useNavigate();
     const confirmedBooking = location.state?.booking;
-    const weekDates = location.state?.weekDates; // Fetch weekDates from location state
-    const timeSlots = location.state?.timeSlots || []; // Fetch timeSlots from location state
+    const weekDates = location.state?.weekDates;
+    const timeSlots = location.state?.timeSlots || [];
     const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
     const [loading, setLoading] = useState(false);
-    const nodalPoint = location.state?.nodalPoint || "Not specified"; 
-    const [userNodalPoint, setUserNodalPoint] = useState(nodalPoint || "Not specified");
+    const [userNodalPoint, setUserNodalPoint] = useState("Not specified");
 
-    console.log("Nodal Point in BookingDetailsPage:", nodalPoint);
+    useEffect(() => {
+        const fetchUserNodalPoint = () => {
+            const nodalPoint = sessionStorage.getItem("nodalPoint");
+            if (nodalPoint) {
+                setUserNodalPoint(nodalPoint);
+            }
+        };
 
-    
-
+        fetchUserNodalPoint();
+    }, []);
 
     const getShiftTiming = (slotId) => {
         if (slotId === null || slotId === undefined || slotId === 0) {
-            return 'Leave'; // Display 'Leave' if no shift is selected
+            return 'Leave';
         }
         if (slotId === 'PTO') {
-            return 'Leave'; // Display 'Leave' if PTO is selected
+            return 'Leave';
         }
         const slot = timeSlots.find(slot => slot.id === slotId);
-        return slot ? `${slot.startTime} - ${slot.endTime}` : 'Leave'; // Default to 'Leave' if no slot is found
+        return slot ? `${slot.startTime} - ${slot.endTime}` : 'Leave';
     };
 
-    // Function to get status (Confirmed or Leave)
     const getStatus = (slotId) => {
         if (slotId === null || slotId === undefined || slotId === 0 || slotId === 'PTO') {
-            return 'Leave'; // Display 'Leave' if no shift or PTO is selected
+            return 'Leave';
         }
-        return 'Confirmed'; // Display 'Confirmed' if a shift is selected
+        return 'Confirmed';
     };
 
     if (!confirmedBooking) {
         return <p className="text-center mt-8">No booking details available.</p>;
     }
 
-    // Function to handle booking deletion
     const handleDeleteBooking = async (bookingId) => {
         try {
             setLoading(true);
@@ -136,40 +139,44 @@ const BookingDetailsPage = () => {
                             Schedule
                         </div>
                         <div className="schedule-items">
-    {weekDates && Object.keys(weekDates).map((day, index) => (
-        <div className="schedule-item" key={index}>
-            <span className="day-icon">{day.charAt(0)}</span>
-            <span className="day-name">{day}</span>
-            <span className="date-month">
-                {new Date(weekDates[day]).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
-            </span>
-            <span className="time-slot">
-                {getShiftTiming(confirmedBooking.slotIds[index])}
-            </span>
-            <span className={getStatus(confirmedBooking.slotIds[index]) === 'Confirmed' ? "confirmed-status" : "pending-status"}>
-                {getStatus(confirmedBooking.slotIds[index])}
-            </span>
-        </div>
-    ))}
-</div>
+                            {weekDates && Object.keys(weekDates).map((day, index) => (
+                                <div className="schedule-item" key={index}>
+                                    <span className="day-icon">{day.charAt(0)}</span>
+                                    <span className="day-name">{day}</span>
+                                    <span className="date-month">
+                                        {new Date(weekDates[day]).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
+                                    </span>
+                                    <span className="time-slot">
+                                        {getShiftTiming(confirmedBooking.slotIds[index])}
+                                    </span>
+                                    <span className={getStatus(confirmedBooking.slotIds[index]) === 'Confirmed' ? "confirmed-status" : "pending-status"}>
+                                        {getStatus(confirmedBooking.slotIds[index])}
+                                    </span>
+                                </div>
+                            ))}
+                        </div>
                     </div>
 
                     <div className="location-details">
-    <div className="location-title">
-        <span className="location-icon">📍</span>
-        Locations
-    </div>
-    <div className="location-items">
-        <div className="location-item">
-            <span className="location-label">Pickup</span>
-            <span className="location-value">{nodalPoint}</span> {/* Display nodal point */}
-        </div>
-        <div className="location-item">
-            <span className="location-label">Drop-off</span>
-            <span className="location-value">Smart Works, 7th Floor, AP81, N Main Road, Near Hard Rock Cafe. Koregoan Park, Mundhwa Pune 411001.</span>
-        </div>
-    </div>
-</div>
+                        <div className="location-title">
+                            <span className="location-icon">📍</span>
+                            Locations
+                        </div>
+                        <div className="location-items">
+                            <div className="location-column">
+                                <div className="location-item">
+                                    <span className="location-label">Pickup</span>
+                                    <span className="location-value">{userNodalPoint}</span>
+                                </div>
+                            </div>
+                            <div className="location-column">
+                                <div className="location-item">
+                                    <span className="location-label">Drop-off</span>
+                                    <span className="location-value">Smart Works, 7th Floor, AP81, N Main Road, Near Hard Rock Cafe. Koregoan Park, Mundhwa Pune 411001.</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 <div className="button-container">
