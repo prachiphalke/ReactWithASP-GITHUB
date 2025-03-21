@@ -12,8 +12,8 @@ const BookingDetailsPage = () => {
     const location = useLocation();
     const navigate = useNavigate();
     const confirmedBooking = location.state?.booking;
-    const weekDates = location.state?.weekDates;
-    const timeSlots = location.state?.timeSlots || [];
+    const weekDates = location.state?.weekDates; // Fetch weekDates from location state
+    const timeSlots = location.state?.timeSlots || []; // Fetch timeSlots from location state
     const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
     const [loading, setLoading] = useState(false);
     const [userNodalPoint, setUserNodalPoint] = useState("Not specified");
@@ -31,20 +31,20 @@ const BookingDetailsPage = () => {
 
     const getShiftTiming = (slotId) => {
         if (slotId === null || slotId === undefined || slotId === 0) {
-            return 'Leave';
+            return 'Leave'; // Display 'Leave' if no shift is selected
         }
         if (slotId === 'PTO') {
-            return 'Leave';
+            return 'Leave'; // Display 'Leave' if PTO is selected
         }
         const slot = timeSlots.find(slot => slot.id === slotId);
-        return slot ? `${slot.startTime} - ${slot.endTime}` : 'Leave';
+        return slot ? `${slot.startTime} - ${slot.endTime}` : 'Leave'; // Default to 'Leave' if no slot is found
     };
 
     const getStatus = (slotId) => {
         if (slotId === null || slotId === undefined || slotId === 0 || slotId === 'PTO') {
-            return 'Leave';
+            return 'Leave'; // Display 'Leave' if no shift or PTO is selected
         }
-        return 'Confirmed';
+        return 'Confirmed'; // Display 'Confirmed' if a shift is selected
     };
 
     if (!confirmedBooking) {
@@ -163,17 +163,13 @@ const BookingDetailsPage = () => {
                             Locations
                         </div>
                         <div className="location-items">
-                            <div className="location-column">
-                                <div className="location-item">
-                                    <span className="location-label">Pickup</span>
-                                    <span className="location-value">{userNodalPoint}</span>
-                                </div>
+                            <div className="location-item">
+                                <span className="location-label">Pickup</span>
+                                <span className="location-value">{userNodalPoint}</span> {/* Display user's nodal point */}
                             </div>
-                            <div className="location-column">
-                                <div className="location-item">
-                                    <span className="location-label">Drop-off</span>
-                                    <span className="location-value">Smart Works, 7th Floor, AP81, N Main Road, Near Hard Rock Cafe. Koregoan Park, Mundhwa Pune 411001.</span>
-                                </div>
+                            <div className="location-item">
+                                <span className="location-label">Drop-off</span>
+                                <span className="location-value">Smart Works, 7th Floor, AP81, N Main Road, Near Hard Rock Cafe. Koregoan Park, Mundhwa Pune 411001.</span>
                             </div>
                         </div>
                     </div>
