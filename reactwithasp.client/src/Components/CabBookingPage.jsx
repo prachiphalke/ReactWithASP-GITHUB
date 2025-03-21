@@ -27,14 +27,28 @@ const CabBookingPage = () => {
 
   const calculateWeekDates = () => {
     const currentDate = new Date()
-    const currentDay = currentDate.getDay()
-
-    const mondayOffset = currentDay === 0 ? 1 : 8 - currentDay
+    const currentDay = currentDate.getDay() // 0 = Sunday, 1 = Monday, etc.
+    
+    let daysToAdd
+    if (currentDay === 0) {
+      daysToAdd = 1
+    } else {
+      daysToAdd = 8 - currentDay
+    }
+    
+    // Calculate next Monday's date
     const nextMonday = new Date(currentDate)
-    nextMonday.setDate(currentDate.getDate() + mondayOffset)
+    nextMonday.setDate(currentDate.getDate() + daysToAdd)
+    
+    // Helper function to format date as YYYY-MM-DD
+    const formatDate = (date) => {
+      const year = date.getFullYear()
+      const month = String(date.getMonth() + 1).padStart(2, '0')
+      const day = String(date.getDate()).padStart(2, '0')
+      return `${year}-${month}-${day}`
+    }
 
-    const formatDate = (date) => date.toISOString().split("T")[0]
-
+    // Calculate the rest of the week's dates
     const monday = new Date(nextMonday)
     const tuesday = new Date(nextMonday)
     tuesday.setDate(monday.getDate() + 1)
@@ -45,6 +59,7 @@ const CabBookingPage = () => {
     const friday = new Date(nextMonday)
     friday.setDate(monday.getDate() + 4)
 
+    // Create an object with formatted dates
     const dates = {
       Monday: formatDate(monday),
       Tuesday: formatDate(tuesday),
@@ -53,6 +68,7 @@ const CabBookingPage = () => {
       Friday: formatDate(friday),
     }
 
+    console.log("Calculated week dates:", dates)
     setWeekDates(dates)
     return dates
   }
@@ -62,7 +78,7 @@ const CabBookingPage = () => {
       setLoading(true)
 
       const [bookingResponse, timeslotResponse] = await Promise.all([
-        fetch(`${BASE_URL}/api/Booking?isActive=true`), // Fetch only active bookings
+        fetch(`${BASE_URL}/api/Booking?isActive=true`), 
         fetch(`${BASE_URL}/api/timeslot`),
       ])
 
@@ -85,25 +101,43 @@ const CabBookingPage = () => {
 
       const bookingsWithUserDetails = await Promise.all(
         bookingData.map(async (booking) => {
-          const userResponse = await fetch(`${BASE_URL}/api/Users/${booking.userId}`)
-          if (!userResponse.ok) throw new Error("Failed to fetch user details")
-          const userData = await userResponse.json()
+          try {
+            const userResponse = await fetch(`${BASE_URL}/api/Users/${booking.userId}`)
+            if (!userResponse.ok) throw new Error("Failed to fetch user details")
+            const userData = await userResponse.json()
 
-          const bookingWithTimestamp = {
-            ...booking,
-            createdAt: booking.createdAt || new Date().toISOString(),
-            user: userData.data.name || "Unknown",
-            address: userData.data.address || "Not provided",
-            nodalPoint: userData.data.nodalPoint || "Not specified",
-            mobileNumber: userData.data.mobileNumber || "Not provided",
-            MondaySlot: timeslotMap[booking.mondaySlotId] || "Leave",
-            TuesdaySlot: timeslotMap[booking.tuesdaySlotId] || "Leave",
-            WednesdaySlot: timeslotMap[booking.wednesdaySlotId] || "Leave",
-            ThursdaySlot: timeslotMap[booking.thursdaySlotId] || "Leave",
-            FridaySlot: timeslotMap[booking.fridaySlotId] || "Leave",
+            const bookingWithTimestamp = {
+              ...booking,
+              createdAt: booking.createdAt || new Date().toISOString(),
+              user: userData.data.name || "Unknown",
+              address: userData.data.address || "Not provided",
+              nodalPoint: userData.data.nodalPoint || "Not specified",
+              mobileNumber: userData.data.mobileNumber || "Not provided",
+              MondaySlot: timeslotMap[booking.mondaySlotId] || "Leave",
+              TuesdaySlot: timeslotMap[booking.tuesdaySlotId] || "Leave",
+              WednesdaySlot: timeslotMap[booking.wednesdaySlotId] || "Leave",
+              ThursdaySlot: timeslotMap[booking.thursdaySlotId] || "Leave",
+              FridaySlot: timeslotMap[booking.fridaySlotId] || "Leave",
+            }
+
+            return bookingWithTimestamp
+          } catch (error) {
+            console.error(`Error fetching details for booking ${booking.id}:`, error)
+            // Return booking with default values if there's an error
+            return {
+              ...booking,
+              createdAt: booking.createdAt || new Date().toISOString(),
+              user: "Error loading user",
+              address: "Not available",
+              nodalPoint: "Not available",
+              mobileNumber: "Not available",
+              MondaySlot: timeslotMap[booking.mondaySlotId] || "Leave",
+              TuesdaySlot: timeslotMap[booking.tuesdaySlotId] || "Leave",
+              WednesdaySlot: timeslotMap[booking.wednesdaySlotId] || "Leave",
+              ThursdaySlot: timeslotMap[booking.thursdaySlotId] || "Leave",
+              FridaySlot: timeslotMap[booking.fridaySlotId] || "Leave",
+            }
           }
-
-          return bookingWithTimestamp
         })
       )
 
@@ -111,6 +145,7 @@ const CabBookingPage = () => {
 
       setBookings(currentWeekBookings)
       setFilteredBookings(currentWeekBookings)
+      setTimeSlots(timeslotData)
     } catch (error) {
       console.error("Error fetching bookings:", error)
     } finally {
@@ -124,12 +159,26 @@ const CabBookingPage = () => {
 
     if (!mondayDate) return allBookings
 
-    const currentWeekStart = new Date(mondayDate)
+    // Parse dates as Date objects for comparison
+    const currentWeekStart = new Date(mondayDate + "T00:00:00")
     const currentWeekEnd = new Date(currentWeekStart)
     currentWeekEnd.setDate(currentWeekStart.getDate() + 4) // Friday of the current week
+    
+    console.log("Filtering bookings for week:", {
+      start: currentWeekStart.toISOString(),
+      end: currentWeekEnd.toISOString()
+    })
 
     return allBookings.filter((booking) => {
+      // Make sure booking has a valid 'from' date
+      if (!booking.from) {
+        console.log("Booking without 'from' date:", booking)
+        return true // Include bookings without dates to handle them in the UI
+      }
+      
       const bookingDate = new Date(booking.from)
+      console.log(`Booking date for ${booking.id}: ${bookingDate.toISOString()}`)
+      
       return (
         bookingDate >= currentWeekStart &&
         bookingDate <= currentWeekEnd &&
@@ -140,6 +189,13 @@ const CabBookingPage = () => {
 
   const handleSearch = (event) => {
     event.preventDefault()
+    
+    if (searchTerm.trim() === "") {
+      // If search is empty, show all bookings
+      setFilteredBookings(bookings)
+      return
+    }
+    
     const results = bookings.filter((booking) =>
       booking.user.toLowerCase().includes(searchTerm.toLowerCase())
     )
@@ -307,7 +363,7 @@ const CabBookingPage = () => {
         )}
       </main>
       <div className="export-container">
-        <button className="export-btn btn btn-primary" onClick={handleExport}>
+        <button className="export-btn btn btn-primary" onClick={handleExport} disabled={filteredBookings.length === 0}>
           <FaDownload className="mr-2" /> Export
         </button>
       </div>
