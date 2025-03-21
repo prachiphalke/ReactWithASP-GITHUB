@@ -1,23 +1,326 @@
-.delete-button1{
-    background-color: #ec6464; 
-  color: white;
-  border: none;
-  padding: 10px 20px;
-  border-radius: 10px;
-  cursor: pointer;
-  width: 200px;
-  transition: background-color 0.3s ease;
+/* BookingDetailsPage.css */
 
+.booking-details-page {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f4f7f9;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
 }
-.booking-details-container1 {
-    max-width: 800px; 
-    margin: 20px auto; 
-    padding: 20px;
-    background-color: #f9f9f9;
-    border-radius: 8px;
+
+.user-dashboard-header {
+    background-color: #fff;
+    padding: 15px 20px;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 }
-.delete-button1:hover {
-    background-color: #f58585; 
-  }
 
+.logo {
+    height: 40px;
+}
+
+.navbar-right {
+    display: flex;
+    align-items: center;
+}
+
+.navbar-link {
+    
+    color: #374151;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 5px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    transition: background-color 0.3s ease;
+}
+
+.navbar-link:hover {
+    background-color: #c3dafe;
+}
+
+.container {
+    max-width: 800px;
+    margin: 20px auto;
+    padding: 30px;
+    background-color: #fff;
+    border-radius: 10px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    height: 850px;
+    width: 700px;
+}
+
+.header-container {
+    text-align: center;
+    margin-bottom: 10px;
+    margin-top: -9.9px;
+}
+
+.Subject {
+    font-size: 2rem;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 5px;
+}
+
+.sub-header {
+    color: #666;
+    font-size: 1rem;
+}
+
+.booking-details-container {
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.booking-period, .schedule-details, .location-details {
+    margin-bottom: 20px;
+    margin-top: 10px;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.period-title, .schedule-title, .location-title {
+    font-weight: 600;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    color: #374151;
+}
+
+.calendar-icon, .clock-icon, .location-icon {
+    margin-right: 8px;
+    font-size: 1.2rem;
+}
+
+.active-status, .confirmed-status, .pending-status {
+    margin-left: auto;
+    padding: 5px 10px;
+    border-radius: 5px;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.active-status {
+    background-color: #d1fae5;
+    color: #10b981;
+    margin-left: 422px;
+}
+.confirmed-status {
+    background-color: #dbeafe;
+    color: #1d4ed8;
+}
+
+.pending-status {
+    background-color: #fef3c7;
+    color: #a16207;
+}
+
+.period-dates {
+    display: flex;
+    justify-content: space-between;
+}
+
+.from-date, .to-date {
+    flex: 1;
+    margin-left: 1.9px;
+    text-align: left;
+   
+}
+
+.date-label {
+    display: block;
+    color: #666;
+    font-size: 0.9rem;
+    margin-bottom: 5px;
+}
+
+.date-value {
+    display: block;
+    font-weight: 500;
+}
+
+.schedule-items, .location-items {
+    margin-top: 10px;
+}
+
+.schedule-item, .location-item {
+    display: flex;
+    align-items: center;
+    padding: 10px;
+    
+    margin-left: -10px;
+}
+
+.schedule-item:last-child, .location-item:last-child {
+    border-bottom: none;
+    
+}
+
+.day-icon {
+    display: inline-block;
+    width: 24px;
+    height: 24px;
+    background-color: #203333;
+    color: white;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 24px;
+    margin-right: 8px;
+    font-weight: bold;
+    font-size: 14px;
+    margin-left: 2px;
+}
+
+.day-name, .date-month, .time-slot, .location-label, .location-value {
+    margin-right: auto;
+    color: #374151;
+}
+.day-name {
+    font-size: 14px;
+    margin-top: 5px;
+    margin-left: 9px;
+}
+
+.location-value {
+    font-weight: 500;
+}
+
+.button-container {
+    text-align: center;
+    margin-top: 30px;
+}
+
+.modify-button, .cancel-button1 {
+    padding: 12px 25px;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.modify-button {
+    background-color: #e0e7ff;
+    color: #374151;
+    margin-right: 15px;
+}
+
+.cancel-button1 {
+    background-color: #f87171;
+    color: #fff;
+    margin-top: -100px;
+}
+
+.modify-button:hover, .cancel-button1:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+.confirmation-popup {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.confirmation-content {
+    background-color: #fff;
+    border-radius: 10px;
+    padding: 30px;
+    max-width: 400px;
+    text-align: center;
+}
+
+.confirmation-content h2 {
+    font-size: 1.5rem;
+    margin-bottom: 15px;
+}
+
+.confirmation-content p {
+    color: #555;
+    margin-bottom: 25px;
+}
+
+.cancel-button, .confirm-button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.cancel-button {
+    background-color: #e5e7eb;
+    color: #374151;
+    margin-right: 10px;
+}
+
+.confirm-button {
+    background-color: #f87171;
+    color: #fff;
+}
+
+.cancel-button:hover {
+    background-color: #d1d5db;
+}
+
+.confirm-button:hover {
+    background-color: #ef4444;
+}
+
+
+
+.location-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px;
+  
+    margin-left: -150px;
+}
+
+schedule-item > span, .location-item > span {
+    flex: 1; /* Ensures each span takes equal width */
+    text-align: center; /* Centers the text within each span */
+    margin: 0 5px; /* Adds a small margin between items */
+}
+day-name, .date-month, .time-slot, .location-label, .location-value {
+    flex: 1; /* Ensures equal width for all items */
+    text-align: center; /* Centers the text */
+    color: #374151;
+}
+.location-value {
+    font-weight: 500;
+}
+
+.confirmed-status, .pending-status {
+    flex: 0 0 auto; /* Prevents the status from shrinking or growing */
+    padding: 5px 10px;
+    border-radius: 5px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    margin-left: 10px; /* Adds spacing between the time slot and status */
+}
+.day-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background-color: #e0e7ff;
+    color: #374151;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 10px;
+    flex: 0 0 auto; /* Prevents the icon from shrinking or growing */
+}

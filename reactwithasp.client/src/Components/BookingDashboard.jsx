@@ -84,13 +84,12 @@ const BookingDashboard = () => {
       setIsBookingClosed(true);
       return;
     }
-    
 
-    if (currentDay === 5 && currentHour >= 19) {
+    // Check if it's Friday after 5:00 PM
+    if (currentDay === 5 && currentHour >= 17) {
       setIsBookingClosed(true);
       return;
     }
-    
 
     setIsBookingClosed(false);
   };
@@ -234,7 +233,7 @@ const BookingDashboard = () => {
 
   const handleSubmit = async () => {
     if (isBookingClosed) {
-      toast.error('Booking is currently closed. Bookings close at 7:00 PM on Friday.');
+      toast.error('Booking is currently closed. Bookings close at 5:00 PM on Friday.');
       return;
     }
 
@@ -281,7 +280,7 @@ const BookingDashboard = () => {
 
   const handleConfirm = async () => {
     if (isBookingClosed) {
-      toast.error('Booking is currently closed. Bookings close at 7:00 PM on Friday.');
+      toast.error('Booking is currently closed. Bookings close at 5:00 PM on Friday.');
       setShowConfirmation(false);
       return;
     }
@@ -631,7 +630,9 @@ const BookingDashboard = () => {
         <div className="criteria-list">
           <div className="criteria-item flex items-start p-4 bg-gray-50 rounded-lg border border-gray-200 hover:shadow-md transition-all">
             <div className="criteria-icon bg-green-100 text-green-600 rounded-full w-6 h-6 flex items-center justify-center mr-3 flex-shrink-0">
-              <span>✓</span>
+            <div class="checkmark-glow">
+  <span>✓</span>
+</div>
             </div>
             <div>
               <p><strong className="text-blue-100">Weekdays Only</strong>
@@ -642,7 +643,10 @@ const BookingDashboard = () => {
 
           <div className="criteria-item flex items-start p-4 bg-gray-50 rounded-lg border border-gray-200 hover:shadow-md transition-all">
             <div className="criteria-icon bg-red-100 text-red-600 rounded-full w-6 h-6 flex items-center justify-center mr-3 flex-shrink-0">
-              <span>🚫</span>
+            <div class="checkmark-glow">
+  <span>🚫</span>
+</div>
+             
             </div>
             <div>
               <p><strong className="text-blue-200">No Weekends</strong><br /> Saturday and Sunday are blocked for booking.</p>
@@ -651,7 +655,10 @@ const BookingDashboard = () => {
 
           <div className="criteria-item flex items-start p-4 bg-gray-50 rounded-lg border border-gray-200 hover:shadow-md transition-all">
             <div className="criteria-icon bg-yellow-100 text-yellow-600 rounded-full w-6 h-6 flex items-center justify-center mr-3 flex-shrink-0">
-              <span>⏳row</span>
+            <div class="checkmark-glow">
+  <span>⏳</span>
+</div>
+           
             </div>
             <div>
               <p><strong className="text-blue-300">Deadline</strong><br /> Booking will close at 5 PM on Friday.</p>
@@ -660,7 +667,10 @@ const BookingDashboard = () => {
 
           <div className="criteria-item flex items-start p-4 bg-gray-50 rounded-lg border border-gray-200 hover:shadow-md transition-all">
             <div className="criteria-icon bg-red-100 text-red-600 rounded-full w-6 h-6 flex items-center justify-center mr-3 flex-shrink-0">
-              <span>🛑</span>
+            <div class="checkmark-glow">
+  <span>🛑</span>
+</div>
+              
             </div>
             <div>
               <p><strong className="text-blue-400">No Past Dates</strong><br /> Previous dates are not available for selection.</p>
