@@ -57,14 +57,14 @@ body, html {
 .cab-booking-page {
   margin-top: 140px;
   padding: 40px 30px;
-  max-width: 90vw; /* Adjust width dynamically */
-  min-width: 1200px; /* Prevent squeezing */
-  overflow-x: hi; /* Enable horizontal scrolling */
+  max-width: 90vw; 
+  min-width: 1200px; 
+  overflow-x: hi;
   margin: auto;
   background-color: #fff;
   border-radius: 12px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-  white-space: nowrap; /* Prevent table content from wrapping */
+  white-space: nowrap; 
   padding-right:60px;
 }
 
@@ -246,9 +246,6 @@ font-size: 16px;
 }
 
 
-
-
-
 .no-bookings-message {
   text-align: center;
   padding: 40px;
@@ -273,11 +270,67 @@ font-size: 16px;
   margin-bottom: -70px;
 }
 .toggle-btn {
-  min-width: 150px; /* Button size fixed */
-  height: 40px; /* Maintain consistent height */
-  font-size: 14px; /* Keep text size consistent */
-  padding: 8px 16px; /* Adjust padding if needed */
+  min-width: 150px;
+  height: 40px; 
+  font-size: 14px;
+  padding: 8px 16px; 
 }
 
+/* Toast Notification Styles */
+.toast-notification {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  padding: 12px 20px;
+  border-radius: 4px;
+  color: white;
+  font-weight: 500;
+  z-index: 1000;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  animation: fadeIn 0.3s, fadeOut 0.5s 2.5s;
+  max-width: 350px;
+}
 
+.toast-notification p {
+  margin: 0;
+}
 
+.toast-notification.error {
+  background-color: #e74c3c;
+  border-left: 4px solid #c0392b;
+}
+
+.toast-notification.success {
+  background-color: #2ecc71;
+  border-left: 4px solid #27ae60;
+}
+
+.toast-notification.warning {
+  background-color: #f39c12;
+  border-left: 4px solid #d35400;
+}
+
+.toast-notification.info {
+  background-color: #3498db;
+  border-left: 4px solid #2980b9;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
