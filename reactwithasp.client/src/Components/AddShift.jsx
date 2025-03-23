@@ -107,52 +107,76 @@ const AddShift = () => {
                 </div>
             </div>
 
-            <h2 className="add-slot-heading">Manage Time Slots</h2>
-            <div className="add-slot-container-wrapper">
-                <div className="add-slot-container">
-                    <h3 className='slot-head'>Add New Time Slot</h3>
-                    <form onSubmit={handleSubmit} className="add-slot-form">
-                        <div className="form-group-slot">
-                            <label className='shift-label'>Shift From:</label>
-                            <select
-                                value={startTime}
-                                onChange={(e) => setStartTime(e.target.value)}
-                                className="time-dropdown"
-                            >
-                                {generateTimeOptions().map((time) => (
-                                    <option key={time} value={time}>{time}</option>
-                                ))}
-                            </select>
-                        </div>
-
-                        <div className="form-group-slot">
-                            <label className='shift-label-to'>To:</label>
-                            <select
-                                value={endTime}
-                                onChange={(e) => setEndTime(e.target.value)}
-                                className="time-dropdown"
-                            >
-                                {generateTimeOptions().map((time) => (
-                                    <option key={time} value={time}>{time}</option>
-                                ))}
-                            </select>
-                        </div>
-
-                        <button type="submit" className='submit-btn-slot'>Add</button>
-                    </form>
+            <div className="page-content">
+                <div className="page-header">
+                    <h1>Manage Time Slots</h1>
+                    <div className="scheduler-label">
+                        <span>Scheduler</span>
+                    </div>
                 </div>
-                <div className="slot-list-container">
-                    <h3 className='available-slot'>Available Time Slots</h3>
-                    <ul>
-                        {timeSlots.map(({ id, startTime, endTime }) => (
-                            <li key={id}>
-                                <div className="slot-details">
-                                    {startTime} - {endTime}
+                <p className="page-subtitle">Configure available time slots for scheduling</p>
+
+                <div className="time-slots-container">
+                    <div className="add-slot-section">
+                        <h2>
+                            <span className="plus-icon">+</span> Add New Time Slot
+                        </h2>
+                        <form onSubmit={handleSubmit} className="time-slot-form">
+                            <div className="form-row">
+                                <div className="form-group">
+                                    <label>Start Time</label>
+                                    <div className="select-wrapper">
+                                        <select
+                                            value={startTime}
+                                            onChange={(e) => setStartTime(e.target.value)}
+                                            className="time-select"
+                                            size="1"
+                                        >
+                                            {generateTimeOptions().map((time) => (
+                                                <option key={`start-${time}`} value={time}>{time}</option>
+                                            ))}
+                                        </select>
+                                    </div>
                                 </div>
-                                <button onClick={() => handleDeleteSlot(id)} className="delete-link">Delete</button>
-                            </li>
-                        ))}
-                    </ul>
+                                <div className="form-group">
+                                    <label>End Time</label>
+                                    <div className="select-wrapper">
+                                        <select
+                                            value={endTime}
+                                            onChange={(e) => setEndTime(e.target.value)}
+                                            className="time-select"
+                                            size="1"
+                                        >
+                                            {generateTimeOptions().map((time) => (
+                                                <option key={`end-${time}`} value={time}>{time}</option>
+                                            ))}
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="submit" className="add-slot-button">Add Time Slot</button>
+                        </form>
+                    </div>
+
+                    <div className="available-slots-section">
+                        <h2>Available Time Slots</h2>
+                        <ul className="time-slots-list">
+                            {timeSlots.map(({ id, startTime, endTime }) => (
+                                <li key={id} className="time-slot-item">
+                                    <div className="slot-time">
+                                        <span className="slot-icon">⏱</span> {startTime} - {endTime}
+                                    </div>
+                                    <button 
+                                        onClick={() => handleDeleteSlot(id)} 
+                                        className="delete-slot-button"
+                                        aria-label="Delete time slot"
+                                    >
+                                        ×
+                                    </button>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
                 </div>
             </div>
         </div>
