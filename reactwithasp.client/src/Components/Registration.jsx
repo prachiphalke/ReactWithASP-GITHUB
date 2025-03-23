@@ -32,7 +32,7 @@ const Registration = () => {
   const [resendDisabled, setResendDisabled] = useState(false);
   const [resendCountdown, setResendCountdown] = useState(0);
 
- 
+
   useEffect(() => {
     const fetchNodalPoints = async () => {
       try {
@@ -49,7 +49,7 @@ const Registration = () => {
     fetchNodalPoints();
   }, []);
 
-  
+
   useEffect(() => {
     let timer;
     if (resendCountdown > 0) {
@@ -115,7 +115,7 @@ const Registration = () => {
       ...formData,
       nodalPoint: formData.nodalPoint === 'Other' ? formData.customNodalPoint : formData.nodalPoint,
     };
-    
+
     try {
       const response = await fetch(`${BASE_URL}/api/Users/register`, {
         method: 'POST',
@@ -224,7 +224,7 @@ const Registration = () => {
   return (
     <div className='app-container'>
       <div className="user-dashboard-header">
-         <img src={BizMoveLogo} alt="BizMove Logo" className="logo" />
+        <img src={BizMoveLogo} alt="BizMove Logo" className="logo" />
         <div className="navbar-right">
           <Link to="/" className="navbar-link">Home</Link>
           <Link to="/login" className="navbar-link">Login</Link>
@@ -237,7 +237,7 @@ const Registration = () => {
           <h2 className="registration-title">Create an Account</h2>
 
           <form onSubmit={handleSubmit} className="registration-form">
-            <div className="form-group full-name">
+            <div className="form-group reg-full-name">
               <label htmlFor="name">Full Name</label>
               <input
                 type="text"
@@ -294,38 +294,38 @@ const Registration = () => {
             </div>
 
             <div className="form-group">
-  <label htmlFor="nodalPoint">Select Nodal Point</label>
-  <select
-    className="nodalPoint"
-    name="nodalPoint"
-    value={formData.nodalPoint}
-    onChange={handleChange}
-    required
-  >
-    <option value="" disabled>Select your nodal point</option>
-    {nodalPoints.map((point) => (
-      <option key={point.id} value={point.locationName}>
-        {point.locationName}
-      </option>
-    ))}
-    <option value="Other">Other</option>
-  </select>
-</div>
+              <label htmlFor="nodalPoint">Select Nodal Point</label>
+              <select
+                className="nodalPoint"
+                name="nodalPoint"
+                value={formData.nodalPoint}
+                onChange={handleChange}
+                required
+              >
+                <option value="" disabled>Select your nodal point</option>
+                {nodalPoints.map((point) => (
+                  <option key={point.id} value={point.locationName}>
+                    {point.locationName}
+                  </option>
+                ))}
+                <option value="Other">Other</option>
+              </select>
+            </div>
 
             {formData.nodalPoint === 'Other' && (
-  <div className="form-group reg-custom-nodal">
-    <label htmlFor="customNodalPoint">Enter Custom Nodal Point</label>
-    <input
-      type="text"
-      id="customNodalPoint"
-      name="customNodalPoint"
-      value={formData.customNodalPoint}
-      onChange={handleChange}
-      placeholder="Enter your custom nodal point"
-      required
-    />
-  </div>
-)}
+              <div className="form-group reg-custom-nodal">
+                <label htmlFor="customNodalPoint">Enter Custom Nodal Point</label>
+                <input
+                  type="text"
+                  id="customNodalPoint"
+                  name="customNodalPoint"
+                  value={formData.customNodalPoint}
+                  onChange={handleChange}
+                  placeholder="Enter your custom nodal point"
+                  required
+                />
+              </div>
+            )}
 
 
             <div className="form-group reg-pass">
@@ -359,7 +359,7 @@ const Registration = () => {
             {otpSent && (
               <div className="form-group Enter-OTP">
                 <label htmlFor="otp">Enter OTP</label>
-                <div className="otp-container">
+                <div className="otp-container reg-otp-container">
                   <input
                     type="text"
                     id="otp"
@@ -368,10 +368,10 @@ const Registration = () => {
                     placeholder="Enter OTP"
                     required
                   />
-                  <div className="otp-buttons">
+                  <div className="otp-buttons reg-otp-buttons">
                     <button
                       type="button"
-                      className="form-submit-button verify-otp-button"
+                      className="form-submit-button verify-otp-button reg-verify-otp-button"
                       onClick={handleVerifyOtp}
                       disabled={loading}
                     >
@@ -379,7 +379,7 @@ const Registration = () => {
                     </button>
                     <button
                       type="button"
-                      className="resend-otp-button"
+                      className="resend-otp-button reg-resend-otp-button"
                       onClick={handleResendOtp}
                       disabled={resendDisabled || resendLoading}
                     >
