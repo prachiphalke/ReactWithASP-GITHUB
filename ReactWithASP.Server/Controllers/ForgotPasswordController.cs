@@ -20,21 +20,22 @@ namespace ReactWithASP.Server.Controllers
         }
 
         [HttpPost("request-otp")]
-        public IActionResult RequestOtp([FromBody] RequestOtpDTO request)
+        public async Task<IActionResult> RequestOtp([FromBody] RequestOtpDTO request) 
         {
             if (string.IsNullOrWhiteSpace(request.Email))
                 return BadRequest("Email is required.");
 
             try
             {
-                int otp = _otpService.GenerateAndSendOtp(request.Email); 
-                return Ok("OTP sent successfully."); 
+                int otp = await _otpService.GenerateAndSendOtp(request.Email);
+                return Ok("OTP sent successfully.");
             }
             catch (Exception ex)
             {
                 return BadRequest(ex.Message);
             }
         }
+
 
         [HttpPost("verify-otp")]
         public IActionResult VerifyOtp([FromBody] VerifyOtpRequestDTO request)

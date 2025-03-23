@@ -33,6 +33,7 @@ namespace ReactWithASP.Server.Controllers
         private readonly UpdateUserProfileCommand _updateUserProfileCommand;
         private readonly IOtpService _otpService;
         private readonly ReactWithASPDbContext _context;
+        private readonly IUserService _userService;
 
         public UsersController(
             IUserRepository userRepository,
@@ -44,7 +45,8 @@ namespace ReactWithASP.Server.Controllers
             UpdateUserProfileCommand updateUserProfileCommand,
             IOtpService otpService,
             ReactWithASPDbContext context,
-            ILogger<UsersController> logger)
+            ILogger<UsersController> logger,
+            IUserService userService)
         {
             _userRepository = userRepository;
             _getUserByIdQuery = getUserByIdQuery;
@@ -56,6 +58,7 @@ namespace ReactWithASP.Server.Controllers
             _otpService = otpService ?? throw new ArgumentNullException(nameof(otpService));
             _logger = logger;
             _context = context;
+            _userService = userService;
         }
 
         [HttpGet]
@@ -140,6 +143,8 @@ namespace ReactWithASP.Server.Controllers
             return Ok(new { Success = true, Message = result.Message });
         }
 
+
+
         [HttpPut("edit-profile")]
         public async Task<IActionResult> EditProfile([FromBody] ProfileUpdateDTO request)
         {
@@ -155,6 +160,8 @@ namespace ReactWithASP.Server.Controllers
 
             return Ok(new { Success = true, Message = "Profile updated successfully." });
         }
+
+
 
         [HttpGet("{userId}")]
         public async Task<IActionResult> GetUserById(string userId)
@@ -173,17 +180,66 @@ namespace ReactWithASP.Server.Controllers
         [HttpPost("re-register")]
         public async Task<IActionResult> ReRegisterUser([FromBody] ReRegisterUserDto request)
         {
-            var user = await _userRepository.GetByEmail(request.Email);
+            // Validate the request
+            if (request == null || string.IsNullOrEmpty(request.Email))
+            {
+                return BadRequest("Invalid request data.");
+            }
 
+            // Verify the OTP first
+            if (string.IsNullOrEmpty(request.OtpCode))
+            {
+                return BadRequest("OTP code is required.");
+            }
+
+            // Parse the OTP to integer
+            if (!int.TryParse(request.OtpCode, out int otpCode))
+            {
+                return BadRequest("Invalid OTP format.");
+            }
+
+            // Verify OTP
+            bool isOtpValid = _otpService.VerifyOtp(request.Email, otpCode);
+            if (!isOtpValid)
+            {
+                return BadRequest("Invalid OTP or OTP expired. Please request a new OTP.");
+            }
+
+            // Fetch the user by email
+            var user = await _userRepository.GetByEmail(request.Email);
             if (user == null)
             {
                 return BadRequest("User not found.");
             }
 
-            // Allow re-registration only for rejected users
+            // Ensure the user has been rejected (to allow re-registration)
             if (!user.IsRejected)
             {
                 return BadRequest("Your registration is still pending approval. Please wait for admin action.");
+            }
+
+            // Validate all necessary fields
+            if (string.IsNullOrEmpty(request.Name) ||
+                string.IsNullOrEmpty(request.MobileNumber) ||
+                string.IsNullOrEmpty(request.Address) ||
+                string.IsNullOrEmpty(request.NodalPoint))
+            {
+                return BadRequest("All fields are required.");
+            }
+
+            // Update user details
+            user.Name = request.Name;
+            user.MobileNumber = request.MobileNumber;
+            user.Address = request.Address;
+            user.NodalPoint = request.NodalPoint;
+            user.CustomNodalPoint = request.CustomNodalPoint;
+
+            // Handle password reset (optional)
+            if (!string.IsNullOrEmpty(request.Password))
+            {
+                // Use PasswordHasher to hash the new password
+                var passwordHasher = new PasswordHasher<ApplicationUser>();
+                user.PasswordHash = passwordHasher.HashPassword(user, request.Password);
             }
 
             user.IsApproved = false;
@@ -191,23 +247,25 @@ namespace ReactWithASP.Server.Controllers
 
             try
             {
-                _otpService.GenerateAndSendOtp(request.Email);
+                // Update the user in the database
+                await _userRepository.UpdateUser(user);
+                return Ok("User re-registered successfully! Your application is pending approval.");
             }
             catch (Exception ex)
             {
-                return BadRequest(ex.Message);
+                return BadRequest($"An error occurred: {ex.Message}");
             }
-
-            await _userRepository.UpdateUser(user);
-
-            return Ok("User re-registration request accepted. Please verify OTP.");
         }
 
 
+
         [HttpPost("send-otp-re-registration")]
-        public IActionResult SendOtpForReRegistration([FromBody] ReRegisterUserDto request)
+        public async Task<IActionResult> SendOtpForReRegistration([FromBody] ReRegisterUserDto request)
         {
-            var user = _userRepository.GetByEmail(request.Email).Result;
+            if (request == null || string.IsNullOrWhiteSpace(request.Email))
+                return BadRequest("Invalid request. Email is required.");
+
+            var user = await _userRepository.GetByEmail(request.Email);
 
             if (user == null)
                 return BadRequest("User not found.");
@@ -215,10 +273,15 @@ namespace ReactWithASP.Server.Controllers
             if (user.IsApproved)
                 return BadRequest("User is already approved and cannot be re-registered.");
 
-            _otpService.GenerateAndSendOtp(request.Email);
+            int otp = await _otpService.GenerateAndSendOtp(request.Email);  // ✅ Fix the async call
+
+            await _otpService.GenerateAndSendOtp(request.Email);
 
             return Ok("OTP sent successfully for re-registration.");
         }
+
+
+
 
         [HttpPost("verify-otp-re-registration")]
         public async Task<IActionResult> VerifyOtpForReRegistration([FromBody] VerifyOtpRequestDTO request)

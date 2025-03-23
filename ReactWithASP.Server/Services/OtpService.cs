@@ -21,25 +21,17 @@ namespace ReactWithASP.Server.Services
             _emailSender = emailSender;
         }
 
-        public int GenerateAndSendOtp(string email)
+        public async Task<int> GenerateAndSendOtp(string email)  // ✅ Change int to Task<int>
         {
-            var user = _context.Users.FirstOrDefault(u => u.Email == email);
+            var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == email);
             if (user == null)
             {
                 throw new Exception("User is not registered.");
             }
 
-            // Allow OTP generation for rejected users
-            if (!user.IsApproved && !user.IsRejected)
-            {
-                throw new Exception("User is not approved. Please wait for admin approval.");
-            }
-
             int otp = new Random().Next(100000, 999999);
-            DateTime expiry = DateTime.UtcNow.AddMinutes(OtpExpiryMinutes);
 
-            // Remove existing OTP for the email
-            var existingOtp = _context.OtpDetails.FirstOrDefault(o => o.Email == email);
+            var existingOtp = await _context.OtpDetails.FirstOrDefaultAsync(o => o.Email == email);
             if (existingOtp != null)
             {
                 _context.OtpDetails.Remove(existingOtp);
@@ -54,15 +46,15 @@ namespace ReactWithASP.Server.Services
             };
 
             _context.OtpDetails.Add(otpRecord);
-            _context.SaveChanges();
+            await _context.SaveChangesAsync();  // ✅ Make sure to use async version
 
-            // Send OTP via email
-            if (!SendEmail(email, otp.ToString()))
+            bool emailSent = await Task.Run(() => SendEmail(email, otp.ToString()));  // ✅ Wrap non-async SendEmail in Task.Run
+            if (!emailSent)
             {
                 throw new Exception("Failed to send OTP.");
             }
 
-            return otp;
+            return otp;  // ✅ Now it's async and can be awaited
         }
 
 

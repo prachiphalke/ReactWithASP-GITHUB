@@ -87,61 +87,23 @@ const Login = () => {
   const handleReRegister = async () => {
     setLoading(true);
     try {
+      // Simplified approach - just navigate to re-register page with email
       console.log("Starting re-registration process for email:", email);
       
-      console.log("Fetching registration details from:", `${BASE_URL}/api/Users/get-registration-details/${email}`);
-      const detailsResponse = await fetch(`${BASE_URL}/api/Users/get-registration-details/${email}`);
-      
-      console.log("Details response status:", detailsResponse.status);
-      
-      if (!detailsResponse.ok) {
-        const errorText = await detailsResponse.text();
-        console.error('Details response error:', errorText);
-        throw new Error('Could not retrieve your registration details. Please try again.');
-      }
-      
-      const detailsData = await detailsResponse.text();
-      console.log("Registration details retrieved:", detailsData.substring(0, 100) + "...");
-      
-      // Step 2: Send OTP for re-registration
-      console.log("Sending OTP request to:", `${BASE_URL}/api/Users/send-otp-re-registration`);
-      console.log("Request body:", JSON.stringify({ email }));
-      
-      const otpResponse = await fetch(`${BASE_URL}/api/Users/send-otp-re-registration`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': '*/*'
-        },
-        body: JSON.stringify({ email }),
-      });
-  
-      console.log("OTP response received. Status:", otpResponse.status);
-      console.log("Response headers:", Object.fromEntries([...otpResponse.headers]));
-      
-      if (!otpResponse.ok) {
-        const errorText = await otpResponse.text();
-        console.error('OTP response error:', errorText);
-        throw new Error(errorText || 'Failed to start re-registration process. Please try again.');
-      }
-      
-      const responseText = await otpResponse.text();
-      console.log('OTP response text:', responseText);
-      
-      setAlertType('success');
-      setAlertMessage('Re-registration process started. Please check your email for OTP.');
+      setAlertType('info');
+      setAlertMessage('Redirecting to re-registration page...');
+      setOpenSnackbar(true);
       
       setTimeout(() => {
-        console.log("Navigating to re-register page with email:", email);
         navigate('/re-register', { state: { email } });
       }, 1500);
+      
     } catch (error) {
-      console.error('Re-registration detailed error:', error);
-      console.error('Error stack:', error.stack);
+      console.error('Re-registration error:', error);
       setAlertType('error');
-      setAlertMessage(error.message || 'An error occurred while sending OTP.');
-    } finally {
+      setAlertMessage('An error occurred. Please try again later.');
       setOpenSnackbar(true);
+    } finally {
       setLoading(false);
     }
   };
@@ -227,7 +189,7 @@ const Login = () => {
           className="custom-snackbar"
         >
           <Alert onClose={handleCloseSnackbar} severity={alertType} sx={{ width: '500px' }}>
-            <AlertTitle>{alertType === 'success' ? 'Success' : 'Error'}</AlertTitle>
+            <AlertTitle>{alertType === 'success' ? 'Success' : alertType === 'info' ? 'Info' : 'Error'}</AlertTitle>
             {alertMessage}
           </Alert>
         </Snackbar>

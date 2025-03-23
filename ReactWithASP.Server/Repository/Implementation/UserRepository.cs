@@ -9,7 +9,6 @@ using ReactWithASP.Server.Repository.Interface;
 using ReactWithASP.Server.DTO;
 
 
-
 namespace ReactWithASP.Server.Repository.Implementation
 {
     public class UserRepository : IUserRepository
@@ -79,8 +78,7 @@ namespace ReactWithASP.Server.Repository.Implementation
         {
             _context.Users.Update(user);
             await _context.SaveChangesAsync();
-        }
-
+        }       
 
     }
 }

@@ -15,5 +15,6 @@ namespace ReactWithASP.Server.Repository.Interface
 
         Task<ApplicationUser> GetByEmail(string email);
         Task UpdateUser(ApplicationUser user);
+
     }
 }
