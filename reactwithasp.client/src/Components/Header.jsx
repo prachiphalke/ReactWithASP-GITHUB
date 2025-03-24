@@ -3,7 +3,7 @@ import { useLocation } from "react-router-dom";
 import "../assets/styles/Header.css"; 
 
 
-const BASE_URL = 'http://localhost:5182';
+const BASE_URL = import.meta.env.VITE_REACT_APP_BASE_URL;
 const Header = () => {
   const location = useLocation();
 
