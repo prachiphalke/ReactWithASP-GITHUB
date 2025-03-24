@@ -39,7 +39,7 @@
 .login-card h2 {
   font-size: 20px;
   margin-bottom: 20px;
-  color: #737079;
+  color: #080808;
 }
 
 .login-field {
@@ -196,12 +196,143 @@
   cursor: not-allowed;
 }
 
-.logo-container {
-  display: flex;
-  align-items: center;
+/* Login.css - Keep your existing styles and add the following */
+
+.login-title {
+  text-align: center;
+  margin-bottom: 20px;
+  color: #333;
+  font-size: 24px;
 }
 
-.logo {
-  height: 55px;
-  width: auto; 
+.login-form {
+  width: 100%;
+}
+
+.login-field {
+  margin-bottom: 20px;
+  position: relative;
+}
+
+.login-label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 500;
+  color: #333;
+}
+
+.login-input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 14px;
+  transition: border-color 0.3s ease;
+}
+
+.login-input:focus {
+  outline: none;
+  border-color: #676768;
+  box-shadow: 0 0 0 2px rgba(0, 85, 165, 0.2);
+}
+
+.login-input-error {
+  border-color: #ff0000 !important;
+  background-color: rgba(255, 0, 0, 0.05);
+}
+
+.login-error-message {
+  color: #ff0000;
+  font-size: 12px;
+  margin-top: 5px;
+  display: block;
+}
+
+.login-role-selector {
+  margin-bottom: 20px;
+  width: 100%;
+}
+
+.login-role-dropdown {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background-color: white;
+  font-size: 14px;
+  appearance: menulist;
+}
+
+.login-submit-btn {
+  width: 100%;
+  padding: 12px;
+  background-color: #0a0a0a;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+  margin-top: 10px;
+}
+
+.login-submit-btn:hover {
+  background-color: #474747;
+}
+
+.login-submit-btn:disabled {
+  background-color: #83a7c9;
+  cursor: not-allowed;
+}
+
+.login-links-container {
+  margin-top: 20px;
+  text-align: center;
+}
+
+.login-register-link, .login-forgot-password {
+  margin: 8px 0;
+  font-size: 14px;
+}
+
+.login-link {
+  color: #121314;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.login-link:hover {
+  text-decoration: underline;
+}
+
+.login-rejected-section {
+  margin-top: 15px;
+  padding: 15px;
+  background-color: rgba(255, 0, 0, 0.1);
+  border-radius: 4px;
+  text-align: center;
+}
+
+.login-rejected-message {
+  color: #d32f2f;
+  margin-bottom: 10px;
+}
+
+.login-re-register-btn {
+  padding: 8px 16px;
+  background-color: #d32f2f;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.login-re-register-btn:hover {
+  background-color: #b71c1c;
+}
+
+.login-custom-snackbar {
+  z-index: 9999;
 }
