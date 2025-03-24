@@ -1,13 +1,4 @@
 /* Base styles and existing navbar styles */
-.logo-container {
-    display: flex;
-    align-items: center;
-}
-
-.logo {
-    height: 55px;
-    width: auto;
-}
 
 .navbar {
     position: fixed;
@@ -50,6 +41,7 @@
     font-size: 16px;
     font-weight: 500;
     transition: color 0.3s ease-in-out;
+    cursor: pointer;
 }
 
 .navbar-link:hover {
@@ -175,6 +167,12 @@
     margin-bottom: 6px;
 }
 
+.auto-calculated {
+    font-size: 12px;
+    color: #888;
+    font-style: italic;
+}
+
 .select-wrapper {
     position: relative;
 }
@@ -198,23 +196,33 @@
     cursor: pointer;
 }
 
-/* Prevent dropdown from showing as multi-line */
-.time-select[size="1"] {
-    height: auto;
+/* Compact dropdown styles */
+.compact-select {
+    height: 40px;
+}
+
+/* Style for dropdown options to make them shorter */
+.compact-select option {
+    padding: 4px 12px;
+    font-size: 14px;
+    height: 24px;
+    line-height: 24px;
+}
+
+/* Force smaller dropdown size */
+select.compact-select option {
+    height: 24px;
+    min-height: 24px;
+    max-height: 24px;
 }
 
 /* Style for dropdown options container */
-.time-select option {
-    padding: 8px 12px;
-    font-size: 14px;
+select option {
+    padding: 4px 12px;
+    font-size: 14px;     
 }
 
-/* Force dropdown to open downward with specific height */
-select.time-select {
-    position: relative;
-}
-
-/* This forces browsers to show a scrollable dropdown */
+/* Additional styles for dropdown in different browsers */
 @-moz-document url-prefix() {
     .select-wrapper {
         overflow: hidden;
@@ -225,8 +233,9 @@ select.time-select {
         overflow-y: scroll;
     }
     
-    .time-select option {
-        max-height: 30px;
+    .compact-select option {
+        height: 24px;
+        max-height: 24px;
     }
 }
 
@@ -270,6 +279,11 @@ select.time-select option {
     select.time-select:focus-visible {
         outline: 1px solid #4f46e5;
     }
+
+    select.compact-select option {
+        height: 24px;
+        max-height: 24px;
+    }
 }
 
 .add-slot-button {
@@ -296,7 +310,7 @@ select.time-select option {
     margin: 0;
     overflow-y: auto;
     flex-grow: 1;
-    max-height: calc(100% - 40px); /* Subtract the header height */
+    max-height: calc(100% - 40px); 
 }
 
 .time-slot-item {
@@ -383,23 +397,90 @@ select.time-select option {
 }
 
 /* Custom styling to ensure dropdown always opens downward */
+.select-wrapper {
+    position: relative;
+}
+
+.time-select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #e0e0e0;
+    border-radius: 4px;
+    font-size: 14px;
+    color: #333;
+    background-color: white;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 12px;
+    cursor: pointer;
+}
+
+/* Fixed height select to ensure consistency */
+select.compact-select {
+    height: 40px;
+}
+
+/* Force smaller dropdown size */
+.select-wrapper select {
+    max-height: 200px !important; /* Limit the dropdown height */
+}
+
+/* Style the native dropdown options */
+.select-wrapper select option {
+    padding: 2px 8px !important;
+    height: 24px !important;
+    min-height: 24px !important;
+    max-height: 24px !important;
+    line-height: 24px !important;
+    font-size: 13px !important;
+}
+
+/* Size constraints for dropdown popups - cross-browser approach */
+@supports (-moz-appearance:none) {
+    /* Firefox specific */
+    .select-wrapper select {
+        scrollbar-width: thin;
+        scrollbar-color: #ddd #f1f1f1;
+        max-height: 200px !important;
+    }
+    
+    .select-wrapper select option {
+        height: 24px !important;
+        min-height: 24px !important;
+        max-height: 24px !important;
+        padding-top: 2px !important;
+        padding-bottom: 2px !important;
+    }
+}
+
+/* Chrome/Safari specific */
 @media screen and (-webkit-min-device-pixel-ratio: 0) {
-    .select-wrapper {
-        position: relative;
+    .select-wrapper select {
+        max-height: 100px !important;
     }
     
-    /* This targets Chrome and Safari */
-    select.time-select {
-        padding-right: 30px;
+    .select-wrapper select option {
+        height: 24px !important;
+        min-height: 24px !important;
+        padding: 2px 8px !important;
+        line-height: 24px !important;
     }
     
-    /* Force dropdown to show below rather than above */
-    .select-wrapper::after {
-        content: "";
-        position: absolute;
-        right: 12px;
-        top: 50%;
-        transform: translateY(-50%);
-        pointer-events: none;
+    /* Improve scrollbar appearance */
+    .select-wrapper select::-webkit-scrollbar {
+        width: 6px;
+    }
+    
+    .select-wrapper select::-webkit-scrollbar-track {
+        background: #f1f1f1;
+    }
+    
+    .select-wrapper select::-webkit-scrollbar-thumb {
+        background: #ddd;
+        border-radius: 3px;
     }
 }

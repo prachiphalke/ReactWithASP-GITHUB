@@ -16,4 +16,11 @@
   .role-btn:hover {
     background-color: #0056b3;
   }
+
+  img.logo {
+    height: 100px;
+    margin-bottom: 15px;
+    margin-left: 0px;
+    align-items: flex-start;
+  }
   

@@ -46,6 +46,9 @@
   color: #002F6C;
 }
 
-.logo{
-  height: 55px;
+img.logo {
+  height: 100px;
+  margin-bottom: 15px;
+  margin-left: 0px;
+  align-items: flex-start;
 }

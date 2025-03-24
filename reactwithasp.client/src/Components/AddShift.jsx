@@ -18,6 +18,13 @@ const AddShift = () => {
         fetchTimeSlots();
     }, []);
 
+    // Update end time when start time changes (add 9 hours)
+    useEffect(() => {
+        const startTimeDayjs = dayjs(`01/01/2000 ${startTime}`);
+        const endTimeDayjs = startTimeDayjs.add(9, 'hour');
+        setEndTime(endTimeDayjs.format('hh:mm A'));
+    }, [startTime]);
+
     const fetchTimeSlots = async () => {
         try {
             const response = await fetch(`${BASE_URL}/api/timeslot`);
@@ -82,6 +89,14 @@ const AddShift = () => {
         }
     };
 
+    const handleStartTimeChange = (e) => {
+        setStartTime(e.target.value);
+    };
+
+    const handleEndTimeChange = (e) => {
+        setEndTime(e.target.value);
+    };
+
     const generateTimeOptions = () => {
         const times = [];
         for (let hour = 0; hour < 24; hour++) {
@@ -128,9 +143,8 @@ const AddShift = () => {
                                     <div className="select-wrapper">
                                         <select
                                             value={startTime}
-                                            onChange={(e) => setStartTime(e.target.value)}
-                                            className="time-select"
-                                            size="1"
+                                            onChange={handleStartTimeChange}
+                                            className="time-select compact-select"
                                         >
                                             {generateTimeOptions().map((time) => (
                                                 <option key={`start-${time}`} value={time}>{time}</option>
@@ -139,13 +153,12 @@ const AddShift = () => {
                                     </div>
                                 </div>
                                 <div className="form-group">
-                                    <label>End Time</label>
+                                    <label>End Time <span className="auto-calculated">(+9hrs)</span></label>
                                     <div className="select-wrapper">
                                         <select
                                             value={endTime}
-                                            onChange={(e) => setEndTime(e.target.value)}
-                                            className="time-select"
-                                            size="1"
+                                            onChange={handleEndTimeChange}
+                                            className="time-select compact-select"
                                         >
                                             {generateTimeOptions().map((time) => (
                                                 <option key={`end-${time}`} value={time}>{time}</option>
