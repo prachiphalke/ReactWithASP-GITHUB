@@ -11,12 +11,14 @@ const BASE_URL = "http://localhost:5182"
 
 const CabBookingPage = () => {
   const [bookings, setBookings] = useState([])
+  const [allBookings, setAllBookings] = useState([])
   const [timeSlots, setTimeSlots] = useState([])
   const [loading, setLoading] = useState(true)
   const [searchTerm, setSearchTerm] = useState("")
   const [filteredBookings, setFilteredBookings] = useState([])
   const [weekDates, setWeekDates] = useState({})
   const [currentWeekStart, setCurrentWeekStart] = useState(null)
+  const [showAllBookings, setShowAllBookings] = useState(false)
   const navigate = useNavigate()
 
   useEffect(() => {
@@ -123,7 +125,6 @@ const CabBookingPage = () => {
             return bookingWithTimestamp
           } catch (error) {
             console.error(`Error fetching details for booking ${booking.id}:`, error)
-            // Return booking with default values if there's an error
             return {
               ...booking,
               createdAt: booking.createdAt || new Date().toISOString(),
@@ -141,8 +142,8 @@ const CabBookingPage = () => {
         })
       )
 
+      setAllBookings(bookingsWithUserDetails)
       const currentWeekBookings = filterCurrentWeekBookings(bookingsWithUserDetails)
-
       setBookings(currentWeekBookings)
       setFilteredBookings(currentWeekBookings)
       setTimeSlots(timeslotData)
@@ -159,10 +160,9 @@ const CabBookingPage = () => {
 
     if (!mondayDate) return allBookings
 
-    // Parse dates as Date objects for comparison
     const currentWeekStart = new Date(mondayDate + "T00:00:00")
     const currentWeekEnd = new Date(currentWeekStart)
-    currentWeekEnd.setDate(currentWeekStart.getDate() + 4) // Friday of the current week
+    currentWeekEnd.setDate(currentWeekStart.getDate() + 4)
     
     console.log("Filtering bookings for week:", {
       start: currentWeekStart.toISOString(),
@@ -170,10 +170,9 @@ const CabBookingPage = () => {
     })
 
     return allBookings.filter((booking) => {
-      // Make sure booking has a valid 'from' date
       if (!booking.from) {
         console.log("Booking without 'from' date:", booking)
-        return true // Include bookings without dates to handle them in the UI
+        return true
       }
       
       const bookingDate = new Date(booking.from)
@@ -182,7 +181,7 @@ const CabBookingPage = () => {
       return (
         bookingDate >= currentWeekStart &&
         bookingDate <= currentWeekEnd &&
-        booking.isActive !== false // Ensure only active bookings are included
+        booking.isActive !== false
       )
     })
   }
@@ -191,7 +190,6 @@ const CabBookingPage = () => {
     event.preventDefault()
     
     if (searchTerm.trim() === "") {
-      // If search is empty, show all bookings
       setFilteredBookings(bookings)
       return
     }
@@ -209,25 +207,25 @@ const CabBookingPage = () => {
   }
 
   const handleExport = () => {
-    if (bookings.length === 0) {
+    if (filteredBookings.length === 0) {
       alert("No bookings available to export.")
       return
     }
-
+  
     const headers = {
       "Sr No": "Sr No",
       Name: "Name",
       Address: "Address",
       "Nodal Point": "Nodal Point",
       "Mobile Number": "Mobile Number",
-      Monday: `Monday\n(${weekDates.Monday})`,
-      Tuesday: `Tuesday\n(${weekDates.Tuesday})`,
-      Wednesday: `Wednesday\n(${weekDates.Wednesday})`,
-      Thursday: `Thursday\n(${weekDates.Thursday})`,
-      Friday: `Friday\n(${weekDates.Friday})`,
+      Monday: "Monday" + (!showAllBookings ? `\n(${weekDates.Monday})` : ""),
+      Tuesday: "Tuesday" + (!showAllBookings ? `\n(${weekDates.Tuesday})` : ""),
+      Wednesday: "Wednesday" + (!showAllBookings ? `\n(${weekDates.Wednesday})` : ""),
+      Thursday: "Thursday" + (!showAllBookings ? `\n(${weekDates.Thursday})` : ""),
+      Friday: "Friday" + (!showAllBookings ? `\n(${weekDates.Friday})` : ""),
     }
-
-    const data = bookings.map((booking, index) => ({
+  
+    const data = filteredBookings.map((booking, index) => ({
       "Sr No": index + 1,
       Name: booking.user,
       Address: booking.address,
@@ -239,10 +237,10 @@ const CabBookingPage = () => {
       Thursday: booking.ThursdaySlot,
       Friday: booking.FridaySlot,
     }))
-
+  
     const worksheet = XLSX.utils.json_to_sheet(data, { header: Object.keys(headers) })
     XLSX.utils.sheet_add_aoa(worksheet, [Object.values(headers)], { origin: "A1" })
-
+  
     const columnWidths = Object.keys(headers).map((key) => {
       const maxLength = Math.max(
         ...data.map((row) => String(row[key]).length),
@@ -250,15 +248,31 @@ const CabBookingPage = () => {
       )
       return { wch: maxLength + 2 }
     })
-
+  
     worksheet["!cols"] = columnWidths
-
+  
     const workbook = XLSX.utils.book_new()
-    XLSX.utils.book_append_sheet(workbook, worksheet, "Current Week Bookings")
-
-    const filename = `Bookings_${weekDates.Monday}_to_${weekDates.Friday}.xlsx`
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Bookings")
+  
+    const filename = showAllBookings
+      ? `All_Bookings.xlsx`
+      : `Bookings_${weekDates.Monday}_to_${weekDates.Friday}.xlsx`
+  
     XLSX.writeFile(workbook, filename)
   }
+  
+
+  const toggleBookingsView = () => {
+  if (showAllBookings) {
+    // Switch to Current Week Bookings
+    const currentWeekBookings = filterCurrentWeekBookings(allBookings);
+    setFilteredBookings(currentWeekBookings);
+  } else {
+    // Switch to All Bookings
+    setFilteredBookings(allBookings);
+  }
+  setShowAllBookings(!showAllBookings);
+};
 
   return (
     <div className="cab-booking-page">
@@ -278,8 +292,15 @@ const CabBookingPage = () => {
             Logout
           </span>
         </div>
+        
       </div>
+      <div className="all-bookings-btn">
+        <button className="toggle-btn btn btn-secondary" onClick={toggleBookingsView}>
+          {showAllBookings ? "Show Current Week Bookings" : "Show All Bookings"}
+        </button>
+        </div>
 
+      
       <header className="cab-header">
         <h1 className="page-title-cab">Cab Booking Management</h1>
 
@@ -315,25 +336,26 @@ const CabBookingPage = () => {
                       <th>Nodal Point</th>
                       <th>Mobile Number</th>
                       <th>
-                        Monday <br />
-                        <span className="date-text">({weekDates.Monday})</span>
-                      </th>
-                      <th>
-                        Tuesday <br />
-                        <span className="date-text">({weekDates.Tuesday})</span>
-                      </th>
-                      <th>
-                        Wednesday <br />
-                        <span className="date-text">({weekDates.Wednesday})</span>
-                      </th>
-                      <th>
-                        Thursday <br />
-                        <span className="date-text">({weekDates.Thursday})</span>
-                      </th>
-                      <th>
-                        Friday <br />
-                        <span className="date-text">({weekDates.Friday})</span>
-                      </th>
+  Monday <br />
+  {!showAllBookings && <span className="date-text">({weekDates.Monday})</span>}
+</th>
+<th>
+  Tuesday <br />
+  {!showAllBookings && <span className="date-text">({weekDates.Tuesday})</span>}
+</th>
+<th>
+  Wednesday <br />
+  {!showAllBookings && <span className="date-text">({weekDates.Wednesday})</span>}
+</th>
+<th>
+  Thursday <br />
+  {!showAllBookings && <span className="date-text">({weekDates.Thursday})</span>}
+</th>
+<th>
+  Friday <br />
+  {!showAllBookings && <span className="date-text">({weekDates.Friday})</span>}
+</th>
+
                     </tr>
                   </thead>
                   <tbody>
@@ -363,9 +385,15 @@ const CabBookingPage = () => {
         )}
       </main>
       <div className="export-container">
-        <button className="export-btn btn btn-primary" onClick={handleExport} disabled={filteredBookings.length === 0}>
-          <FaDownload className="mr-2" /> Export
-        </button>
+      <button
+  className="export-btn btn btn-primary"
+  onClick={handleExport}
+  disabled={filteredBookings.length === 0}
+>
+  <FaDownload className="mr-2" /> Export
+</button>
+
+        
       </div>
     </div>
   )
