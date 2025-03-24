@@ -6,7 +6,7 @@ import '../assets/styles/BookingDetailsPage.css';
 import BizMoveLogo from "../assets/images/BizMoveLogo.png";
 import { FaArrowLeft } from 'react-icons/fa';
 
-const BASE_URL = 'http://localhost:5182';
+const BASE_URL = import.meta.env.VITE_REACT_APP_BASE_URL;
 
 const BookingDetailsPage = () => {
     const location = useLocation();

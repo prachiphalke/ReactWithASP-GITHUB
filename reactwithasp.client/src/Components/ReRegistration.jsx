@@ -4,7 +4,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { Alert, AlertTitle, Snackbar, CircularProgress } from '@mui/material';
 import BizMoveLogo from "../assets/images/BizMoveLogo.png";
 
-const BASE_URL = 'http://localhost:5182';
+const BASE_URL = import.meta.env.VITE_REACT_APP_BASE_URL;
 
 const ReRegistration = () => {
     const location = useLocation();

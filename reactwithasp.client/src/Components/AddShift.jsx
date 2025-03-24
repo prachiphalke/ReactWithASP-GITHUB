@@ -6,7 +6,7 @@ import dayjs from 'dayjs';
 import '../assets/styles/AddShift.css';
 import BizMoveLogo from "../assets/images/BizMoveLogo.png";
 
-const BASE_URL = 'http://localhost:5182';
+const BASE_URL = import.meta.env.VITE_REACT_APP_BASE_URL;
 
 const AddShift = () => {
     const [startTime, setStartTime] = useState('12:00 AM');

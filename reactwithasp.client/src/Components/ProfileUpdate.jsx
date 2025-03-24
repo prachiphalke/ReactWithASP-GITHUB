@@ -5,7 +5,7 @@ import "../assets/styles/ProfileUpdate.css";
 import BizMoveLogo from "../assets/images/BizMoveLogo.png";
 import { MdAccountCircle, MdSave, MdRefresh, MdError } from 'react-icons/md';
 
-const BASE_URL = 'http://localhost:5182';
+const BASE_URL = import.meta.env.VITE_REACT_APP_BASE_URL;
 
 const EditProfile = () => {
   const [userData, setUserData] = useState({
@@ -20,8 +20,9 @@ const EditProfile = () => {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
+  const userId = sessionStorage.getItem("userId") || localStorage.getItem("userId");
+
   useEffect(() => {
-    const userId = sessionStorage.getItem("userId") || localStorage.getItem("userId");
     if (!userId) {
       setMessage("User not logged in.");
       return;
@@ -31,7 +32,7 @@ const EditProfile = () => {
       try {
         setLoading(true);
         const response = await axios.get(`${BASE_URL}/api/Users/${userId}`);
-        if (response && response.data.success) {
+        if (response?.data?.success) {
           setUserData(response.data.data);
           sessionStorage.setItem("nodalPoint", response.data.data.nodalPoint);
         } else {
@@ -46,7 +47,7 @@ const EditProfile = () => {
     };
 
     fetchUserData();
-  }, []);
+  }, [userId]);
 
   useEffect(() => {
     const fetchNodalPoints = async () => {
@@ -64,13 +65,12 @@ const EditProfile = () => {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setUserData({ ...userData, [name]: value });
+    setUserData(prev => ({ ...prev, [name]: value }));
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const userId = sessionStorage.getItem("userId") || localStorage.getItem("userId");
     if (!userId) {
       setMessage("User not logged in.");
       return;
@@ -93,7 +93,7 @@ const EditProfile = () => {
       }
     } catch (error) {
       console.error("Error updating profile:", error);
-      setMessage("Failed to update profile.");
+      setMessage(error.response?.data?.message || "Failed to update profile.");
     } finally {
       setLoading(false);
     }
@@ -112,9 +112,7 @@ const EditProfile = () => {
       <div className="profile-card">
         <div className="profile-header">
           <MdAccountCircle className="profile-icon" />
-          <div className="edit-profile">
           <h2>Edit Profile</h2>
-          </div>
         </div>
 
         {loading && <div className="loading-message"><MdRefresh className="loading-icon" /> Loading...</div>}
@@ -126,28 +124,28 @@ const EditProfile = () => {
         )}
 
         <form onSubmit={handleSubmit} className="profile-form">
-          <div className="form-group1">
+          <div className="form-group">
             <label htmlFor="name">Name:</label>
-            <input type="text" id="name" name="name" value={userData.name || ""} onChange={handleChange} required className="input-field" />
+            <input type="text" id="name" name="name" value={userData.name || ""} onChange={handleChange} required disabled={loading} />
           </div>
-          <div className="form-group2">
+          <div className="form-group">
             <label htmlFor="mobileNumber">Mobile Number:</label>
-            <input type="tel" id="mobileNumber" name="mobileNumber" value={userData.mobileNumber || ""} onChange={handleChange} required className="input-field" />
+            <input type="tel" id="mobileNumber" name="mobileNumber" value={userData.mobileNumber || ""} onChange={handleChange} required disabled={loading} />
           </div>
-          <div className="form-group3">
+          <div className="form-group">
             <label htmlFor="address">Address:</label>
-            <textarea id="address" name="address" value={userData.address || ""} onChange={handleChange} required className="input-field" />
+            <textarea id="address" name="address" value={userData.address || ""} onChange={handleChange} required disabled={loading} />
           </div>
-          <div className="form-group4">
+          <div className="form-group">
             <label htmlFor="nodalPoint">Nodal Point:</label>
-            <select id="nodalPoint" name="nodalPoint" value={userData.nodalPoint || ""} onChange={handleChange} required className="input-field">
+            <select id="nodalPoint" name="nodalPoint" value={userData.nodalPoint || ""} onChange={handleChange} required disabled={loading}>
               <option value="" disabled>Select your nodal point</option>
               {nodalPoints.map((point) => (
                 <option key={point.id} value={point.locationName}>{point.locationName}</option>
               ))}
             </select>
           </div>
-          <button type="submit" className="save-button">Save Changes</button>
+          <button type="submit" className="save-button" disabled={loading}>Save Changes</button>
         </form>
       </div>
     </div>

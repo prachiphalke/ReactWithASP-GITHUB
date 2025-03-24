@@ -6,7 +6,8 @@ import '../assets/styles/BookingDashboard.css';
 import BizMoveLogo from "../assets/images/BizMoveLogo.png";
 import { FaInfoCircle } from 'react-icons/fa';
 
-const BASE_URL = 'http://localhost:5182';
+const BASE_URL = import.meta.env.VITE_REACT_APP_BASE_URL;
+
 const calculateWeekDates = () => {
   const currentDate = new Date();
   const currentDay = currentDate.getDay(); // 0 = Sunday, 5 = Friday, 6 = Saturday
