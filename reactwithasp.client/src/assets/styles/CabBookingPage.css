@@ -67,16 +67,17 @@ img.logo {
 }
 
 .cab-header {
-display: flex;
-justify-content: space-between;
-align-items: center;
-margin-bottom: 30px;
-background-color: #002f6c;
-padding: 20px 30px;
-border-radius: 8px;
-color: #fff;
-margin-top:80px;
-width: 97.5%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+  background-color: #002f6c;
+  padding: 20px 30px;
+  border-radius: 8px;
+  color: #fff;
+  margin-top: 80px;
+  width: 97.5%;
+  height: 40px;
 }
 
 .page-title-cab {
@@ -111,7 +112,7 @@ transition: background-color 0.3s ease, transform 0.3s ease;
 border-radius: 40px;
 width:50px;
 margin-bottom:10px;
-margin-top: 20px;
+margin-top: 10px;
 }
 
 .booking-list-container {
@@ -332,4 +333,15 @@ font-size: 16px;
   to {
     opacity: 0;
   }
+}
+
+th {
+  padding: 15px 20px;
+  text-align: center;
+  font-weight: 600;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 2px solid var(--accent-gray);
+  position: relative;
 }

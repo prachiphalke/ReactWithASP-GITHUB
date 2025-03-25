@@ -238,17 +238,24 @@ const Login = () => {
         </div>
 
         <Snackbar
-          open={openSnackbar}
-          autoHideDuration={6000}
-          onClose={handleCloseSnackbar}
-          anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
-          className="login-custom-snackbar"
-        >
-          <Alert onClose={handleCloseSnackbar} severity={alertType} sx={{ width: '500px' }}>
-            <AlertTitle>{alertType === 'success' ? 'Success' : alertType === 'info' ? 'Info' : 'Error'}</AlertTitle>
-            {alertMessage}
-          </Alert>
-        </Snackbar>
+  open={openSnackbar}
+  autoHideDuration={6000}
+  onClose={handleCloseSnackbar}
+  anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
+  className="login-custom-snackbar"
+>
+  <Alert 
+    onClose={handleCloseSnackbar} 
+    severity={alertType} 
+    sx={{ width: '500px', bgcolor: alertType === 'success' ? '#4caf50' : '' , color: '#fff' }}
+  >
+    <AlertTitle>
+      {alertType === 'success' ? 'Success' : alertType === 'info' ? 'Info' : 'Error'}
+    </AlertTitle>
+    {alertMessage}
+  </Alert>
+</Snackbar>
+
       </div>
     </div>
   );
