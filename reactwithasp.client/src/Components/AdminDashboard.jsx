@@ -3,112 +3,156 @@ import { useNavigate } from 'react-router-dom';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import '../assets/styles/AdminDashboard.css';
-import { Box, Tabs, Tab, TextField, Button } from '@mui/material';
+import { Box, Tabs, Tab, TextField, Button, CircularProgress, Paper } from '@mui/material';
 import BizMoveLogo from "../assets/images/BizMoveLogo.png";
 
 const BASE_URL = import.meta.env.VITE_REACT_APP_BASE_URL;
 
 const AdminDashboard = () => {
   const [value, setValue] = useState(0);
-  const [pendingUsers, setPendingUsers] = useState([]);
-  const [approvedUsers, setApprovedUsers] = useState([]);
-  const [rejectedUsers, setRejectedUsers] = useState([]);
+  const [allUsers, setAllUsers] = useState({
+    pending: [],
+    approved: [],
+    rejected: []
+  });
+  const [displayedUsers, setDisplayedUsers] = useState({
+    pending: [],
+    approved: [],
+    rejected: []
+  });
   const [searchTerm, setSearchTerm] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
   const [rejectionReason, setRejectionReason] = useState('');
   const [userIdToReject, setUserIdToReject] = useState(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const [processingUsers, setProcessingUsers] = useState(new Set()); // Track users being processed
+  const [isLoading, setIsLoading] = useState(true);
+  const [processingUsers, setProcessingUsers] = useState(new Set());
   const navigate = useNavigate();
+
+  const getCurrentTabUsers = () => {
+    switch (value) {
+      case 0: return { users: displayedUsers.pending, key: 'pending' };
+      case 1: return { users: displayedUsers.approved, key: 'approved' };
+      case 2: return { users: displayedUsers.rejected, key: 'rejected' };
+      default: return { users: [], key: '' };
+    }
+  };
 
   useEffect(() => {
     const isAdmin = localStorage.getItem('isAdmin');
     if (!isAdmin) {
       navigate('/login');
     } else {
-      fetchUsers();
+      fetchAllUsers();
     }
   }, [navigate]);
 
-  const fetchUsers = async () => {
+  const fetchAllUsers = async () => {
+    setIsLoading(true);
     try {
       const response = await fetch(`${BASE_URL}/api/Admin/get-all-users`);
       const data = await response.json();
+      
       if (response.ok) {
-        setApprovedUsers(data.approvedUsers || []);
-        setPendingUsers(data.pendingUsers || []);
-        setRejectedUsers(data.rejectedUsers || []);
+        setAllUsers({
+          pending: data.pendingUsers || [],
+          approved: data.approvedUsers || [],
+          rejected: data.rejectedUsers || []
+        });
+        setDisplayedUsers({
+          pending: data.pendingUsers || [],
+          approved: data.approvedUsers || [],
+          rejected: data.rejectedUsers || []
+        });
       } else {
         throw new Error(data.Message || 'Failed to fetch users.');
       }
     } catch (error) {
       setErrorMessage(error.message || 'An error occurred while fetching users.');
       console.error('Error fetching users:', error);
+    } finally {
+      setIsLoading(false);
     }
   };
 
-  const handleChange = (event, newValue) => {
+  const handleTabChange = (event, newValue) => {
     setValue(newValue);
-  
+    filterUsers(searchTerm, newValue);
+  };
+
+  const filterUsers = (term, tabIndex = value) => {
+    const termLower = term.toLowerCase();
+    const { pending, approved, rejected } = allUsers;
+    
+    const filterFn = (user) => 
+      user.name?.toLowerCase().includes(termLower) ||
+      user.mobileNumber?.toLowerCase().includes(termLower) ||
+      user.email?.toLowerCase().includes(termLower);
+
+    setDisplayedUsers({
+      pending: term ? pending.filter(filterFn) : [...pending],
+      approved: term ? approved.filter(filterFn) : [...approved],
+      rejected: term ? rejected.filter(filterFn) : [...rejected]
+    });
+  };
+
+  const handleSearch = (e) => {
+    e.preventDefault();
+    filterUsers(searchTerm);
+  };
+
+  const handleResetSearch = () => {
     setSearchTerm('');
-    fetchUsers();
+    filterUsers('');
   };
 
   const approveUser = async (userId) => {
-
     if (processingUsers.has(userId)) return;
 
-    setProcessingUsers(prev => new Set(prev).add(userId));
-    
-    const userToMove = pendingUsers.find((user) => user.id === userId);
-    if (!userToMove) {
-      setProcessingUsers(prev => {
-        const newSet = new Set(prev);
-        newSet.delete(userId);
-        return newSet;
-      });
-      return;
-    }
-  
-
-    setPendingUsers(prev => prev.filter(user => user.id !== userId));
-    setApprovedUsers(prev => [...prev, { ...userToMove, status: 'Approved' }]);
-  
-    toast.success('User approved successfully!', {
-      position: 'top-right',
-      autoClose: 3000,
-      hideProgressBar: false,
-      closeOnClick: true,
-      pauseOnHover: true,
-      draggable: true,
-    });
-  
     try {
+      setProcessingUsers(prev => new Set(prev).add(userId));
+      
+      const userToApprove = allUsers.pending.find(user => user.id === userId);
+      if (!userToApprove) return;
+
+      setAllUsers(prev => ({
+        pending: prev.pending.filter(user => user.id !== userId),
+        approved: [...prev.approved, { ...userToApprove, status: 'Approved' }],
+        rejected: prev.rejected
+      }));
+
+      filterUsers(searchTerm);
+
       const response = await fetch(`${BASE_URL}/api/Admin/approve-user`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ userId: userId }),
+        body: JSON.stringify({ userId }),
       });
-  
+
       if (!response.ok) {
         throw new Error('Failed to approve the user.');
       }
-      
+
+      toast.success('User approved successfully!', {
+        position: 'top-right',
+        autoClose: 3000,
+      });
     } catch (error) {
       console.error('Error approving user:', error);
+      setAllUsers(prev => ({
+        pending: [...prev.pending, allUsers.pending.find(user => user.id === userId)],
+        approved: prev.approved.filter(user => user.id !== userId),
+        rejected: prev.rejected
+      }));
       
-      // Revert UI changes on error
-      setPendingUsers(prev => [...prev, userToMove]);
-      setApprovedUsers(prev => prev.filter(user => user.id !== userId));
-  
-      toast.error(error.message || 'An error occurred while approving the user.', {
+      filterUsers(searchTerm);
+
+      toast.error(error.message || 'Failed to approve user', {
         position: 'top-right',
         autoClose: 3000,
       });
     } finally {
-      // Remove user from processing set
       setProcessingUsers(prev => {
         const newSet = new Set(prev);
         newSet.delete(userId);
@@ -118,117 +162,74 @@ const AdminDashboard = () => {
   };
 
   const rejectUser = async (userId) => {
-    if (!rejectionReason.trim()) {
-      toast.error('Please provide a rejection reason.', { position: 'top-right' });
+    if (!rejectionReason.trim() || processingUsers.has(userId)) {
+      if (!rejectionReason.trim()) {
+        toast.error('Please provide a rejection reason.', { position: 'top-right' });
+      }
       return;
     }
-    
-    // Skip if this user is already being processed
-    if (processingUsers.has(userId)) return;
-    
-    // Add user to processing set
-    setProcessingUsers(prev => new Set(prev).add(userId));
-    
-    const userToMove = pendingUsers.find((user) => user.id === userId);
-    if (!userToMove) {
-      setProcessingUsers(prev => {
-        const newSet = new Set(prev);
-        newSet.delete(userId);
-        return newSet;
-      });
-      return;
-    }
-  
-    // Update UI immediately
-    setPendingUsers(prev => prev.filter(user => user.id !== userId));
-    setRejectedUsers(prev => [...prev, { ...userToMove, rejectionReason }]);
-    
-    // Clear the rejection form
-    setRejectionReason('');
-    setUserIdToReject(null);
-  
-    // Show success toast immediately
-    toast.info('User rejected successfully!', {
-      position: 'top-right',
-      autoClose: 3000,
-      hideProgressBar: false,
-      closeOnClick: true,
-      pauseOnHover: true,
-      draggable: true,
-    });
-  
+
     try {
+      setProcessingUsers(prev => new Set(prev).add(userId));
+      
+      const userToReject = allUsers.pending.find(user => user.id === userId);
+      if (!userToReject) return;
+
+      setAllUsers(prev => ({
+        pending: prev.pending.filter(user => user.id !== userId),
+        approved: prev.approved,
+        rejected: [...prev.rejected, { 
+          ...userToReject, 
+          rejectionReason,
+          status: 'Rejected' 
+        }]
+      }));
+
+      filterUsers(searchTerm);
+
       const response = await fetch(`${BASE_URL}/api/Admin/reject-user`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          userId: userId,
+          userId,
           reason: rejectionReason,
         }),
       });
-  
+
       if (!response.ok) {
         throw new Error('Failed to reject the user.');
       }
+
+      setRejectionReason('');
+      setUserIdToReject(null);
       
-      // No need to call fetchUsers() here - we've already updated our state
+      toast.info('User rejected successfully!', {
+        position: 'top-right',
+        autoClose: 3000,
+      });
     } catch (error) {
       console.error('Error rejecting user:', error);
+      setAllUsers(prev => ({
+        pending: [...prev.pending, allUsers.pending.find(user => user.id === userId)],
+        approved: prev.approved,
+        rejected: prev.rejected.filter(user => user.id !== userId)
+      }));
       
-      // Revert UI changes on error
-      setPendingUsers(prev => [...prev, userToMove]);
-      setRejectedUsers(prev => prev.filter(user => user.id !== userId));
-  
-      toast.error(error.message || 'An error occurred while rejecting the user.', {
+      filterUsers(searchTerm);
+
+      toast.error(error.message || 'Failed to reject user', {
         position: 'top-right',
         autoClose: 3000,
       });
     } finally {
-      // Remove user from processing set
       setProcessingUsers(prev => {
         const newSet = new Set(prev);
         newSet.delete(userId);
         return newSet;
       });
     }
-  };
-
-  const handleSearch = (e) => {
-    e.preventDefault();
-    // Fetch fresh data before searching
-    fetchUsers().then(() => {
-      const searchQuery = searchTerm.toLowerCase();
-      
-      if (value === 0) {
-        const filteredUsers = pendingUsers.filter((user) =>
-          user.name?.toLowerCase().includes(searchQuery) ||
-          user.mobileNumber?.toLowerCase().includes(searchQuery) ||
-          user.email?.toLowerCase().includes(searchQuery)
-        );
-        setPendingUsers(filteredUsers);
-      } else if (value === 1) {
-        const filteredUsers = approvedUsers.filter((user) =>
-          user.name?.toLowerCase().includes(searchQuery) ||
-          user.mobileNumber?.toLowerCase().includes(searchQuery) ||
-          user.email?.toLowerCase().includes(searchQuery)
-        );
-        setApprovedUsers(filteredUsers);
-      } else if (value === 2) {
-        const filteredUsers = rejectedUsers.filter((user) =>
-          user.name?.toLowerCase().includes(searchQuery) ||
-          user.mobileNumber?.toLowerCase().includes(searchQuery) ||
-          user.email?.toLowerCase().includes(searchQuery)
-        );
-        setRejectedUsers(filteredUsers);
-      }
-    });
-  };
-
-  const handleResetSearch = () => {
-    setSearchTerm('');
-    fetchUsers();
   };
 
   const handleLogout = () => {
@@ -236,154 +237,193 @@ const AdminDashboard = () => {
     navigate('/login');
   };
 
-  const renderTable = (title, users, approveAction, rejectAction) => (
-    <div className="user-list">
-      <h3>{title}</h3>
-      <table>
-        <thead>
-          <tr>
-            <th>Name</th>
-            <th>Email</th>
-            <th>Mobile Number</th>
-            <th>Address</th>
-            <th>Nodal Point</th>
-            {approveAction && rejectAction && <th>Actions</th>}
-          </tr>
-        </thead>
-        <tbody>
-          {users.length > 0 ? (
-            users.map((user) => (
-              <tr key={user.id || user.email}>
-                <td>{user.name}</td>
-                <td>{user.email}</td>
-                <td>{user.mobileNumber}</td>
-                <td>{user.address}</td>
-                <td>{user.nodalPoint}</td>
-                {approveAction && rejectAction && (
-                  <td>
-                    <button
-                      onClick={() => approveAction(user.id)}
-                      className='approve-btn'
-                      disabled={processingUsers.has(user.id)}
-                    >
-                      {processingUsers.has(user.id) ? 'Processing...' : 'Approve'}
-                    </button>
-                    <button
-                      onClick={() => {
-                        setUserIdToReject(user.id);
-                        setRejectionReason('');
-                      }}
-                      className="reject-btn"
-                      disabled={processingUsers.has(user.id)}
-                    >
-                      Reject
-                    </button>
-                  </td>
-                )}
-              </tr>
-            ))
-          ) : (
+  const renderTable = () => {
+    const { users, key } = getCurrentTabUsers();
+    const showActions = key === 'pending';
+
+    if (isLoading) {
+      return (
+        <div className="loading-container">
+          <CircularProgress />
+          <p>Loading users...</p>
+        </div>
+      );
+    }
+
+    return (
+      <div className="user-list">
+        <h3>{`${key.charAt(0).toUpperCase() + key.slice(1)} Users`}</h3>
+        <table>
+          <thead>
             <tr>
-              <td colSpan={approveAction && rejectAction ? 6 : 5}>No users to display.</td>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Mobile Number</th>
+              <th>Address</th>
+              <th>Nodal Point</th>
+              {showActions && <th>Actions</th>}
             </tr>
-          )}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {users.length > 0 ? (
+              users.map((user) => (
+                <tr key={user.id || user.email}>
+                  <td>{user.name}</td>
+                  <td>{user.email}</td>
+                  <td>{user.mobileNumber}</td>
+                  <td>{user.address}</td>
+                  <td>{user.nodalPoint}</td>
+                  {showActions && (
+                    <td>
+                      <button
+                        onClick={() => approveUser(user.id)}
+                        className='approve-btn'
+                        disabled={processingUsers.has(user.id)}
+                      >
+                        {processingUsers.has(user.id) ? (
+                          <CircularProgress size={20} color="inherit" />
+                        ) : (
+                          'Approve'
+                        )}
+                      </button>
+                      <button
+                        onClick={() => setUserIdToReject(user.id)}
+                        className="reject-btn"
+                        disabled={processingUsers.has(user.id)}
+                      >
+                        {processingUsers.has(user.id) ? (
+                          <CircularProgress size={20} color="inherit" />
+                        ) : (
+                          'Reject'
+                        )}
+                      </button>
+                    </td>
+                  )}
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td colSpan={showActions ? 6 : 5}>
+                  {searchTerm ? 'No matching users found' : 'No users to display'}
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+    );
+  };
+
+  return (
+    <div className="admin-dashboard">
+      <ToastContainer />
+      <div className="user-dashboard-header">
+        <img src={BizMoveLogo} alt="BizMove Logo" className="logo" />
+        <div className="navbar-right">
+          <a href="/CabBooking" className="navbar-link">Cab Bookings</a>
+          <a href="/nodal-point" className="navbar-link">Nodal Points</a>
+          <a href="/add-shift" className="navbar-link">Add Shifts</a>
+          <span className="navbar-link" onClick={handleLogout} role="button">Logout</span>
+        </div>
+      </div>
+
+      <div className="dashboard-content-container">
+        <div className="dashboard-header-container">
+          <div className="dashboard-header-text">
+            <h1 className="dashboard-title">Admin Dashboard</h1>
+            <p className="dashboard-subtitle">Manage users and system settings</p>
+          </div>
+          
+      
+            <form onSubmit={handleSearch} className="search-form">
+              <div className="search-icon">🔍︎</div>
+              <input
+                type="text"
+                placeholder="Search by Name, Mobile, Email"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="search-input"
+              />
+              {searchTerm && (
+                <button 
+                  type="button" 
+                  onClick={handleResetSearch}
+                  className="clear-search-btn"
+                  aria-label="Clear search"
+                >
+                  ×
+                </button>
+              )}
+            </form>
+         
+        </div>
+
+        <div className="tabs-container">
+          <Tabs 
+            value={value} 
+            onChange={handleTabChange} 
+            aria-label="User Status Tabs"
+            variant="fullWidth"
+          >
+            <Tab label="Pending Users" />
+            <Tab label="Approved Users" />
+            <Tab label="Rejected Users" />
+          </Tabs>
+        </div>
+
+        {errorMessage && (
+          <div className="error-message">
+            {errorMessage}
+          </div>
+        )}
+
+        {userIdToReject && (
+          <div className="reject-reason-form">
+            <h3>Provide a Rejection Reason</h3>
+            <p>Make sure to include a clear message explaining the reason for the rejection.</p>
+            <TextField
+              label="Rejection Reason"
+              value={rejectionReason}
+              onChange={(e) => setRejectionReason(e.target.value)}
+              fullWidth
+              multiline
+              rows={4}
+              variant="outlined"
+              className="reject-textfield"
+              required
+            />
+            <div className="rejection-buttons">
+              <Button
+                onClick={() => rejectUser(userIdToReject)}
+                variant="contained"
+                color="error"
+                className="reject-submit-btn"
+                disabled={processingUsers.has(userIdToReject)}
+                startIcon={
+                  processingUsers.has(userIdToReject) ? 
+                  <CircularProgress size={20} color="inherit" /> : null
+                }
+              >
+                {processingUsers.has(userIdToReject) ? 'Processing...' : 'Submit Rejection'}
+              </Button>
+              <Button
+                onClick={() => setUserIdToReject(null)}
+                variant="outlined"
+                className="cancel-btn"
+                disabled={processingUsers.has(userIdToReject)}
+              >
+                Cancel
+              </Button>
+            </div>
+          </div>
+        )}
+
+        <div className="table-container">
+          {renderTable()}
+        </div>
+      </div>
     </div>
   );
-
-  // ... (keep all the existing imports and logic above)
-
-// ... (keep all the existing imports and logic above)
-
-return (
-  <div className="admin-dashboard">
-    <ToastContainer />
-    <div className="user-dashboard-header">
-      <img src={BizMoveLogo} alt="BizMove Logo" className="logo" />
-      <div className="navbar-right">
-        <a href="/CabBooking" className="navbar-link">Cab Bookings</a>
-        <a href="/nodal-point" className="navbar-link">Nodal Points</a>
-        <a href="/add-shift" className="navbar-link">Add Shifts</a>
-        <span className="navbar-link" onClick={handleLogout} role="button">Logout</span>
-      </div>
-    </div>
-
-    <div className="dashboard-content-container">
-      <div className="dashboard-header-row">
-        <div className="dashboard-header-text">
-          <div className="title-container">
-            <span className="admin-text">Admin</span>
-            <span className="dashboard-text">Dashboard</span>
-          </div>
-          <p className="dashboard-subtitle">Manage users and system settings</p>
-        </div>
-        
-        <form onSubmit={handleSearch} className="search-form">
-        <div className="search-icon">🔍︎</div>
-          <input
-            type="text"
-            placeholder="Search by Name, Mobile, Email"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="search-input"
-          />
-        </form>
-      </div>
-
-      <div className="tabs-container">
-        <Tabs value={value} onChange={handleChange} aria-label="User Status Tabs">
-          <Tab label="Pending Users" />
-          <Tab label="Approved Users" />
-          <Tab label="Rejected Users" />
-        </Tabs>
-      </div>
-
-      {errorMessage && <div className="error-message">{errorMessage}</div>}
-
-      {userIdToReject && (
-        <div className="reject-reason-form">
-          <h3>Provide a Rejection Reason</h3>
-          <p>Make sure to include a clear message explaining the reason for the rejection.</p>
-          <TextField
-            label="Rejection Reason"
-            value={rejectionReason}
-            onChange={(e) => setRejectionReason(e.target.value)}
-            fullWidth
-            multiline
-            rows={4}
-            variant="outlined"
-            className="reject-textfield"
-          />
-          <div className="rejection-buttons">
-            <Button
-              onClick={() => rejectUser(userIdToReject)}
-              variant="contained"
-              color="error"
-              className="reject-submit-btn1"
-              disabled={processingUsers.has(userIdToReject)}
-            >
-              Submit Rejection
-            </Button>
-            <Button
-              onClick={() => setUserIdToReject(null)}
-              variant="outlined"
-              className="cancel-btn"
-            >
-              Cancel
-            </Button>
-          </div>
-        </div>
-      )}
-
-      <div className="table-container">
-        {value === 0 && renderTable('Pending Users', pendingUsers, approveUser, rejectUser)}
-        {value === 1 && renderTable('Approved Users', approvedUsers, null, null)}
-        {value === 2 && renderTable('Rejected Users', rejectedUsers, null, null)}
-      </div>
-    </div>
-  </div>
-);
-}
+};
 
 export default AdminDashboard;
