@@ -1,5 +1,3 @@
-"use client"
-
 import { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
 import * as XLSX from "xlsx"
@@ -202,18 +200,19 @@ const CabBookingPage = () => {
   }
 
   const handleSearch = (event) => {
-    event.preventDefault()
+    const searchValue = event.target.value;
+    setSearchTerm(searchValue);
 
-    if (searchTerm.trim() === "") {
-      setFilteredBookings(bookings)
-      return
+    if (searchValue.trim() === "") {
+      setFilteredBookings(bookings);
+      return;
     }
 
     const results = bookings.filter((booking) =>
-      booking.user.toLowerCase().includes(searchTerm.toLowerCase())
-    )
-    setFilteredBookings(results)
-  }
+      booking.user.toLowerCase().includes(searchValue.toLowerCase())
+    );
+    setFilteredBookings(results);
+  };
 
   const handleLogout = () => {
     localStorage.removeItem("userId")
@@ -314,29 +313,13 @@ const CabBookingPage = () => {
         </div>
 
       </div>
-      <div className="all-bookings-btn">
-        <button className="toggle-btn btn btn-secondary" onClick={toggleBookingsView}>
-          {showAllBookings ? "Show Current Week Bookings" : "Show All Bookings"}
-        </button>
+
+
+      <div className="cab-header">
+        <div className="page-title-cab">Cab Booking Management</div>
+        <div className="tag-cab">Manage and track all cab bookings at one place</div>
       </div>
 
-
-      <header className="cab-header">
-        <h1 className="page-title-cab">Cab Booking Management</h1>
-
-        <form onSubmit={handleSearch} className="search-form-cab">
-          <input
-            className="text-field-search-admin"
-            type="text"
-            placeholder="Search by user"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-          />
-          <button type="submit" className="search-btn-cab">
-            🔍
-          </button>
-        </form>
-      </header>
 
       <main>
         {loading ? (
@@ -345,6 +328,47 @@ const CabBookingPage = () => {
           </div>
         ) : (
           <div className="booking-list-container">
+
+            <div className="all-booking-container">
+              <div className="all-booking">
+
+                <div className="title-container">
+                  <h1 className="all-booking-title">All Bookings</h1>
+                  <p className="all-booking-subtitle">View and manage all cab bookings</p>
+                </div>
+
+                <div className="search-export-container">
+
+                  <input
+                    type="text"
+                    className="search-bar"
+                    placeholder="Search by user..."
+                    value={searchTerm}
+                    onChange={handleSearch}
+                  />
+
+
+                  <div className="export-container">
+                    <button
+                      className="export-btn btn btn-primary"
+                      onClick={handleExport}
+                      disabled={filteredBookings.length === 0}
+                    >
+                      <FaDownload className="mr-2" /> Export
+                    </button>
+                  </div>
+
+                </div>
+
+
+                <div className="all-bookings-btn">
+                  <button className="toggle-btn" onClick={toggleBookingsView}>
+                    {showAllBookings ? "Show Current Week Bookings" : "Show All Bookings"}
+                  </button>
+                </div>
+              </div>
+            </div>
+
             {filteredBookings.length > 0 ? (
               <>
                 <table className="booking-list-table">
@@ -404,16 +428,6 @@ const CabBookingPage = () => {
           </div>
         )}
       </main>
-      <div className="export-container">
-        <button
-          className="export-btn btn btn-primary"
-          onClick={handleExport}
-          disabled={filteredBookings.length === 0}
-        >
-          <FaDownload className="mr-2" /> Export
-        </button>
-
-      </div>
     </div>
   )
 }
