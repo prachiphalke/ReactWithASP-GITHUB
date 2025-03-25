@@ -67,9 +67,11 @@ img.logo {
 }
 
 .cab-header {
+
   text-align: left;
   margin-bottom: 20px; 
   margin-top: 40px;
+
 }
 
 .page-title-cab {
@@ -102,6 +104,7 @@ img.logo {
 }
 
 .search-btn-cab {
+
   padding: 10px 15px;
   background-color: #bad1f0;
   color: white;
@@ -113,6 +116,7 @@ img.logo {
   width: 50px;
   margin-bottom: 10px;
   margin-top: 20px;
+
 }
 
 .booking-list-container {
@@ -296,6 +300,7 @@ img.logo {
   }
 }
 
+
 .all-booking {
   display: flex;
   flex-direction: column;
@@ -369,4 +374,5 @@ img.logo {
 thead {
   background: rgb(10, 10, 10);
   color: rgb(255, 255, 255);
+
 }

@@ -292,36 +292,52 @@ const AdminDashboard = () => {
     </div>
   );
 
-  return (
-    <div className="admin-dashboard">
-      <ToastContainer />
-      <div className="user-dashboard-header">
-        <img src={BizMoveLogo} alt="BizMove Logo" className="logo" />
-        <div className="navbar-right">
-          <a href="/CabBooking" className="navbar-link">Cab Bookings</a>
-          <a href="/nodal-point" className="navbar-link">Nodal Points</a>
-          <a href="/add-shift" className="navbar-link">Add Shifts</a>
-          <span className="navbar-link" onClick={handleLogout} role="button">Logout</span>
+  // ... (keep all the existing imports and logic above)
+
+// ... (keep all the existing imports and logic above)
+
+return (
+  <div className="admin-dashboard">
+    <ToastContainer />
+    <div className="user-dashboard-header">
+      <img src={BizMoveLogo} alt="BizMove Logo" className="logo" />
+      <div className="navbar-right">
+        <a href="/CabBooking" className="navbar-link">Cab Bookings</a>
+        <a href="/nodal-point" className="navbar-link">Nodal Points</a>
+        <a href="/add-shift" className="navbar-link">Add Shifts</a>
+        <span className="navbar-link" onClick={handleLogout} role="button">Logout</span>
+      </div>
+    </div>
+
+    <div className="dashboard-content-container">
+      <div className="dashboard-header-row">
+        <div className="dashboard-header-text">
+          <div className="title-container">
+            <span className="admin-text">Admin</span>
+            <span className="dashboard-text">Dashboard</span>
+          </div>
+          <p className="dashboard-subtitle">Manage users and system settings</p>
         </div>
+        
+        <form onSubmit={handleSearch} className="search-form">
+        <div className="search-icon">🔍︎</div>
+          <input
+            type="text"
+            placeholder="Search by Name, Mobile, Email"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="search-input"
+          />
+        </form>
       </div>
 
-      <header className="dashboard-header-admin-1">
-        <h2 className="tag">Admin Dashboard</h2>
-        <div className="header-actions-admin">
-          <form onSubmit={handleSearch} className="search-form-admin">
-            <input
-              type="text"
-              placeholder="Search by Name, Mobile, Email"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-            />
-            <button type="submit" className="btn-search-admin">🔍</button>
-            {searchTerm && (
-              <button type="button" onClick={handleResetSearch} className="btn-reset">Reset</button>
-            )}
-          </form>
-        </div>
-      </header>
+      <div className="tabs-container">
+        <Tabs value={value} onChange={handleChange} aria-label="User Status Tabs">
+          <Tab label="Pending Users" />
+          <Tab label="Approved Users" />
+          <Tab label="Rejected Users" />
+        </Tabs>
+      </div>
 
       {errorMessage && <div className="error-message">{errorMessage}</div>}
 
@@ -360,19 +376,14 @@ const AdminDashboard = () => {
         </div>
       )}
 
-      <Box sx={{ width: '1250px' }}>
-        <Tabs value={value} onChange={handleChange} aria-label="User Status Tabs">
-          <Tab label="Pending Users" />
-          <Tab label="Approved Users" />
-          <Tab label="Rejected Users" />
-        </Tabs>
-
+      <div className="table-container">
         {value === 0 && renderTable('Pending Users', pendingUsers, approveUser, rejectUser)}
         {value === 1 && renderTable('Approved Users', approvedUsers, null, null)}
         {value === 2 && renderTable('Rejected Users', rejectedUsers, null, null)}
-      </Box>
+      </div>
     </div>
-  );
-};
+  </div>
+);
+}
 
 export default AdminDashboard;
