@@ -35,15 +35,20 @@ const NodalPoint = () => {
 
     const handleAddNodalPoint = async () => {
         const trimmedInput = newNodalPoint.trim();
-        const alphabetRegex = /^[A-Za-z\s]+$/;
+        
+        // Updated regex to allow alphabets, comma, dot, and spaces
+        const validCharsRegex = /^[A-Za-z\s,\.0-9]+$/;
 
         if (!trimmedInput) {
             toast.error('Please enter a valid nodal point!', { position: 'top-right', autoClose: 1000 });
             return;
         }
 
-        if (!alphabetRegex.test(trimmedInput)) {
-            toast.error('Nodal point should contain only alphabets!', { position: 'top-right', autoClose: 1000 });
+        if (!validCharsRegex.test(trimmedInput)) {
+            toast.error('Nodal point should contain only alphabets,numbers, comma (,) or dot (.)!', { 
+                position: 'top-right', 
+                autoClose: 1000 
+            });
             return;
         }
 
@@ -146,7 +151,7 @@ const NodalPoint = () => {
                                 nodalPoints.map((point, index) => (
                                     <li key={index} className="nodal-list-item">
                                         <span className="nodal-name">{point.locationName}</span>
-                                        <button onClick={() => openModal(point.id)} className="nodal-delete-btn">Delete</button>
+                                        <button onClick={() => openModal(point.id)} className="nodal-delete-btn">×</button>
                                     </li>
                                 ))
                             ) : (

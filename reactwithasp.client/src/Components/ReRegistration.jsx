@@ -13,6 +13,7 @@ const ReRegistration = () => {
     const [step, setStep] = useState('email'); // email -> details -> verified
     const [otpCooldown, setOtpCooldown] = useState(0);
     const [otpSent, setOtpSent] = useState(false);
+    const [otp, setOtp] = useState('');
 
     const [formData, setFormData] = useState({
         name: '',
@@ -23,12 +24,22 @@ const ReRegistration = () => {
         address: '',
         password: '',
         confirmPassword: '',
-        otpCode: '' // This field is required by the backend
+    });
+
+    const [errors, setErrors] = useState({
+        name: '',
+        email: '',
+        mobileNumber: '',
+        nodalPoint: '',
+        customNodalPoint: '',
+        address: '',
+        password: '',
+        confirmPassword: '',
     });
 
     const [nodalPoints, setNodalPoints] = useState([]);
     const [loading, setLoading] = useState(false);
-    const [errorMessage, setErrorMessage] = useState('');
+    const [resendLoading, setResendLoading] = useState(false);
     const [alertMessage, setAlertMessage] = useState('');
     const [alertType, setAlertType] = useState('');
     const [openSnackbar, setOpenSnackbar] = useState(false);
@@ -52,8 +63,9 @@ const ReRegistration = () => {
                 const data = await response.json();
                 setNodalPoints(data);
             } catch (error) {
-                console.error("Error fetching nodal points:", error);
-                setErrorMessage('Error loading nodal points.');
+                setAlertMessage('Error loading nodal points.');
+                setAlertType('error');
+                setOpenSnackbar(true);
             }
         };
         fetchNodalPoints();
@@ -69,6 +81,87 @@ const ReRegistration = () => {
             if (timer) clearTimeout(timer);
         };
     }, [otpCooldown]);
+
+    const validateField = (name, value) => {
+        let error = '';
+        
+        switch (name) {
+            case 'name':
+                if (!value.trim()) error = 'Full name is required';
+                else if (!/^[a-zA-Z\s]{2,50}$/.test(value)) error = 'Name should be 2-50 alphabetic characters';
+                break;
+            case 'email':
+                if (!value.trim()) error = 'Email is required';
+                else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) error = 'Invalid email format';
+                break;
+            case 'mobileNumber':
+                if (!value.trim()) error = 'Mobile number is required';
+                else if (!/^[0-9]{10}$/.test(value)) error = 'Invalid mobile number (10 digits required)';
+                break;
+            case 'nodalPoint':
+                if (!value) error = 'Please select a nodal point';
+                break;
+            case 'customNodalPoint':
+                if (formData.nodalPoint === 'Other' && !value.trim()) error = 'Custom nodal point is required';
+                else if (value && !/^[a-zA-Z0-9\s,.-]{2,100}$/.test(value)) error = 'Invalid nodal point format';
+                break;
+            case 'address':
+                if (!value.trim()) error = 'Address is required';
+                else if (value.length < 10) error = 'Address should be at least 10 characters';
+                break;
+            case 'password':
+                if (!value) error = 'Password is required';
+                else if (value.length < 8) error = 'Password must be at least 8 characters';
+                else if (!/[A-Z]/.test(value)) error = 'Password must contain at least one uppercase letter';
+                else if (!/[a-z]/.test(value)) error = 'Password must contain at least one lowercase letter';
+                else if (!/[0-9]/.test(value)) error = 'Password must contain at least one number';
+                else if (!/[^A-Za-z0-9]/.test(value)) error = 'Password must contain at least one special character';
+                break;
+            case 'confirmPassword':
+                if (!value) error = 'Please confirm your password';
+                else if (value !== formData.password) error = 'Passwords do not match';
+                break;
+            default:
+                break;
+        }
+        
+        return error;
+    };
+
+    const handleChange = (e) => {
+        const { name, value } = e.target;
+        
+        setFormData(prev => ({
+            ...prev,
+            [name]: value,
+            ...(name === "nodalPoint" && value !== "Other" ? { customNodalPoint: "" } : {}),
+        }));
+        
+        // Validate the field as user types
+        if (name !== 'nodalPoint' || value === 'Other') {
+            setErrors(prev => ({
+                ...prev,
+                [name]: validateField(name, value)
+            }));
+        }
+    };
+
+    const validateForm = () => {
+        const newErrors = {
+            name: validateField('name', formData.name),
+            email: validateField('email', formData.email),
+            mobileNumber: validateField('mobileNumber', formData.mobileNumber),
+            nodalPoint: validateField('nodalPoint', formData.nodalPoint),
+            customNodalPoint: validateField('customNodalPoint', formData.customNodalPoint),
+            address: validateField('address', formData.address),
+            password: validateField('password', formData.password),
+            confirmPassword: validateField('confirmPassword', formData.confirmPassword),
+        };
+        
+        setErrors(newErrors);
+        
+        return !Object.values(newErrors).some(error => error);
+    };
 
     const fetchUserDetails = async (emailToFetch) => {
         if (!emailToFetch) return;
@@ -87,7 +180,6 @@ const ReRegistration = () => {
                 email: emailToFetch,
                 password: '',
                 confirmPassword: '',
-                otpCode: ''
             });
 
             setStep('details');
@@ -103,17 +195,11 @@ const ReRegistration = () => {
 
     const handleEmailSubmit = (e) => {
         e.preventDefault();
-        if (!email || !email.trim()) {
-            setAlertMessage('Please enter your email.');
-            setAlertType('error');
-            setOpenSnackbar(true);
-            return;
-        }
-
-        // Basic email validation
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        if (!emailRegex.test(email)) {
-            setAlertMessage('Please enter a valid email address.');
+        
+        const emailError = validateField('email', email);
+        if (emailError) {
+            setErrors({ email: emailError });
+            setAlertMessage(emailError);
             setAlertType('error');
             setOpenSnackbar(true);
             return;
@@ -122,70 +208,34 @@ const ReRegistration = () => {
         fetchUserDetails(email.trim());
     };
 
-    const handleChange = (e) => {
-        const { name, value } = e.target;
-        setFormData((prev) => ({ ...prev, [name]: value }));
-    };
-
-    const validatePassword = (password) => {
-        const minLength = 8;
-        const hasUpperCase = /[A-Z]/.test(password);
-        const hasLowerCase = /[a-z]/.test(password);
-        const hasNumber = /\d/.test(password);
-        const hasSpecialChar = /[!@#$%^&*(),.?":{}|<>]/.test(password);
-
-        return (
-            password.length >= minLength &&
-            hasUpperCase &&
-            hasLowerCase &&
-            hasNumber &&
-            hasSpecialChar
-        );
-    };
-
     const handleSubmitDetails = async (e) => {
         e.preventDefault();
+        
+        if (!validateForm()) {
+            setAlertMessage('Please fix the errors in the form');
+            setAlertType('error');
+            setOpenSnackbar(true);
+            return;
+        }
+
         setLoading(true);
 
         try {
-            // Validation checks
-            // Change this validation section
-            if (!formData.name.trim() ||
-                !formData.mobileNumber.trim() ||
-                !formData.address.trim() ||
-                !formData.nodalPoint ||
-                !formData.password ||
-                !formData.confirmPassword ||
-                (formData.nodalPoint === 'Other' && !formData.customNodalPoint.trim())) {
-                throw new Error('Please fill all required fields.');
-            }
+            const finalNodalPoint = formData.nodalPoint === 'Other' ? formData.customNodalPoint : formData.nodalPoint;
 
-            if (formData.password !== formData.confirmPassword) {
-                throw new Error('Passwords do not match.');
-            }
+            const payload = {
+                ...formData,
+                nodalPoint: finalNodalPoint,
+                customNodalPoint: formData.nodalPoint === 'Other' ? formData.customNodalPoint : '',
+                otpCode: otpSent ? otp : "" // Include OTP if sent
+            };
 
-            if (!validatePassword(formData.password)) {
-                throw new Error(
-                    'Password must be at least 8 characters long and include uppercase, lowercase, numbers, and special characters.'
-                );
-            }
-
-            // If OTP has been sent and entered, proceed with re-registration
-            if (otpSent && formData.otpCode) {
-                const finalNodalPoint = formData.nodalPoint === 'Other' ? formData.customNodalPoint : formData.nodalPoint;
-
-                const reRegistrationData = {
-                    ...formData,
-                    nodalPoint: finalNodalPoint,
-                    customNodalPoint: formData.nodalPoint === 'Other' ? formData.customNodalPoint : '' // Always include this field
-                };
-
-                console.log("Sending data to re-register endpoint:", reRegistrationData);
-
+            if (otpSent) {
+                // If OTP has been sent and entered, proceed with re-registration
                 const reRegisterResponse = await fetch(`${BASE_URL}/api/Users/re-register`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(reRegistrationData),
+                    body: JSON.stringify(payload),
                 });
 
                 const responseText = await reRegisterResponse.text();
@@ -206,27 +256,10 @@ const ReRegistration = () => {
                 }, 3000);
             } else {
                 // If OTP hasn't been sent yet, send OTP first
-                const finalNodalPoint = formData.nodalPoint === 'Other' ? formData.customNodalPoint : formData.nodalPoint;
-
-                // Include an empty otpCode field for the initial OTP request
-                const otpRequestData = {
-                    name: formData.name,
-                    email: formData.email,
-                    mobileNumber: formData.mobileNumber,
-                    address: formData.address,
-                    nodalPoint: finalNodalPoint,
-                    customNodalPoint: formData.nodalPoint === 'Other' ? formData.customNodalPoint : '', // Always include customNodalPoint
-                    password: formData.password,
-                    confirmPassword: formData.confirmPassword,
-                    otpCode: "" // Include empty OTP field to satisfy the API requirement
-                };
-
-                console.log("Sending OTP request data:", otpRequestData);
-
                 const response = await fetch(`${BASE_URL}/api/Users/send-otp-re-registration`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(otpRequestData),
+                    body: JSON.stringify(payload),
                 });
 
                 // Parse the response
@@ -278,7 +311,7 @@ const ReRegistration = () => {
     const handleResendOtp = async () => {
         if (otpCooldown > 0) return;
 
-        setLoading(true);
+        setResendLoading(true);
         try {
             const response = await fetch(`${BASE_URL}/api/Users/resend-otp`, {
                 method: 'POST',
@@ -310,7 +343,7 @@ const ReRegistration = () => {
             setAlertType('error');
             setOpenSnackbar(true);
         } finally {
-            setLoading(false);
+            setResendLoading(false);
         }
     };
 
@@ -319,16 +352,18 @@ const ReRegistration = () => {
     // Email input screen
     const renderEmailStep = () => (
         <form onSubmit={handleEmailSubmit} className="registration-form">
-            <div className="form-group reg-address">
+            <div className={`form-group reg-address ${errors.email ? 'error' : ''}`}>
                 <label htmlFor="email">Enter your email to re-register</label>
                 <input
                     type="email"
                     id="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
+                    onBlur={(e) => setErrors({ email: validateField('email', e.target.value) })}
                     placeholder="Enter your email"
                     required
                 />
+                {errors.email && <span className="error-message1">{errors.email}</span>}
             </div>
             <button type="submit" className="form-submit-button-reg" disabled={loading}>
                 {loading ? <CircularProgress size={20} /> : 'Continue'}
@@ -339,7 +374,7 @@ const ReRegistration = () => {
     // Details form
     const renderDetailsStep = () => (
         <form onSubmit={handleSubmitDetails} className="registration-form">
-            <div className="form-group full-name">
+            <div className={`form-group full-name ${errors.name ? 'error' : ''}`}>
                 <label htmlFor="name">Full Name</label>
                 <input
                     type="text"
@@ -347,12 +382,15 @@ const ReRegistration = () => {
                     name="name"
                     value={formData.name}
                     onChange={handleChange}
+                    onBlur={(e) => setErrors(prev => ({...prev, name: validateField('name', e.target.value)}))}
                     placeholder="Enter your name"
                     required
+                    disabled={otpSent}
                 />
+                {errors.name && <span className="error-message1">{errors.name}</span>}
             </div>
 
-            <div className="form-group reg-address">
+            <div className={`form-group reg-address ${errors.email ? 'error' : ''}`}>
                 <label htmlFor="email">Email Address</label>
                 <input
                     type="email"
@@ -364,19 +402,24 @@ const ReRegistration = () => {
                 />
             </div>
 
-            <div className="form-group reg-mob">
+            <div className={`form-group reg-mob ${errors.mobileNumber ? 'error' : ''}`}>
                 <label htmlFor="mobileNumber">Mobile Number</label>
                 <input
-                    type="text"
+                    type="tel"
                     id="mobileNumber"
                     name="mobileNumber"
                     value={formData.mobileNumber}
                     onChange={handleChange}
-                    placeholder="Enter your mobile number"
+                    onBlur={(e) => setErrors(prev => ({...prev, mobileNumber: validateField('mobileNumber', e.target.value)}))}
+                    placeholder="Enter your 10-digit mobile number"
+                    maxLength="10"
                     required
+                    disabled={otpSent}
                 />
+                {errors.mobileNumber && <span className="error-message1">{errors.mobileNumber}</span>}
             </div>
-            <div className="form-group reg-add-lab">
+
+            <div className={`form-group reg-add-lab ${errors.address ? 'error' : ''}`}>
                 <label htmlFor="address">Address</label>
                 <input
                     type="text"
@@ -384,12 +427,15 @@ const ReRegistration = () => {
                     name="address"
                     value={formData.address}
                     onChange={handleChange}
-                    placeholder="Enter your address"
+                    onBlur={(e) => setErrors(prev => ({...prev, address: validateField('address', e.target.value)}))}
+                    placeholder="Enter your full address"
                     required
+                    disabled={otpSent}
                 />
+                {errors.address && <span className="error-message1">{errors.address}</span>}
             </div>
 
-            <div className="form-group">
+            <div className={`form-group ${errors.nodalPoint ? 'error' : ''}`}>
                 <label htmlFor="nodalPoint">Select Nodal Point</label>
                 <select
                     className="nodalPoint"
@@ -397,7 +443,9 @@ const ReRegistration = () => {
                     name="nodalPoint"
                     value={formData.nodalPoint}
                     onChange={handleChange}
+                    onBlur={(e) => setErrors(prev => ({...prev, nodalPoint: validateField('nodalPoint', e.target.value)}))}
                     required
+                    disabled={otpSent}
                 >
                     <option value="" disabled className='reg-nodal-drop'>Select your nodal point</option>
                     {nodalPoints.map((point) => (
@@ -407,10 +455,11 @@ const ReRegistration = () => {
                     ))}
                     <option value="Other">Other</option>
                 </select>
+                {errors.nodalPoint && <span className="error-message1">{errors.nodalPoint}</span>}
             </div>
 
             {formData.nodalPoint === 'Other' && (
-                <div className="form-group reg-custom-nodal">
+                <div className={`form-group reg-custom-nodal ${errors.customNodalPoint ? 'error' : ''}`}>
                     <label htmlFor="customNodalPoint">Enter Custom Nodal Point</label>
                     <input
                         type="text"
@@ -418,13 +467,16 @@ const ReRegistration = () => {
                         name="customNodalPoint"
                         value={formData.customNodalPoint}
                         onChange={handleChange}
+                        onBlur={(e) => setErrors(prev => ({...prev, customNodalPoint: validateField('customNodalPoint', e.target.value)}))}
                         placeholder="Enter your custom nodal point"
                         required
+                        disabled={otpSent}
                     />
+                    {errors.customNodalPoint && <span className="error-message1">{errors.customNodalPoint}</span>}
                 </div>
             )}
 
-            <div className="form-group reg-pass">
+            <div className={`form-group reg-pass ${errors.password ? 'error' : ''}`}>
                 <label htmlFor="password">New Password</label>
                 <input
                     type="password"
@@ -432,16 +484,19 @@ const ReRegistration = () => {
                     name="password"
                     value={formData.password}
                     onChange={handleChange}
+                    onBlur={(e) => setErrors(prev => ({...prev, password: validateField('password', e.target.value)}))}
                     placeholder="Enter your new password"
                     required
+                    disabled={otpSent}
                 />
+                {errors.password && <span className="error-message1">{errors.password}</span>}
                 <small className="password-hint">
                     Password must be at least 8 characters long and include uppercase, lowercase,
                     numbers, and special characters.
                 </small>
             </div>
 
-            <div className="form-group">
+            <div className={`form-group ${errors.confirmPassword ? 'error' : ''}`}>
                 <label htmlFor="confirmPassword">Confirm Password</label>
                 <input
                     type="password"
@@ -449,22 +504,24 @@ const ReRegistration = () => {
                     name="confirmPassword"
                     value={formData.confirmPassword}
                     onChange={handleChange}
+                    onBlur={(e) => setErrors(prev => ({...prev, confirmPassword: validateField('confirmPassword', e.target.value)}))}
                     placeholder="Re-enter your password"
                     required
+                    disabled={otpSent}
                 />
+                {errors.confirmPassword && <span className="error-message1">{errors.confirmPassword}</span>}
             </div>
 
             {/* OTP section appears after the initial form submission */}
             {otpSent && (
                 <div className="otp-section re-reg-otp-section">
-                    <div className="form-group Enter-OTP">
-                        <label htmlFor="otpCode">Enter OTP sent to your email</label>
+                    <div className={`form-group Enter-OTP ${!otp ? 'error' : ''}`}>
+                        <label htmlFor="otp">Enter OTP sent to your email</label>
                         <input
                             type="text"
-                            id="otpCode"
-                            name="otpCode"
-                            value={formData.otpCode}
-                            onChange={handleChange}
+                            id="otp"
+                            value={otp}
+                            onChange={(e) => setOtp(e.target.value)}
                             placeholder="Enter OTP"
                             required
                         />
@@ -474,9 +531,9 @@ const ReRegistration = () => {
                         type="button"
                         className="resend-otp-button re-reg-resend-otp-button"
                         onClick={handleResendOtp}
-                        disabled={loading || otpCooldown > 0}
+                        disabled={resendLoading || otpCooldown > 0}
                     >
-                        {loading ? (
+                        {resendLoading ? (
                             <CircularProgress size={20} />
                         ) : otpCooldown > 0 ? (
                             `Resend OTP in ${otpCooldown}s`
@@ -486,8 +543,6 @@ const ReRegistration = () => {
                     </button>
                 </div>
             )}
-
-            {errorMessage && <p className="form-error">{errorMessage}</p>}
 
             <button type="submit" className="form-submit-button-reg" disabled={loading}>
                 {loading ? (

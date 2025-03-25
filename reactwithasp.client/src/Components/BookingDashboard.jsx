@@ -620,7 +620,7 @@ const BookingDashboard = () => {
            
             </div>
             <div>
-              <p><strong className="text-blue-300">Deadline</strong><br /> Booking will close at 5 PM on Friday.</p>
+              <p><strong className="text-blue-300">Deadline</strong><br /> Booking will close at 7 PM on Friday.</p>
             </div>
           </div>
 

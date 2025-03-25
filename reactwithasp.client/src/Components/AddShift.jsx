@@ -3,14 +3,18 @@ import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { useNavigate } from 'react-router-dom';
 import dayjs from 'dayjs';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
+import { TimePicker } from '@mui/x-date-pickers/TimePicker';
 import '../assets/styles/AddShift.css';
 import BizMoveLogo from "../assets/images/BizMoveLogo.png";
+import { TextField } from '@mui/material';
 
 const BASE_URL = import.meta.env.VITE_REACT_APP_BASE_URL;
 
 const AddShift = () => {
-    const [startTime, setStartTime] = useState('12:00 AM');
-    const [endTime, setEndTime] = useState('09:00 AM');
+    const [startTime, setStartTime] = useState(dayjs().hour(12).minute(0));
+    const [endTime, setEndTime] = useState(dayjs().hour(9).minute(0));
     const [timeSlots, setTimeSlots] = useState([]);
     const navigate = useNavigate();
 
@@ -42,8 +46,13 @@ const AddShift = () => {
     const handleSubmit = async (e) => {
         e.preventDefault();
 
-        const startTimeSpan = dayjs(`01/01/2000 ${startTime}`).format("HH:mm:ss");
-        const endTimeSpan = dayjs(`01/01/2000 ${endTime}`).format("HH:mm:ss");
+        if (!startTime || !endTime) {
+            toast.error('Please select both start and end times');
+            return;
+        }
+
+        const startTimeSpan = startTime.format("HH:mm:ss");
+        const endTimeSpan = endTime.format("HH:mm:ss");
 
         const newSlot = {
             startTime: startTimeSpan,
@@ -108,6 +117,7 @@ const AddShift = () => {
         return times;
     };
 
+
     return (
         <div className="add-slot-page">
             <ToastContainer />
@@ -138,11 +148,26 @@ const AddShift = () => {
                         </h2>
                         <form onSubmit={handleSubmit} className="time-slot-form">
                             <div className="form-row">
-                                <div className="form-group">
-                                    <label>Start Time</label>
-                                    <div className="select-wrapper">
-                                        <select
+                                <LocalizationProvider dateAdapter={AdapterDayjs}>
+                                    <div className="form-group">
+                                        <label>Start Time</label>
+                                        <TimePicker
                                             value={startTime}
+
+                                            onChange={(newValue) => setStartTime(newValue)}
+                                            ampm={true}
+                                            className="time-picker"
+                                        />
+                                    </div>
+                                    <div className="form-group">
+                                        <label>End Time</label>
+                                        <TimePicker
+                                            value={endTime}
+                                            onChange={(newValue) => setEndTime(newValue)}
+                                            ampm={true}
+                                            className="time-picker"
+
+                                        />
                                             onChange={handleStartTimeChange}
                                             className="time-select compact-select"
                                         >
@@ -164,8 +189,9 @@ const AddShift = () => {
                                                 <option key={`end-${time}`} value={time}>{time}</option>
                                             ))}
                                         </select>
+
                                     </div>
-                                </div>
+                                </LocalizationProvider>
                             </div>
                             <button type="submit" className="add-slot-button">Add Time Slot</button>
                         </form>
