@@ -115,30 +115,7 @@
   text-decoration: none;
 }
 
-/* Registration-specific styles */
-.reg-full-name {
-  /* Unique style for registration name field if needed */
-}
 
-.reg-address {
-  /* Style for registration address field */
-}
-
-.reg-mob {
-  /* Style for registration mobile field */
-}
-
-.reg-add-lab {
-  /* Style for registration address label */
-}
-
-.reg-pass {
-  /* Style for registration password field */
-}
-
-.reg-custom-nodal {
-  /* Style for registration custom nodal field */
-}
 
 .reg-otp-container {
   display: flex;
@@ -212,3 +189,16 @@
   margin-top: 5px;
 }
 
+.error-message1 {
+  color: #dc3545;
+  font-size: 14px;
+  margin-top: 5px;
+  display: flex;
+  align-items: center;
+}
+
+.error-message1::before {
+  content: "ⓘ "; /* Unicode character for the info symbol */
+  font-size: 16px; /* Adjust size as needed */
+  margin-right: 5px; /* Spacing between symbol and text */
+}
