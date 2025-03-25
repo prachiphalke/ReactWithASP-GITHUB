@@ -5,6 +5,7 @@ import 'react-toastify/dist/ReactToastify.css';
 import '../assets/styles/BookingDetailsPage.css';
 import BizMoveLogo from "../assets/images/BizMoveLogo.png";
 import { FaArrowLeft } from 'react-icons/fa';
+import axios from 'axios';
 
 const BASE_URL = import.meta.env.VITE_REACT_APP_BASE_URL;
 
@@ -16,20 +17,35 @@ const BookingDetailsPage = () => {
     const timeSlots = location.state?.timeSlots || [];
     const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
     const [loading, setLoading] = useState(false);
-    const [userNodalPoint, setUserNodalPoint] = useState("Not specified");
+    const [userNodalPoint, setUserNodalPoint] = useState("Loading...");
+    const [userProfile, setUserProfile] = useState(null);
 
     useEffect(() => {
-        const fetchUserNodalPoint = () => {
-            const nodalPoint = sessionStorage.getItem("nodalPoint");
-            if (nodalPoint && nodalPoint !== "null" && nodalPoint !== "undefined") {
-                setUserNodalPoint(nodalPoint);
-            } else {
-                setUserNodalPoint("Nodal point not set");
+        const fetchUserProfile = async () => {
+            try {
+                const userId = sessionStorage.getItem("userId") || localStorage.getItem("userId");
+                if (!userId) {
+                    setUserNodalPoint("User not logged in");
+                    return;
+                }
+
+                const response = await axios.get(`${BASE_URL}/api/Users/${userId}`);
+                if (response?.data?.success) {
+                    setUserProfile(response.data.data);
+                    setUserNodalPoint(response.data.data.nodalPoint || "Not specified");
+                    // Update session storage with the latest nodal point
+                    sessionStorage.setItem("nodalPoint", response.data.data.nodalPoint || "");
+                } else {
+                    setUserNodalPoint("Failed to load profile");
+                }
+            } catch (error) {
+                console.error("Error fetching user profile:", error);
+                setUserNodalPoint("Error loading data");
             }
         };
-        fetchUserNodalPoint();
+
+        fetchUserProfile();
     }, []);
-    
 
     const getShiftTiming = (slotId) => {
         if (slotId === null || slotId === undefined || slotId === 0) {
@@ -160,26 +176,26 @@ const BookingDetailsPage = () => {
                     </div>
 
                     <div className="location-details">
-    <div className="location-title">
-        <span className="location-icon">📍</span>
-        Locations
-    </div>
-    <div className="parent-container">
-        <div className="pickup-column">
-            <div className="location-item">
-                <span className="location-label">Pickup</span>
-                <span className="pickup-value">{userNodalPoint}</span>
-            </div>
-        </div>
-        <div className="dropoff-column">
-            <div className="location-item">
-                <span className="location-label">Drop-off</span>
-                <div className="dropoff-value">Smart Works, 7th Floor, AP81, N Main Road, Near Hard Rock Cafe. Koregoan Park, Mundhwa Pune 411001.</div>
-            </div>
-        </div>
-    </div>
-</div>
-</div>
+                        <div className="location-title">
+                            <span className="location-icon">📍</span>
+                            Locations
+                        </div>
+                        <div className="parent-container">
+                            <div className="pickup-column">
+                                <div className="location-item">
+                                    <span className="location-label">Pickup</span>
+                                    <span className="pickup-value">{userNodalPoint}</span>
+                                </div>
+                            </div>
+                            <div className="dropoff-column">
+                                <div className="location-item">
+                                    <span className="location-label">Drop-off</span>
+                                    <div className="dropoff-value">Smart Works, 7th Floor, AP81, N Main Road, Near Hard Rock Cafe. Koregoan Park, Mundhwa Pune 411001.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
                 <div className="button-container">
                     <button className="cancel-button1" onClick={() => setShowDeleteConfirmation(true)}>Delete Booking</button>
