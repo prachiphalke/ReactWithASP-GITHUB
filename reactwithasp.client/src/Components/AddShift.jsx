@@ -8,7 +8,6 @@ import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { TimePicker } from '@mui/x-date-pickers/TimePicker';
 import '../assets/styles/AddShift.css';
 import BizMoveLogo from "../assets/images/BizMoveLogo.png";
-import { TextField } from '@mui/material';
 
 const BASE_URL = import.meta.env.VITE_REACT_APP_BASE_URL;
 
@@ -21,13 +20,6 @@ const AddShift = () => {
     useEffect(() => {
         fetchTimeSlots();
     }, []);
-
-    // Update end time when start time changes (add 9 hours)
-    useEffect(() => {
-        const startTimeDayjs = dayjs(`01/01/2000 ${startTime}`);
-        const endTimeDayjs = startTimeDayjs.add(9, 'hour');
-        setEndTime(endTimeDayjs.format('hh:mm A'));
-    }, [startTime]);
 
     const fetchTimeSlots = async () => {
         try {
@@ -98,26 +90,6 @@ const AddShift = () => {
         }
     };
 
-    const handleStartTimeChange = (e) => {
-        setStartTime(e.target.value);
-    };
-
-    const handleEndTimeChange = (e) => {
-        setEndTime(e.target.value);
-    };
-
-    const generateTimeOptions = () => {
-        const times = [];
-        for (let hour = 0; hour < 24; hour++) {
-            for (let minute = 0; minute < 60; minute += 30) {
-                const time = dayjs().hour(hour).minute(minute).format('hh:mm A');
-                times.push(time);
-            }
-        }
-        return times;
-    };
-
-
     return (
         <div className="add-slot-page">
             <ToastContainer />
@@ -153,7 +125,6 @@ const AddShift = () => {
                                         <label>Start Time</label>
                                         <TimePicker
                                             value={startTime}
-
                                             onChange={(newValue) => setStartTime(newValue)}
                                             ampm={true}
                                             className="time-picker"
@@ -166,30 +137,7 @@ const AddShift = () => {
                                             onChange={(newValue) => setEndTime(newValue)}
                                             ampm={true}
                                             className="time-picker"
-
                                         />
-                                            onChange={handleStartTimeChange}
-                                            className="time-select compact-select"
-                                        >
-                                            {generateTimeOptions().map((time) => (
-                                                <option key={`start-${time}`} value={time}>{time}</option>
-                                            ))}
-                                        </select>
-                                    </div>
-                                </div>
-                                <div className="form-group">
-                                    <label>End Time <span className="auto-calculated">(+9hrs)</span></label>
-                                    <div className="select-wrapper">
-                                        <select
-                                            value={endTime}
-                                            onChange={handleEndTimeChange}
-                                            className="time-select compact-select"
-                                        >
-                                            {generateTimeOptions().map((time) => (
-                                                <option key={`end-${time}`} value={time}>{time}</option>
-                                            ))}
-                                        </select>
-
                                     </div>
                                 </LocalizationProvider>
                             </div>
