@@ -100,6 +100,7 @@ const EditProfile = () => {
   };
 
   return (
+    //permanent header
     <div className="profile-update-container">
       <div className="user-dashboard-header">
         <img src={BizMoveLogo} alt="BizMove Logo" className="logo" />
@@ -109,7 +110,8 @@ const EditProfile = () => {
         </div>
       </div>
 
-      <div className="profile-card">
+    {/* rest components */}
+    <div className="profile-card">
         <div className="profile-header">
           <MdAccountCircle className="profile-icon" />
           <h2>Edit Profile</h2>
@@ -125,21 +127,54 @@ const EditProfile = () => {
 
         <form onSubmit={handleSubmit} className="profile-form">
           <div className="form-group">
-            <label htmlFor="name">Name:</label>
-            <input type="text" id="name" name="name" value={userData.name || ""} onChange={handleChange} required disabled={loading} />
+            <label htmlFor="name">Full Name</label>
+            <input 
+              type="text" 
+              id="name" 
+              name="name" 
+              value={userData.name || ""} 
+              onChange={handleChange} 
+              required 
+              disabled={loading} 
+              placeholder="Enter your full name"
+            />
           </div>
           <div className="form-group">
-            <label htmlFor="mobileNumber">Mobile Number:</label>
-            <input type="tel" id="mobileNumber" name="mobileNumber" value={userData.mobileNumber || ""} onChange={handleChange} required disabled={loading} />
+            <label htmlFor="mobileNumber">Mobile Number</label>
+            <input 
+              type="tel" 
+              id="mobileNumber" 
+              name="mobileNumber" 
+              value={userData.mobileNumber || ""} 
+              onChange={handleChange} 
+              required 
+              disabled={loading} 
+              placeholder="Enter your mobile number"
+            />
           </div>
           <div className="form-group">
-            <label htmlFor="address">Address:</label>
-            <textarea id="address" name="address" value={userData.address || ""} onChange={handleChange} required disabled={loading} />
+            <label htmlFor="address">Address</label>
+            <textarea 
+              id="address" 
+              name="address" 
+              value={userData.address || ""} 
+              onChange={handleChange} 
+              required 
+              disabled={loading} 
+              placeholder="Enter your address"
+            />
           </div>
           <div className="form-group">
-            <label htmlFor="nodalPoint">Nodal Point:</label>
-            <select id="nodalPoint" name="nodalPoint" value={userData.nodalPoint || ""} onChange={handleChange} required disabled={loading}>
-              <option value="" disabled>Select your nodal point</option>
+            <label htmlFor="nodalPoint">Nodal Point</label>
+            <select 
+              id="nodalPoint" 
+              name="nodalPoint" 
+              value={userData.nodalPoint || ""} 
+              onChange={handleChange} 
+              required 
+              disabled={loading}
+            >
+              <option value="" disabled>Select your primary service location</option>
               {nodalPoints.map((point) => (
                 <option key={point.id} value={point.locationName}>{point.locationName}</option>
               ))}
