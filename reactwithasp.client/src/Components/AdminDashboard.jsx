@@ -49,16 +49,15 @@ const AdminDashboard = () => {
 
   const handleChange = (event, newValue) => {
     setValue(newValue);
-    // Reset search when changing tabs
+  
     setSearchTerm('');
-    fetchUsers(); // Refresh the data when changing tabs
+    fetchUsers();
   };
 
   const approveUser = async (userId) => {
-    // Skip if this user is already being processed
+
     if (processingUsers.has(userId)) return;
-    
-    // Add user to processing set
+
     setProcessingUsers(prev => new Set(prev).add(userId));
     
     const userToMove = pendingUsers.find((user) => user.id === userId);
@@ -71,11 +70,10 @@ const AdminDashboard = () => {
       return;
     }
   
-    // Update UI immediately
+
     setPendingUsers(prev => prev.filter(user => user.id !== userId));
     setApprovedUsers(prev => [...prev, { ...userToMove, status: 'Approved' }]);
   
-    // Show success toast immediately
     toast.success('User approved successfully!', {
       position: 'top-right',
       autoClose: 3000,
@@ -98,7 +96,6 @@ const AdminDashboard = () => {
         throw new Error('Failed to approve the user.');
       }
       
-      // No need to call fetchUsers() here - we've already updated our state
     } catch (error) {
       console.error('Error approving user:', error);
       
