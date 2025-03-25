@@ -39,6 +39,23 @@ const calculateWeekDates = () => {
     Friday: formatDate(friday),
   };
 };
+const getCurrentWeekRange = () => {
+  const currentDate = new Date();
+  const currentDay = currentDate.getDay();
+  
+  // Calculate Monday of current week
+  const monday = new Date(currentDate);
+  monday.setDate(currentDate.getDate() - (currentDay === 0 ? 6 : currentDay - 1));
+  
+  // Calculate Friday of current week
+  const friday = new Date(monday);
+  friday.setDate(monday.getDate() + 4);
+  
+  return {
+    from: monday.toISOString().split('T')[0],
+    to: friday.toISOString().split('T')[0]
+  };
+};
 
 const BookingDashboard = () => {
   const [timeSlots, setTimeSlots] = useState([]);
@@ -53,8 +70,8 @@ const BookingDashboard = () => {
   const [confirmedBooking, setConfirmedBooking] = useState(null);
   const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
   const [isBookingClosed, setIsBookingClosed] = useState(false);
-  const [bookingStatus, setBookingStatus] = useState('Not Booked'); // State for booking status
-  const [confirmLoading, setConfirmLoading] = useState(false); // New state for confirm button loading
+  const [bookingStatus, setBookingStatus] = useState('Not Booked');
+  const [confirmLoading, setConfirmLoading] = useState(false);
   const navigate = useNavigate();
   const [weekDates, setWeekDates] = useState({});
 
@@ -79,73 +96,93 @@ const BookingDashboard = () => {
     const currentDay = now.getDay(); // 0 = Sunday, 5 = Friday, 6 = Saturday
     const currentHour = now.getHours();
     const currentMinutes = now.getMinutes();
+    
     // Check if it's weekend (Saturday or Sunday)
     if (currentDay === 6 || currentDay === 0) {
-        setIsBookingClosed(true);
-        return;
+      setIsBookingClosed(true);
+      return;
     }
     // Check if it's Friday after 7:00 PM
     if (currentDay === 5 && currentHour >= 19) {
-        setIsBookingClosed(true);
-        return;
+      setIsBookingClosed(true);
+      return;
     }
 
     setIsBookingClosed(false);
-};
-  const fetchUserBookingData = async () => {
-    try {
-      const userId = localStorage.getItem('userId');
-      if (!userId) {
-        console.warn('User ID not found in localStorage.');
+  };
+
+const fetchUserBookingData = async () => {
+  try {
+    const userId = localStorage.getItem('userId');
+    if (!userId) {
+      console.warn('User ID not found in localStorage.');
+      clearBookingData();
+      return;
+    }
+
+    // Get current week range
+    const currentWeek = getCurrentWeekRange();
+    
+    console.log(`Fetching booking data for user: ${userId} for week ${currentWeek.from} to ${currentWeek.to}`);
+    const response = await fetch(`${BASE_URL}/api/Booking/user/${userId}?from=${currentWeek.from}&to=${currentWeek.to}`);
+
+    if (!response.ok) {
+      if (response.status === 404) {
+        console.log(`No booking found for user: ${userId} in current week`);
         clearBookingData();
         return;
       }
+      throw new Error(`Failed to fetch booking data. Status: ${response.status}`);
+    }
 
-      console.log(`Fetching booking data for user: ${userId}`);
-      const response = await fetch(`${BASE_URL}/api/Booking/user/${userId}`);
+    const data = await response.json();
+    console.log('API Response:', data);
 
-      if (!response.ok) {
-        if (response.status === 404) {
-          console.log(`No booking found for user: ${userId}`);
-          clearBookingData();
-          return;
-        }
-        throw new Error(`Failed to fetch booking data. Status: ${response.status}`);
-      }
+    if (!data || (Array.isArray(data) && data.length === 0) || Object.keys(data).length === 0) {
+      console.log('No valid booking data received for current week.');
+      clearBookingData();
+      return;
+    }
 
-      const data = await response.json();
-      console.log('API Response:', data);
+    let latestBooking = null;
 
-      if (!data || (Array.isArray(data) && data.length === 0) || Object.keys(data).length === 0) {
-        console.log('No valid booking data received.');
-        clearBookingData();
-        return;
-      }
-
-      let latestBooking = null;
-
-      if (Array.isArray(data)) {
+    if (Array.isArray(data)) {
+      // Filter bookings for current week only
+      const currentWeekBookings = data.filter(booking => {
+        const bookingFrom = new Date(booking.from);
+        const currentWeekStart = new Date(currentWeek.from);
+        return bookingFrom >= currentWeekStart;
+      });
+      
+      if (currentWeekBookings.length > 0) {
         // Sort bookings by date (descending) and get the latest
-        latestBooking = data.sort((a, b) => new Date(b.createdAt || b.from) - new Date(a.createdAt || a.from))[0];
-      } else {
+        latestBooking = currentWeekBookings.sort((a, b) => new Date(b.createdAt || b.from) - new Date(a.createdAt || a.from))[0];
+      }
+    } else {
+      // For single booking response, check if it's for current week
+      const bookingFrom = new Date(data.from);
+      const currentWeekStart = new Date(currentWeek.from);
+      if (bookingFrom >= currentWeekStart) {
         latestBooking = data;
       }
+    }
 
-      if (latestBooking && latestBooking.userId === userId) {
-        setConfirmedBooking(latestBooking);
-        setIsBookingActive(true);
-        setBookingStatus('Booked'); // Set status to "Booked"
-        localStorage.setItem('bookingData', JSON.stringify(latestBooking));
-      } else {
-        console.warn('Retrieved booking does not match current user ID.');
-        clearBookingData();
-      }
-    } catch (error) {
-      console.error('Error fetching booking data:', error);
-      toast.error('Failed to retrieve your booking data.');
+    if (latestBooking && latestBooking.userId === userId) {
+      setConfirmedBooking(latestBooking);
+      setIsBookingActive(true);
+      setBookingStatus('Booked');
+      localStorage.setItem('bookingData', JSON.stringify(latestBooking));
+    } else {
+      console.warn('Retrieved booking does not match current user ID or is not for current week.');
       clearBookingData();
     }
-  };
+  } catch (error) {
+    console.error('Error fetching booking data:', error);
+    toast.error('Failed to retrieve your booking data.');
+    clearBookingData();
+  }
+};
+
 
   const clearBookingData = () => {
     localStorage.removeItem('bookingData');
