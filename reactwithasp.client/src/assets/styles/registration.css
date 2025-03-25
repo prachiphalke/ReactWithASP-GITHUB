@@ -14,8 +14,11 @@
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
-.logo {
-  height: 40px;
+img.logo {
+  height: 100px;
+  margin-bottom: 15px;
+  margin-left: 0px;
+  align-items: flex-start;
 }
 
 .navbar-right {

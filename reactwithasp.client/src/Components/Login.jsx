@@ -15,10 +15,50 @@ const Login = () => {
   const [role, setRole] = useState('user');
   const [isRejected, setIsRejected] = useState(false);
   const [rejectedEmail, setRejectedEmail] = useState('');
+  const [errors, setErrors] = useState({
+    email: '',
+    password: '',
+    role: ''
+  });
   const navigate = useNavigate();
+
+  const validateForm = () => {
+    let isValid = true;
+    const newErrors = {
+      email: '',
+      password: '',
+      role: ''
+    };
+
+    if (!email) {
+      newErrors.email = 'Please Enter Your valid email id';
+      isValid = false;
+    } else if (!/\S+@\S+\.\S+/.test(email)) {
+      newErrors.email = 'Please Enter Your valid email id';
+      isValid = false;
+    }
+
+    if (!password) {
+      newErrors.password = 'Please enter your password';
+      isValid = false;
+    }
+
+    if (!role) {
+      newErrors.role = 'Please select your role';
+      isValid = false;
+    }
+
+    setErrors(newErrors);
+    return isValid;
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    
+    if (!validateForm()) {
+      return;
+    }
+    
     setLoading(true);
     setAlertMessage(null);
     setIsRejected(false);
@@ -68,7 +108,7 @@ const Login = () => {
           }, 1500);
         } else {
           setAlertType('error');
-          setAlertMessage('Invalid credentials. Please try again.');
+          setAlertMessage('Your account is pending admin approval. Please check back later or contact support for assistance.');
         }
       } else {
         const errorText = await response.text();
@@ -76,7 +116,13 @@ const Login = () => {
       }
     } catch (error) {
       setAlertType('error');
-      setAlertMessage(error.message === 'Invalid credentials' ? 'User Not Found' : error.message || 'An error occurred. Please try again later.');
+      setAlertMessage(
+        error.message === 'Invalid credentials' 
+          ? 'Invalid credentials. Please check your email and password.' 
+          : error.message === 'Access Denied' 
+            ? 'Access not granted. Please contact the administrator.' 
+            : 'An unexpected error occurred. Please try again later.'
+      );           
       console.error('Login error:', error);
     } finally {
       setOpenSnackbar(true);
@@ -125,60 +171,70 @@ const Login = () => {
 
       <div className="login-background">
         <div className="login-card">
-          <h2>LOGIN</h2>
-          <div className="role-selector">
+          <h2 className="login-title">LOGIN</h2>
+          <div className="login-role-selector">
             <select
               value={role}
               onChange={(e) => setRole(e.target.value)}
-              className="role-dropdown" >
+              className={`login-role-dropdown ${errors.role ? 'login-input-error' : ''}`}
+            >
               <option value="user">Employee</option>
               <option value="admin">Admin</option>
             </select>
+            {errors.role && <div className="login-error-message">{errors.role}</div>}
           </div>
 
-          <form onSubmit={handleSubmit}>
+          <form onSubmit={handleSubmit} noValidate className="login-form">
             <div className="login-field">
-              <label className="login-email">Email</label>
+              <label className="login-label">Email</label>
               <input
                 type="email"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if (errors.email) setErrors({...errors, email: ''});
+                }}
+                className={`login-input ${errors.email ? 'login-input-error' : ''}`}
                 placeholder="Enter your email"
-                required
               />
+              {errors.email && <div className="login-error-message">{errors.email}</div>}
             </div>
             <div className="login-field">
-              <label>Password</label>
+              <label className="login-label">Password</label>
               <input
                 type="password"
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  if (errors.password) setErrors({...errors, password: ''});
+                }}
+                className={`login-input ${errors.password ? 'login-input-error' : ''}`}
                 placeholder="Enter your password"
-                required
               />
+              {errors.password && <div className="login-error-message">{errors.password}</div>}
             </div>
-            <button type="submit" className="login-btn" disabled={loading}>
+            <button type="submit" className="login-submit-btn" disabled={loading}>
               {loading ? <CircularProgress size={20} /> : 'Login'}
             </button>
           </form>
 
           {isRejected && (
-            <div className="rejected-user-section">
-              <p className="rejected-message">Your registration was rejected by the admin.</p>
-              <button className="re-register-btn" onClick={handleReRegister} disabled={loading}>
+            <div className="login-rejected-section">
+              <p className="login-rejected-message">Your registration was rejected by the admin.</p>
+              <button className="login-re-register-btn" onClick={handleReRegister} disabled={loading}>
                 {loading ? <CircularProgress size={20} /> : 'Re-Register with Updated Information'}
               </button>
             </div>
           )}
 
-          <p className="register-link">
-            <div className="account">
-              Don't have an account? <Link to="/registration">Register</Link>
-            </div>
-          </p>
-          <p className="forgot-password">
-            <Link to="/forgot-password">Forgot Password?</Link>
-          </p>
+          <div className="login-links-container">
+            <p className="login-register-link">
+              Don't have an account? <Link to="/registration" className="login-link">Register</Link>
+            </p>
+            <p className="login-forgot-password">
+              <Link to="/forgot-password" className="login-link">Forgot Password?</Link>
+            </p>
+          </div>
         </div>
 
         <Snackbar
@@ -186,7 +242,7 @@ const Login = () => {
           autoHideDuration={6000}
           onClose={handleCloseSnackbar}
           anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
-          className="custom-snackbar"
+          className="login-custom-snackbar"
         >
           <Alert onClose={handleCloseSnackbar} severity={alertType} sx={{ width: '500px' }}>
             <AlertTitle>{alertType === 'success' ? 'Success' : alertType === 'info' ? 'Info' : 'Error'}</AlertTitle>

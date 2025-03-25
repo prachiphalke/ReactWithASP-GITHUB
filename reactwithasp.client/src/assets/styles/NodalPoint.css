@@ -300,12 +300,9 @@
   transform: scale(1.05);
 }
 
-.logo-container {
-  display: flex;
-  align-items: center;
-}
-
-.logo {
-  height: 55px;
-  width: auto; 
+img.logo {
+  height: 100px;
+  margin-bottom: 15px;
+  margin-left: 0px;
+  align-items: flex-start;
 }
