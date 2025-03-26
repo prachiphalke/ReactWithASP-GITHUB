@@ -67,18 +67,20 @@ img.logo {
 }
 
 .cab-header {
-
   text-align: left;
-  margin-bottom: 20px; 
+  margin-bottom: 20px;
   margin-top: 40px;
-
+  margin-left: 15px;
 }
 
 .page-title-cab {
-  font-size: 24px;
+  font-size: 30px;
   font-weight: bold;
   color: #333;
   margin-bottom: 5px; 
+}
+.all-booking-title{
+  font-weight: 100;
 }
 
 .tag-cab {
@@ -102,6 +104,8 @@ img.logo {
   font-size: 15px;
   align-items: center;
 }
+
+
 
 .search-btn-cab {
 
@@ -372,7 +376,7 @@ img.logo {
 }
 
 thead {
-  background: rgb(10, 10, 10);
+  background: rgb(90 88 88);
   color: rgb(255, 255, 255);
-
+  height: 10px;
 }

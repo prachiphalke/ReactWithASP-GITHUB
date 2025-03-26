@@ -157,22 +157,35 @@ const BookingDetailsPage = () => {
                             Schedule
                         </div>
                         <div className="schedule-items">
-                            {weekDates && Object.keys(weekDates).map((day, index) => (
-                                <div className="schedule-item" key={index}>
-                                    <span className="day-icon">{day.charAt(0)}</span>
-                                    <span className="day-name">{day}</span>
-                                    <span className="date-month">
-                                        {new Date(weekDates[day]).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
-                                    </span>
-                                    <span className="time-slot">
-                                        {getShiftTiming(confirmedBooking.slotIds[index])}
-                                    </span>
-                                    <span className={getStatus(confirmedBooking.slotIds[index]) === 'Confirmed' ? "confirmed-status" : "pending-status"}>
-                                        {getStatus(confirmedBooking.slotIds[index])}
-                                    </span>
-                                </div>
-                            ))}
-                        </div>
+  {weekDates && Object.keys(weekDates).map((day, index) => {
+    // Get the slotId for this day
+    let slotId;
+    switch(day) {
+      case 'Monday': slotId = confirmedBooking.mondaySlotId; break;
+      case 'Tuesday': slotId = confirmedBooking.tuesdaySlotId; break;
+      case 'Wednesday': slotId = confirmedBooking.wednesdaySlotId; break;
+      case 'Thursday': slotId = confirmedBooking.thursdaySlotId; break;
+      case 'Friday': slotId = confirmedBooking.fridaySlotId; break;
+      default: slotId = null;
+    }
+    
+    return (
+      <div className="schedule-item" key={index}>
+        <span className="day-icon">{day.charAt(0)}</span>
+        <span className="day-name">{day}</span>
+        <span className="date-month">
+          {new Date(weekDates[day]).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
+        </span>
+        <span className="time-slot">
+          {getShiftTiming(slotId)}
+        </span>
+        <span className={getStatus(slotId) === 'Confirmed' ? "confirmed-status" : "pending-status"}>
+          {getStatus(slotId)}
+        </span>
+      </div>
+    );
+  })}
+</div>
                     </div>
 
                     <div className="location-details">
