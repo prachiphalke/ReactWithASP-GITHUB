@@ -79,14 +79,13 @@ img.logo {
   color: #333;
   margin-bottom: 5px; 
 }
-.all-booking-title{
-  font-weight: 100;
-}
+
 
 .tag-cab {
   padding-top: 0%;
   font-size: 16px;
   color: #666;
+  margin-bottom: 50px;
 }
 
 
@@ -323,6 +322,7 @@ img.logo {
   font-weight: bold;
   color: #333;
   margin-bottom: 2px;
+  margin-top: 4px;
 }
 
 .all-booking-subtitle {
@@ -341,7 +341,7 @@ img.logo {
 }
 
 .search-bar {
-  width: 200px;
+  width: 300px;
   padding: 8px;
   border: 1px solid #ccc;
   border-radius: 4px;
@@ -356,6 +356,7 @@ img.logo {
   cursor: pointer;
   height: 35px;
   font-size: small;
+  margin-right: -25px;
 }
 
 .all-bookings-btn {
@@ -369,6 +370,7 @@ img.logo {
   color: rgb(8, 8, 8);
   border-radius: 4px;
   cursor: pointer;
+  margin-left: -10px;
 }
 .all-booking-container {
   max-height: 500px; 
