@@ -320,6 +320,37 @@ const CabBookingPage = () => {
         <div className="tag-cab">Manage and track all cab bookings at one place</div>
       </div>
 
+      <div className="search-export-container">
+
+        <input
+          type="text"
+          className="search-bar"
+          placeholder="Search by user..."
+          value={searchTerm}
+          onChange={handleSearch}
+        />
+
+
+        <div className="export-container">
+          <button
+            className="export-btn btn btn-primary"
+            onClick={handleExport}
+            disabled={filteredBookings.length === 0}
+          >
+            <FaDownload className="mr-2" /> Export
+          </button>
+        </div>
+
+      </div>
+
+
+      <div className="all-bookings-btn">
+        <button className="toggle-btn" onClick={toggleBookingsView}>
+          {showAllBookings ? "Show Current Week Bookings" : "Show All Bookings"}
+        </button>
+      </div>
+
+
 
       <main>
         {loading ? (
@@ -327,6 +358,8 @@ const CabBookingPage = () => {
             <p>Loading bookings...</p>
           </div>
         ) : (
+
+
           <div className="booking-list-container">
 
             <div className="all-booking-container">
@@ -337,36 +370,12 @@ const CabBookingPage = () => {
                   <p className="all-booking-subtitle">View and manage all cab bookings</p>
                 </div>
 
-                <div className="search-export-container">
-
-                  <input
-                    type="text"
-                    className="search-bar"
-                    placeholder="Search by user..."
-                    value={searchTerm}
-                    onChange={handleSearch}
-                  />
 
 
-                  <div className="export-container">
-                    <button
-                      className="export-btn btn btn-primary"
-                      onClick={handleExport}
-                      disabled={filteredBookings.length === 0}
-                    >
-                      <FaDownload className="mr-2" /> Export
-                    </button>
-                  </div>
-
-                </div>
-
-
-                <div className="all-bookings-btn">
-                  <button className="toggle-btn" onClick={toggleBookingsView}>
-                    {showAllBookings ? "Show Current Week Bookings" : "Show All Bookings"}
-                  </button>
-                </div>
               </div>
+
+
+
             </div>
 
             {filteredBookings.length > 0 ? (
