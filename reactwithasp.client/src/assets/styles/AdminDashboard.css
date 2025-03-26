@@ -427,7 +427,7 @@ button.reject-btn:hover {
   border-radius: 8px;
   padding: 20px;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-  width: 100%;
+  width: 100;
   overflow-x: auto;
   min-height: 500px; /* Prevent height jumps */
 }
