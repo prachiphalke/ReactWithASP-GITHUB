@@ -1,4 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@300;400;700;800&display=swap');
+
 .navbar {
   position: fixed;
   height: 60px;
@@ -131,8 +132,6 @@
     font-style: normal;
   }
 }
-
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@300;400;700;800&display=swap');
 
 .bizMove-hero-title {
   font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
