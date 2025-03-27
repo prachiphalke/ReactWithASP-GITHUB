@@ -86,9 +86,13 @@ img.logo {
   border-radius: 4px;
   font-size: 14px;
 }
+.form-group {
+  flex: 1;
+  margin-right: 23px;
+}
 
 .form-submit-button-reg {
-  background-color: #0056b3;
+  background-color: #0a0a0a;
   color: white;
   border: none;
   border-radius: 4px;
@@ -204,4 +208,8 @@ img.logo {
   content: "ⓘ "; /* Unicode character for the info symbol */
   font-size: 16px; /* Adjust size as needed */
   margin-right: 5px; /* Spacing between symbol and text */
+}
+
+.nodalPoint{
+  width: 560px;
 }

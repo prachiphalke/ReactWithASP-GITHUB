@@ -8,10 +8,16 @@ const BASE_URL = import.meta.env.VITE_REACT_APP_BASE_URL;
 
 const NodalPoint = () => {
     const [nodalPoints, setNodalPoints] = useState([]);
+    const [filteredNodalPoints, setFilteredNodalPoints] = useState([]);
     const [newNodalPoint, setNewNodalPoint] = useState('');
     const [loading, setLoading] = useState(false);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [nodalPointToDelete, setNodalPointToDelete] = useState(null);
+    const [searchTerm, setSearchTerm] = useState('');
+    const [isSearching, setIsSearching] = useState(false);
+    
+
+
 
     useEffect(() => {
         const fetchNodalPoints = async () => {
@@ -23,6 +29,7 @@ const NodalPoint = () => {
                 }
                 const data = await response.json();
                 setNodalPoints(data);
+                setFilteredNodalPoints(data);
             } catch (error) {
                 toast.error(error.message, { position: 'top-right', autoClose: 1000 });
             } finally {
@@ -33,6 +40,21 @@ const NodalPoint = () => {
         fetchNodalPoints();
     }, []);
 
+    useEffect(() => {
+        if (searchTerm.trim() === '') {
+            setFilteredNodalPoints(nodalPoints);
+        } else {
+            requestAnimationFrame(() => {
+                const filtered = nodalPoints.filter(point =>
+                    point.locationName.toLowerCase().includes(searchTerm.toLowerCase())
+                );
+                setFilteredNodalPoints(filtered);
+            });
+        }
+    }, [searchTerm, nodalPoints]);
+
+   
+   
     const handleAddNodalPoint = async () => {
         const trimmedInput = newNodalPoint.trim();
         
@@ -45,7 +67,7 @@ const NodalPoint = () => {
         }
 
         if (!validCharsRegex.test(trimmedInput)) {
-            toast.error('Nodal point should contain only alphabets,numbers, comma (,) or dot (.)!', { 
+            toast.error('Nodal point should contain only alphabets, numbers, comma (,) or dot (.)!', { 
                 position: 'top-right', 
                 autoClose: 1000 
             });
@@ -73,12 +95,14 @@ const NodalPoint = () => {
 
             const updatedNodalPoints = await fetchResponse.json();
             setNodalPoints(updatedNodalPoints);
+            setSearchTerm(''); // Clear search term after adding new point
 
             toast.success('Nodal Point added successfully!', { position: 'top-right', autoClose: 1000 });
         } catch (error) {
             toast.error(error.message, { position: 'top-right', autoClose: 1000 });
         }
     };
+    
 
     const openModal = (nodalPointId) => {
         setNodalPointToDelete(nodalPointId);
@@ -100,7 +124,8 @@ const NodalPoint = () => {
 
             if (response.ok) {
                 toast.success('Nodal Point deleted successfully!', { position: 'top-right', autoClose: 1000 });
-                setNodalPoints(nodalPoints.filter(point => point.id !== nodalPointToDelete));
+                const updatedPoints = nodalPoints.filter(point => point.id !== nodalPointToDelete);
+                setNodalPoints(updatedPoints);
                 closeModal();
             } else {
                 toast.error('Failed to delete nodal point', { position: 'top-right', autoClose: 1000 });
@@ -109,6 +134,16 @@ const NodalPoint = () => {
             toast.error('An error occurred while deleting the nodal point', { position: 'top-right', autoClose: 1000 });
             closeModal();
         }
+    };
+
+    const handleSearchChange = (e) => {
+        setIsSearching(true);
+        setSearchTerm(e.target.value);
+        setTimeout(() => setIsSearching(false), 100);
+    };
+
+    const clearSearch = () => {
+        setSearchTerm('');
     };
 
     return (
@@ -129,6 +164,22 @@ const NodalPoint = () => {
 
             <div className="nodal-point-container">
                 <div className="nodal-point-form">
+                    <div className="search-container">
+                        <input
+                            type="text"
+                            placeholder="Search nodal points..."
+                            
+                            value={searchTerm}
+                            onChange={handleSearchChange}
+                            
+                            className="search-input"
+                        />
+                        {searchTerm && (
+                            <button onClick={clearSearch} className="clear-search-btn">
+                                ×
+                            </button>
+                        )}
+                    </div>
                     <input
                         type="text"
                         value={newNodalPoint}
@@ -137,29 +188,33 @@ const NodalPoint = () => {
                         className="nodal-point-input"
                     />
                     <button onClick={handleAddNodalPoint} className="btn-add-nodal">
-                        Add
+                        
+                        +
                     </button>
                 </div>
 
                 <div className="nodal-point-list">
-                    <h3 className="nodal-tag">Existing Nodal Points</h3>
-                    {loading ? (
-                        <p>Loading...</p>
-                    ) : (
-                        <ul className="nodal-list">
-                            {nodalPoints.length > 0 ? (
-                                nodalPoints.map((point, index) => (
-                                    <li key={index} className="nodal-list-item">
-                                        <span className="nodal-name">{point.locationName}</span>
-                                        <button onClick={() => openModal(point.id)} className="nodal-delete-btn">×</button>
-                                    </li>
-                                ))
-                            ) : (
-                                <li className="nodal-empty">No nodal points have been added yet.</li>
-                            )}
-                        </ul>
-                    )}
-                </div>
+    <h3 className="nodal-tag">Existing Nodal Points</h3>
+    
+    {loading ? (
+        <p>Loading...</p>
+    ) : (
+        <ul className="nodal-list" style={{ minHeight: '300px' }}> {/* Fixed height */}
+            {!isSearching && filteredNodalPoints.length > 0 ? (
+                filteredNodalPoints.map((point, index) => (
+                    <li key={`${point.id}-${index}`} className="nodal-list-item">
+                        <span className="nodal-name">{point.locationName}</span>
+                        <button onClick={() => openModal(point.id)} className="nodal-delete-btn">×</button>
+                    </li>
+                ))
+            ) : (
+                <li className="nodal-empty">
+                    {searchTerm ? 'No matching nodal points found' : 'No nodal points have been added yet.'}
+                </li>
+            )}
+        </ul>
+    )}
+</div>
             </div>
 
             {isModalOpen && (
