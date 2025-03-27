@@ -46,11 +46,33 @@
 }
 
 
-/*rest component styling*/
-
-
-
-/* Main Container */
+.search-container {
+  position: relative;
+  flex: 1;
+  margin-right: 10px;
+}
+.search-input {
+  width: 95%;
+  padding: 8px 30px 8px 10px;
+  border: 1px solid #cbc2c2;
+  border-radius: 4px;
+  font-size: 14px;
+  margin-left: -10px;
+  height: 30px;
+  transition: none !important; /* Remove any transitions */
+}
+.clear-search-btn {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: #999;
+  cursor: pointer;
+  font-size: 16px;
+  padding: 0;
+}
 .nodal-point-container {
   max-width: 1500px;
   width:  1000px;
@@ -89,23 +111,19 @@
 
 .nodal-point-form {
   display: flex;
-  gap: 12px;
+  gap: 10px;
   margin-bottom: 20px;
   align-items: center;
-  width:20px;
 }
-
 .nodal-point-input {
   flex: 1;
-  padding: 12px;
-  font-size: 15px;
-  border: 2px solid #d1d1d1;
-  border-radius: 8px;
-  outline: none;
-  transition: 0.3s ease-in-out;
-  font-weight: 100;
-  height: 17px;
-  width: 300px;
+  padding: 8px 10px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 14px;
+  width: 95%;
+  height: 30px;
+  background: white;
 }
 
 .nodal-point-input:focus {
@@ -115,14 +133,15 @@
 
 .btn-add-nodal {
   background: linear-gradient(135deg, #171718, #0d0e0e);
-    color: white;
-    padding: 12px 20px;
-    font-size: 15px;
-    border: none;
-    border-radius: 5px;
-    cursor: pointer;
-    font-weight: 400;
-    transition: all 0.3s ease;
+  color: white;
+  padding: 10px 25px;
+  font-size: 20px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  height: 47px;
 }
 
 .btn-add-nodal:hover {
@@ -157,6 +176,15 @@
   padding: 0;
   margin: 0;
 }
+.nodal-list {
+  min-height: 300px; /* Fixed height to prevent jumping */
+  overflow-y: auto; /* Scroll if content exceeds height */
+  transition: none !important; /* Disable animations that might cause shaking */
+}
+.nodal-list-item {
+  will-change: transform; /* Optimize for performance */
+  contain: content; /* Improves rendering performance */
+}
 
 .nodal-point-list li {
   display: flex;
@@ -168,7 +196,7 @@
   border-radius: 8px;
   border: 1px solid #ddd;
   transition: 0.3s;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 400;
   color: #333;
   height: 30px;
@@ -307,3 +335,5 @@ img.logo {
   margin-left: 0px;
   align-items: flex-start;
 }
+
+

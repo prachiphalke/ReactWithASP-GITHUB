@@ -164,7 +164,7 @@ const EditProfile = () => {
               placeholder="Enter your address"
             />
           </div>
-          <div className="form-group">
+          <div className="form-group1">
             <label htmlFor="nodalPoint">Nodal Point</label>
             <select 
               id="nodalPoint" 

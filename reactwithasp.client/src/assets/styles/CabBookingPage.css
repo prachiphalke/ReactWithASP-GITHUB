@@ -382,3 +382,35 @@ thead {
   color: rgb(255, 255, 255);
   height: 10px;
 }
+th {
+  padding: 15px 20px;
+  text-align: center;
+  font-weight: 600;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 2px solid var(--accent-gray);
+  position: relative;
+}
+td {
+  padding: 12px 20px;
+  text-align: center;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--light-gray);
+  color: var(--text-black);
+  font-size: 14px;
+}
+.user-list th {
+  background-color: #f5f5f5;
+  padding: 12px 15px;
+  text-align: center;
+  font-weight: 600;
+  color: #333;
+  border-bottom: 2px solid #e0e0e0;
+}
+.user-list td {
+  padding: 12px 15px;
+  border-bottom: 1px solid #eee;
+  color: #555;
+  text-align: center;
+}

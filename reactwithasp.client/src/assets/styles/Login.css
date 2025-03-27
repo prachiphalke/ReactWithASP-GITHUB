@@ -20,16 +20,21 @@
 
 
 .login-card {
-  background-color: white;
-  margin-top: 75px;
-  padding: 30px 40px;
-  width: 450px;
-  max-width: 900px;
+  width: 100%;
+  max-width: 450px; /* Adjust this to your preferred maximum width */
+  padding: 30px;
   border-radius: 8px;
-  box-shadow: 0 4px 10px rgba(19, 19, 26, 0.2);
-  text-align: center;
-  transition: transform 0.2s;
-  padding-top: 15px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  background-color: white;
+}
+
+@media (max-width: 480px) {
+  .login-background {
+    padding: 10px;
+  }
+  .login-card {
+    padding: 20px;
+  }
 }
 
 .login-card:hover {
@@ -53,8 +58,18 @@
   display: block;
   margin-bottom: 5px;
   margin-left: -380px;
+  margin-top: 20px;
 }
 
+.login-field1 label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #737079;
+  display: block;
+  margin-bottom: 5px;
+  margin-right: 395px;
+  margin-top: 20px;
+}
 .login-field input {
   width: 420px;
   padding: 12px;
@@ -214,13 +229,6 @@
   position: relative;
 }
 
-.login-label {
-  display: block;
-  margin-bottom: 8px;
-  font-weight: 500;
-  color: #333;
-}
-
 .login-input {
   width: 100%;
   padding: 12px;
@@ -228,6 +236,8 @@
   border-radius: 4px;
   font-size: 14px;
   transition: border-color 0.3s ease;
+  width: 420px;
+  height: 15px;
 }
 
 .login-input:focus {
@@ -262,11 +272,24 @@
   font-size: 14px;
   appearance: menulist;
 }
+.app-container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  overflow: hidden;
+}
+.login-background {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex: 1;
+  padding: 20px; /* This provides the consistent margin you want */
+}
 
 .login-submit-btn {
   width: 100%;
   padding: 12px;
-  background-color: #0056b3;
+  background-color: #0a0a0a;
   color: white;
   border: none;
   border-radius: 4px;
