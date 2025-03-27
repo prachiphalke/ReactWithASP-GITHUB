@@ -69,8 +69,9 @@
   z-index: 2;
   text-align: left;
   margin-bottom: 250px;
+  margin-right: 30px;
+     margin-top: 150px;
 }
-
 .hero-image-container {
   flex: 1;
   display: flex;
@@ -142,6 +143,10 @@
   color: #1a1a1a;
   margin-bottom: 0px;
 }
+.bizMove-hero-title .biz-bolder {
+  font-weight: 800;
+  color: red;
+}
 
 .bizMove-hero-title .ev-thin {
   font-weight: 300;
@@ -196,18 +201,68 @@
 .hero-description{
   margin-top: 16px;
   display: inline-block;
-  margin-left: 3px;
+  margin-left: 140px;
   font-size: 20px;
   font-weight:100;
   font-family: Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;
 }
 
-.cta-btn{
-  margin-left: 5px;
+.cta-btn {
+  margin-left: 200px;
   border: 1px solid #646cff;
   padding: 10px;
 }
 
 .cta-buttons{
   margin-top: 10px;
+}
+
+.cta-btn {
+  position: relative;
+  display: inline-flex
+;
+  align-items: center;
+  padding: 15px 40px 15px 30px;
+  background: linear-gradient(135deg, #92a6bf, #add2fa);
+  color: white;
+  font-size: 18px;
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: 50px;
+  overflow: hidden;
+  transition: all 0.5s ease;
+  box-shadow: 0 4px 15px rgba(0, 47, 108, 0.3);
+  z-index: 1;
+  border: none;
+  cursor: pointer;
+  margin-left: 170px;
+}
+
+.cta-btn::after {
+  content: '🚗';
+  position: absolute;
+  right: 15px;
+  transition: all 0.5s ease;
+
+}
+
+.cta-btn:hover::after {
+  transform: translateX(5px);
+}
+
+/* Add car driving animation on hover */
+@keyframes drive {
+  0% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(5px);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+.cta-btn:hover::after {
+  animation: drive 0.5s infinite alternate;
 }
