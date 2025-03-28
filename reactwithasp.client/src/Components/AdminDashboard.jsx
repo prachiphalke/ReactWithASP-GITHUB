@@ -107,21 +107,32 @@ const AdminDashboard = () => {
 
   const approveUser = async (userId) => {
     if (processingUsers.has(userId)) return;
-
+  
     try {
       setProcessingUsers(prev => new Set(prev).add(userId));
       
+      // Optimistic UI update - remove from pending immediately
       const userToApprove = allUsers.pending.find(user => user.id === userId);
-      if (!userToApprove) return;
-
+      
       setAllUsers(prev => ({
         pending: prev.pending.filter(user => user.id !== userId),
         approved: [...prev.approved, { ...userToApprove, status: 'Approved' }],
         rejected: prev.rejected
       }));
-
-      filterUsers(searchTerm);
-
+  
+      setDisplayedUsers(prev => ({
+        pending: prev.pending.filter(user => user.id !== userId),
+        approved: [...prev.approved, { ...userToApprove, status: 'Approved' }],
+        rejected: prev.rejected
+      }));
+  
+      // Show immediate success message
+      toast.success('User approved successfully!', {
+        position: 'top-right',
+        autoClose: 3000,
+      });
+  
+      // API call
       const response = await fetch(`${BASE_URL}/api/Admin/approve-user`, {
         method: 'POST',
         headers: {
@@ -129,25 +140,27 @@ const AdminDashboard = () => {
         },
         body: JSON.stringify({ userId }),
       });
-
+  
       if (!response.ok) {
         throw new Error('Failed to approve the user.');
       }
-
-      toast.success('User approved successfully!', {
-        position: 'top-right',
-        autoClose: 3000,
-      });
+  
     } catch (error) {
       console.error('Error approving user:', error);
+      
+      // Revert UI changes if API fails
       setAllUsers(prev => ({
-        pending: [...prev.pending, allUsers.pending.find(user => user.id === userId)],
+        pending: [...prev.pending, userToApprove],
         approved: prev.approved.filter(user => user.id !== userId),
         rejected: prev.rejected
       }));
       
-      filterUsers(searchTerm);
-
+      setDisplayedUsers(prev => ({
+        pending: [...prev.pending, userToApprove],
+        approved: prev.approved.filter(user => user.id !== userId),
+        rejected: prev.rejected
+      }));
+  
       toast.error(error.message || 'Failed to approve user', {
         position: 'top-right',
         autoClose: 3000,
@@ -160,21 +173,28 @@ const AdminDashboard = () => {
       });
     }
   };
-
+  
   const rejectUser = async (userId) => {
-    if (!rejectionReason.trim() || processingUsers.has(userId)) {
-      if (!rejectionReason.trim()) {
-        toast.error('Please provide a rejection reason.', { position: 'top-right' });
-      }
+    if (!rejectionReason.trim()) {
+      toast.error('Please provide a rejection reason.', { position: 'top-right' });
       return;
     }
-
+  
+    if (processingUsers.has(userId)) return;
+  
     try {
       setProcessingUsers(prev => new Set(prev).add(userId));
       
+      // Show processing message immediately
+      toast.info('Processing rejection...', {
+        position: 'top-right',
+        autoClose: false,
+        toastId: `rejecting-${userId}` // Unique ID for this toast
+      });
+  
+      // Optimistic UI update - remove from pending immediately
       const userToReject = allUsers.pending.find(user => user.id === userId);
-      if (!userToReject) return;
-
+      
       setAllUsers(prev => ({
         pending: prev.pending.filter(user => user.id !== userId),
         approved: prev.approved,
@@ -184,9 +204,18 @@ const AdminDashboard = () => {
           status: 'Rejected' 
         }]
       }));
-
-      filterUsers(searchTerm);
-
+  
+      setDisplayedUsers(prev => ({
+        pending: prev.pending.filter(user => user.id !== userId),
+        approved: prev.approved,
+        rejected: [...prev.rejected, { 
+          ...userToReject, 
+          rejectionReason,
+          status: 'Rejected' 
+        }]
+      }));
+  
+      // API call
       const response = await fetch(`${BASE_URL}/api/Admin/reject-user`, {
         method: 'POST',
         headers: {
@@ -197,32 +226,48 @@ const AdminDashboard = () => {
           reason: rejectionReason,
         }),
       });
-
+  
       if (!response.ok) {
         throw new Error('Failed to reject the user.');
       }
-
+  
+      // Update the processing toast to success
+      toast.update(`rejecting-${userId}`, {
+        render: 'User rejected successfully!',
+        type: 'success',
+        autoClose: 3000,
+        isLoading: false
+      });
+  
       setRejectionReason('');
       setUserIdToReject(null);
-      
-      toast.info('User rejected successfully!', {
-        position: 'top-right',
-        autoClose: 3000,
-      });
+  
     } catch (error) {
       console.error('Error rejecting user:', error);
+      
+      // Update the processing toast to error
+      toast.update(`rejecting-${userId}`, {
+        render: error.message || 'Failed to reject user',
+        type: 'error',
+        autoClose: 3000,
+        isLoading: false
+      });
+  
+      // Revert UI changes if API fails
+      const userToReject = allUsers.pending.find(user => user.id === userId);
+      
       setAllUsers(prev => ({
-        pending: [...prev.pending, allUsers.pending.find(user => user.id === userId)],
+        pending: [...prev.pending, userToReject],
         approved: prev.approved,
         rejected: prev.rejected.filter(user => user.id !== userId)
       }));
       
-      filterUsers(searchTerm);
-
-      toast.error(error.message || 'Failed to reject user', {
-        position: 'top-right',
-        autoClose: 3000,
-      });
+      setDisplayedUsers(prev => ({
+        pending: [...prev.pending, userToReject],
+        approved: prev.approved,
+        rejected: prev.rejected.filter(user => user.id !== userId)
+      }));
+  
     } finally {
       setProcessingUsers(prev => {
         const newSet = new Set(prev);
@@ -231,7 +276,7 @@ const AdminDashboard = () => {
       });
     }
   };
-
+  
   const handleLogout = () => {
     localStorage.removeItem('isAdmin');
     navigate('/login');
