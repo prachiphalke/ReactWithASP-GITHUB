@@ -133,7 +133,6 @@ const Login = () => {
   const handleReRegister = async () => {
     setLoading(true);
     try {
-   
       console.log("Starting re-registration process for email:", email);
       
       setAlertType('info');
@@ -171,7 +170,9 @@ const Login = () => {
 
       <div className="login-background">
         <div className="login-card">
-          <h2 className="login-title">LOGIN</h2>
+          <h2 className="login-title">Welcome Back</h2>
+          <p className="login-subtitle">Sign in to your BizMove account</p>
+          
           <div className="login-role-selector">
             <select
               value={role}
@@ -185,8 +186,8 @@ const Login = () => {
           </div>
 
           <form onSubmit={handleSubmit} noValidate className="login-form">
-            <div className="login-field1">
-              <label className="login-label">Email</label>
+            <div className="login-field">
+              <label className="login-label1">Email</label>
               <input
                 type="email"
                 value={email}
@@ -200,7 +201,7 @@ const Login = () => {
               {errors.email && <div className="login-error-message">{errors.email}</div>}
             </div>
             <div className="login-field">
-              <label className="login-label">Password</label>
+              <label className="login-label2">Password</label>
               <input
                 type="password"
                 value={password}
@@ -213,10 +214,18 @@ const Login = () => {
               />
               {errors.password && <div className="login-error-message">{errors.password}</div>}
             </div>
+            
+            <div className="login-forgot-password">
+              <Link to="/forgot-password" className="login-link">Forgot password?</Link>
+            </div>
+            
             <button type="submit" className="login-submit-btn" disabled={loading}>
-              {loading ? <CircularProgress size={20} /> : 'Login'}
+              {loading ? <CircularProgress size={20} /> : 'Sign in'}
             </button>
           </form>
+
+        
+
 
           {isRejected && (
             <div className="login-rejected-section">
@@ -227,35 +236,29 @@ const Login = () => {
             </div>
           )}
 
-          <div className="login-links-container">
-            <p className="login-register-link">
-              Don't have an account? <Link to="/registration" className="login-link">Register</Link>
-            </p>
-            <p className="login-forgot-password">
-              <Link to="/forgot-password" className="login-link">Forgot Password?</Link>
-            </p>
+          <div className="login-register-link">
+            Don't have an account? <Link to="/registration" className="login-link">Register</Link>
           </div>
         </div>
 
         <Snackbar
-  open={openSnackbar}
-  autoHideDuration={6000}
-  onClose={handleCloseSnackbar}
-  anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
-  className="login-custom-snackbar"
->
-  <Alert 
-    onClose={handleCloseSnackbar} 
-    severity={alertType} 
-    sx={{ width: '500px', bgcolor: alertType === 'success' ? '#4caf50' : '' , color: '#fff' }}
-  >
-    <AlertTitle>
-      {alertType === 'success' ? 'Success' : alertType === 'info' ? 'Info' : 'Error'}
-    </AlertTitle>
-    {alertMessage}
-  </Alert>
-</Snackbar>
-
+          open={openSnackbar}
+          autoHideDuration={6000}
+          onClose={handleCloseSnackbar}
+          anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
+          className="login-custom-snackbar"
+        >
+          <Alert 
+            onClose={handleCloseSnackbar} 
+            severity={alertType} 
+            sx={{ width: '500px', bgcolor: alertType === 'success' ? '#4caf50' : '' , color: '#fff' }}
+          >
+            <AlertTitle>
+              {alertType === 'success' ? 'Success' : alertType === 'info' ? 'Info' : 'Error'}
+            </AlertTitle>
+            {alertMessage}
+          </Alert>
+        </Snackbar>
       </div>
     </div>
   );
