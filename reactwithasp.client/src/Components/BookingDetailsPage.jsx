@@ -158,7 +158,7 @@ const BookingDetailsPage = () => {
                         </div>
                         <div className="schedule-items">
   {weekDates && Object.keys(weekDates).map((day, index) => {
-    // Get the slotId for this day
+
     let slotId;
     switch(day) {
       case 'Monday': slotId = confirmedBooking.mondaySlotId; break;

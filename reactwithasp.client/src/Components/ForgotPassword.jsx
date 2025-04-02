@@ -10,7 +10,7 @@ const ForgotPassword = () => {
     const [email, setEmail] = useState("");
     const [otp, setOtp] = useState("");
     const [newPassword, setNewPassword] = useState("");
-    const [step, setStep] = useState(1); // Step 1: Enter email, Step 2: Enter OTP, Step 3: Reset password
+    const [step, setStep] = useState(1); 
     const [loading, setLoading] = useState(false);
     const [alertMessage, setAlertMessage] = useState(null);
     const [alertType, setAlertType] = useState("");
@@ -21,7 +21,7 @@ const ForgotPassword = () => {
         setOpenSnackbar(false);
     };
 
-    // Step 1: Send OTP to email
+
     const handleSendOtp = async () => {
         setLoading(true);
         try {
@@ -31,14 +31,14 @@ const ForgotPassword = () => {
                 body: JSON.stringify({ email }),
             });
 
-            const text = await response.text(); // Read response as text
+            const text = await response.text();
 
-            // Try to parse JSON; if it fails, use plain text as message
+            
             let data;
             try {
                 data = JSON.parse(text);
             } catch {
-                data = { message: text }; // Store text response as message
+                data = { message: text }; 
             }
 
             if (!response.ok) {
@@ -49,7 +49,7 @@ const ForgotPassword = () => {
             setAlertMessage("OTP sent to your email. Check your inbox!");
             setStep(2);
         } catch (error) {
-            console.error("Error sending OTP:", error); // Debugging
+            console.error("Error sending OTP:", error); 
             setAlertType("error");
             setAlertMessage(error.message || "Something went wrong!");
         } finally {
@@ -70,13 +70,13 @@ const ForgotPassword = () => {
             }),
           });
       
-          // ✅ Try to parse JSON, fallback to text if it fails
+         
           let data;
           const contentType = response.headers.get("content-type");
           if (contentType && contentType.includes("application/json")) {
             data = await response.json();
           } else {
-            data = await response.text();  // Backend is sending text instead of JSON
+            data = await response.text();  
           }
       
           if (!response.ok) throw new Error(data.message || data || "Invalid OTP");
@@ -103,11 +103,11 @@ const ForgotPassword = () => {
                 body: JSON.stringify({ 
                     email, 
                     newPassword, 
-                    confirmPassword: newPassword  // ✅ Ensure both fields are sent
+                    confirmPassword: newPassword  
                 }),
             });
     
-            // ✅ Check if response is JSON before parsing
+           
             const contentType = response.headers.get("content-type");
             const data = contentType && contentType.includes("application/json") ? await response.json() : null;
             

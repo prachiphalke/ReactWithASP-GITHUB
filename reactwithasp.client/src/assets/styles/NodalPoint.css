@@ -1,4 +1,4 @@
-/* Background Gradient Animation */
+
 .nodal-point-page {
   font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
   margin: 0;
@@ -59,7 +59,7 @@
   font-size: 14px;
   margin-left: -10px;
   height: 30px;
-  transition: none !important; /* Remove any transitions */
+  transition: none !important; 
 }
 .clear-search-btn {
   position: absolute;
@@ -81,7 +81,7 @@
   background: #ffffff;
   border-radius: 12px;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
-  overflow-y: auto; /* Vertical Scroll */
+  overflow-y: auto;
   max-height: 500px;
   border: 1px solid #e0e0e0;
   transition: all 0.3s ease-in-out;
@@ -91,7 +91,7 @@
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.15);
 }
 
-/* Header */
+
 .dashboard-header-nodal {
   text-align: center;
   margin-bottom: 25px;
@@ -149,7 +149,7 @@
   transform: scale(1.05);
 }
 
-/* Existing Nodal Points List */
+
 .nodal-point-list {
   background: #f9f9f9;
   padding: 20px;
@@ -177,13 +177,13 @@
   margin: 0;
 }
 .nodal-list {
-  min-height: 300px; /* Fixed height to prevent jumping */
-  overflow-y: auto; /* Scroll if content exceeds height */
-  transition: none !important; /* Disable animations that might cause shaking */
+  min-height: 300px; 
+  overflow-y: auto; 
+  transition: none !important; 
 }
 .nodal-list-item {
-  will-change: transform; /* Optimize for performance */
-  contain: content; /* Improves rendering performance */
+  will-change: transform; 
+  contain: content; 
 }
 
 .nodal-point-list li {
@@ -207,7 +207,6 @@
   transform: scale(1.02);
 }
 
-/* Delete Button */
 .nodal-delete-btn {
   
     background-color: #ffebee;
@@ -231,7 +230,7 @@
 
 }
 
-/* Scrollbar Styling */
+
 .nodal-point-container::-webkit-scrollbar {
   width: 10px;
 }
@@ -245,7 +244,7 @@
   background: linear-gradient(135deg, #898b8d, #a8aaad);
 }
 
-/* ======= Modal Styling ======= */
+
 .modal-overlay {
   position: fixed;
   top: 0;
@@ -293,7 +292,7 @@
   margin-top: 15px;
 }
 
-/* Cancel Button */
+
 .btn-cancel {
   background: #6c757d;
   color: white;
@@ -311,7 +310,7 @@
   transform: scale(1.05);
 }
 
-/* Delete Button */
+
 .btn-delete {
   background: #ff4d4d;
   color: white;

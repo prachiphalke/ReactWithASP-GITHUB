@@ -24,15 +24,15 @@ const UserDashboard = () => {
     []
   );
 
-  // Calculate the next Monday and the start/end of the upcoming week
+
   const nextMonday = addDays(today, 8 - today.getDay());
   const nextWeekStart = startOfWeek(nextMonday, { weekStartsOn: 1 });
   const nextWeekEnd = addDays(nextWeekStart, 4);
 
-  // Calculate the cutoff time (5 PM on Friday of the current week)
+ 
   const cutoffTime = useMemo(() => {
     const cutoff = new Date(today);
-    cutoff.setDate(today.getDate() + (5 - today.getDay())); // Friday of the current week
+    cutoff.setDate(today.getDate() + (5 - today.getDay()));
     cutoff.setHours(17, 0, 0, 0); // 5 PM
     return cutoff;
   }, [today]);
@@ -103,11 +103,11 @@ const UserDashboard = () => {
     }
   }, [lastBookingDate, today, nextWeekStart, userId]);
 
-  // Filter available dates based on the criteria
+
   const filterAvailableDates = (date) => {
-    const isValidDay = !isSaturday(date) && !isSunday(date); // Block weekends
-    const isWithinNextWeek = date >= nextWeekStart && date <= nextWeekEnd; // Allow only upcoming week
-    const isBeforeCutoff = today.getDay() !== 6 && today.getDay() !== 0 && isBefore(today, cutoffTime); // Block after Friday 5 PM
+    const isValidDay = !isSaturday(date) && !isSunday(date); 
+    const isWithinNextWeek = date >= nextWeekStart && date <= nextWeekEnd;
+    const isBeforeCutoff = today.getDay() !== 6 && today.getDay() !== 0 && isBefore(today, cutoffTime);
     return isValidDay && isWithinNextWeek && isBeforeCutoff;
   };
 

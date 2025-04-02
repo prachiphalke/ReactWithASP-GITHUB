@@ -58,7 +58,7 @@ const NodalPoint = () => {
     const handleAddNodalPoint = async () => {
         const trimmedInput = newNodalPoint.trim();
         
-        // Updated regex to allow alphabets, comma, dot, and spaces
+       
         const validCharsRegex = /^[A-Za-z\s,\.0-9]+$/;
 
         if (!trimmedInput) {
@@ -95,7 +95,7 @@ const NodalPoint = () => {
 
             const updatedNodalPoints = await fetchResponse.json();
             setNodalPoints(updatedNodalPoints);
-            setSearchTerm(''); // Clear search term after adding new point
+            setSearchTerm(''); 
 
             toast.success('Nodal Point added successfully!', { position: 'top-right', autoClose: 1000 });
         } catch (error) {

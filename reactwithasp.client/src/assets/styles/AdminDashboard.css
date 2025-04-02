@@ -48,12 +48,6 @@ img.logo {
   color: #002F6C;
 }
 
-
-
-
-
-
-
 :root {
   --primary-gray: #2c3e50;
   --secondary-gray: #34495e;
@@ -402,7 +396,7 @@ button.reject-btn:hover {
   margin-right: 1010px;
   font-weight: 400;
 }
-/* Add these styles to your AdminDashboard.css */
+
 
 .table-section-container {
   background-color: #fff;
@@ -429,7 +423,7 @@ button.reject-btn:hover {
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
   width: 100;
   overflow-x: auto;
-  min-height: 500px; /* Prevent height jumps */
+  min-height: 500px; 
 }
 
 .user-list table {

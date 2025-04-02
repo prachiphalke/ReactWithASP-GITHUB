@@ -111,7 +111,7 @@ const AdminDashboard = () => {
     try {
       setProcessingUsers(prev => new Set(prev).add(userId));
       
-      // Optimistic UI update - remove from pending immediately
+
       const userToApprove = allUsers.pending.find(user => user.id === userId);
       
       setAllUsers(prev => ({
@@ -126,13 +126,13 @@ const AdminDashboard = () => {
         rejected: prev.rejected
       }));
   
-      // Show immediate success message
+ 
       toast.success('User approved successfully!', {
         position: 'top-right',
         autoClose: 3000,
       });
   
-      // API call
+  
       const response = await fetch(`${BASE_URL}/api/Admin/approve-user`, {
         method: 'POST',
         headers: {
@@ -148,7 +148,7 @@ const AdminDashboard = () => {
     } catch (error) {
       console.error('Error approving user:', error);
       
-      // Revert UI changes if API fails
+   
       setAllUsers(prev => ({
         pending: [...prev.pending, userToApprove],
         approved: prev.approved.filter(user => user.id !== userId),
@@ -185,14 +185,14 @@ const AdminDashboard = () => {
     try {
       setProcessingUsers(prev => new Set(prev).add(userId));
       
-      // Show processing message immediately
+    
       toast.info('Processing rejection...', {
         position: 'top-right',
         autoClose: false,
         toastId: `rejecting-${userId}` // Unique ID for this toast
       });
   
-      // Optimistic UI update - remove from pending immediately
+    
       const userToReject = allUsers.pending.find(user => user.id === userId);
       
       setAllUsers(prev => ({
@@ -215,7 +215,7 @@ const AdminDashboard = () => {
         }]
       }));
   
-      // API call
+    
       const response = await fetch(`${BASE_URL}/api/Admin/reject-user`, {
         method: 'POST',
         headers: {
@@ -231,7 +231,7 @@ const AdminDashboard = () => {
         throw new Error('Failed to reject the user.');
       }
   
-      // Update the processing toast to success
+
       toast.update(`rejecting-${userId}`, {
         render: 'User rejected successfully!',
         type: 'success',
@@ -245,7 +245,7 @@ const AdminDashboard = () => {
     } catch (error) {
       console.error('Error rejecting user:', error);
       
-      // Update the processing toast to error
+
       toast.update(`rejecting-${userId}`, {
         render: error.message || 'Failed to reject user',
         type: 'error',
@@ -253,7 +253,7 @@ const AdminDashboard = () => {
         isLoading: false
       });
   
-      // Revert UI changes if API fails
+
       const userToReject = allUsers.pending.find(user => user.id === userId);
       
       setAllUsers(prev => ({
