@@ -35,8 +35,6 @@
 }
 
 
-/*rest component design*/
-
 .hero-section {
   position: relative;
   background-color: white;
@@ -247,7 +245,6 @@
   transform: translateX(5px);
 }
 
-/* Add car driving animation on hover */
 @keyframes drive {
   0% {
     transform: translateX(0);

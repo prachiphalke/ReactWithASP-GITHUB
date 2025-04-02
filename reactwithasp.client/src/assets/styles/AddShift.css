@@ -1,5 +1,3 @@
-/* Base styles and existing navbar styles */
-
 .navbar {
     position: fixed;
     height: 60px;
@@ -62,7 +60,6 @@
     z-index: 1000;
 }
 
-/* New UI Styles */
 .add-slot-page {
     background-color: #ffffff;
     min-height: 100vh;
@@ -123,7 +120,6 @@
     width: 500px;
 }
 
-/* Fixed height for the available slots section with scrolling */
 .available-slots-section {
     height: 350px;
     display: flex;
@@ -177,7 +173,7 @@
     position: relative;
 }
 
-/* Dropdown Styles with Scrollbar */
+
 .time-select {
     width: 100%;
     padding: 10px 12px;
@@ -196,12 +192,12 @@
     cursor: pointer;
 }
 
-/* Compact dropdown styles */
+
 .compact-select {
     height: 40px;
 }
 
-/* Style for dropdown options to make them shorter */
+
 .compact-select option {
     padding: 4px 12px;
     font-size: 14px;
@@ -209,20 +205,20 @@
     line-height: 24px;
 }
 
-/* Force smaller dropdown size */
+
 select.compact-select option {
     height: 24px;
     min-height: 24px;
     max-height: 24px;
 }
 
-/* Style for dropdown options container */
+
 select option {
     padding: 4px 12px;
     font-size: 14px;     
 }
 
-/* Additional styles for dropdown in different browsers */
+
 @-moz-document url-prefix() {
     .select-wrapper {
         overflow: hidden;
@@ -257,19 +253,19 @@ select option {
     background: #ccc;
 }
 
-/* Control dropdown popup height */
+
 select.time-select {
     /* Modern browsers */
     background-position-y: center;
 }
 
-/* Override browser defaults for dropdown popups */
+
 select.time-select option {
     background-color: white;
     color: #333;
 }
 
-/* Styling for the dropdown container in all browsers */
+
 @supports (-moz-appearance:none) {
     select.time-select {
         scrollbar-width: thin;
@@ -303,7 +299,7 @@ select.time-select option {
     background-color: #333;
 }
 
-/* Time slots list with scrollbar */
+
 .time-slots-list {
     list-style: none;
     padding: 0;
@@ -357,7 +353,7 @@ select.time-select option {
     background-color: #ffcdd2;
 }
 
-/* Custom scrollbar styling for time slots list */
+
 .time-slots-list::-webkit-scrollbar {
     width: 6px;
 }
@@ -376,7 +372,7 @@ select.time-select option {
     background: #ccc;
 }
 
-/* Responsive adjustments */
+
 @media (max-width: 768px) {
     .time-slots-container {
         flex-direction: column;
@@ -397,7 +393,7 @@ select.time-select option {
     }
 }
 
-/* Custom styling to ensure dropdown always opens downward */
+
 .select-wrapper {
     position: relative;
 }
@@ -420,17 +416,17 @@ select.time-select option {
     cursor: pointer;
 }
 
-/* Fixed height select to ensure consistency */
+
 select.compact-select {
     height: 40px;
 }
 
-/* Force smaller dropdown size */
+
 .select-wrapper select {
-    max-height: 200px !important; /* Limit the dropdown height */
+    max-height: 200px !important; 
 }
 
-/* Style the native dropdown options */
+
 .select-wrapper select option {
     padding: 2px 8px !important;
     height: 24px !important;
@@ -440,9 +436,9 @@ select.compact-select {
     font-size: 13px !important;
 }
 
-/* Size constraints for dropdown popups - cross-browser approach */
+
 @supports (-moz-appearance:none) {
-    /* Firefox specific */
+   
     .select-wrapper select {
         scrollbar-width: thin;
         scrollbar-color: #ddd #f1f1f1;
@@ -458,7 +454,7 @@ select.compact-select {
     }
 }
 
-/* Chrome/Safari specific */
+
 @media screen and (-webkit-min-device-pixel-ratio: 0) {
     .select-wrapper select {
         max-height: 100px !important;
@@ -471,7 +467,7 @@ select.compact-select {
         line-height: 24px !important;
     }
     
-    /* Improve scrollbar appearance */
+ 
     .select-wrapper select::-webkit-scrollbar {
         width: 6px;
     }

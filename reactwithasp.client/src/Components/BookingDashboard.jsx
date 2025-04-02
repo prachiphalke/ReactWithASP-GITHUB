@@ -10,17 +10,15 @@ const BASE_URL = import.meta.env.VITE_REACT_APP_BASE_URL;
 
 const calculateWeekDates = () => {
   const currentDate = new Date();
-  const currentDay = currentDate.getDay(); // 0 = Sunday, 5 = Friday, 6 = Saturday
+  const currentDay = currentDate.getDay(); 
 
-  // Calculate the next Monday
   const daysToNextMonday = currentDay === 0 ? 1 : 8 - currentDay;
   const nextMonday = new Date(currentDate);
   nextMonday.setDate(currentDate.getDate() + daysToNextMonday);
 
-  // Format the date as YYYY-MM-DD
   const formatDate = (date) => date.toISOString().split("T")[0];
 
-  // Calculate dates for Monday to Friday
+
   const monday = new Date(nextMonday);
   const tuesday = new Date(nextMonday);
   tuesday.setDate(monday.getDate() + 1);
@@ -43,11 +41,11 @@ const getCurrentWeekRange = () => {
   const currentDate = new Date();
   const currentDay = currentDate.getDay();
   
-  // Calculate Monday of current week
+  
   const monday = new Date(currentDate);
   monday.setDate(currentDate.getDate() - (currentDay === 0 ? 6 : currentDay - 1));
   
-  // Calculate Friday of current week
+
   const friday = new Date(monday);
   friday.setDate(monday.getDate() + 4);
   
@@ -93,16 +91,16 @@ const BookingDashboard = () => {
 
   const checkBookingDeadline = () => {
     const now = new Date();
-    const currentDay = now.getDay(); // 0 = Sunday, 5 = Friday, 6 = Saturday
+    const currentDay = now.getDay(); 
     const currentHour = now.getHours();
     const currentMinutes = now.getMinutes();
     
-    // Check if it's weekend (Saturday or Sunday)
+
     if (currentDay === 6 || currentDay === 0) {
       setIsBookingClosed(true);
       return;
     }
-    // Check if it's Friday after 7:00 PM
+    
     if (currentDay === 5 && currentHour >= 19) {
       setIsBookingClosed(true);
       return;
@@ -121,11 +119,11 @@ const BookingDashboard = () => {
         return;
       }
   
-      // Calculate next week's dates (Monday-Friday)
+   
       const nextWeekDates = calculateWeekDates();
       console.log('Looking for bookings matching:', nextWeekDates);
   
-      // First try to get all bookings
+
       const response = await fetch(`${BASE_URL}/api/Booking`);
       
       if (!response.ok) {
@@ -135,14 +133,14 @@ const BookingDashboard = () => {
       const allBookings = await response.json();
       console.log('All bookings from API:', allBookings);
   
-      // Filter bookings for current user and future week
+
       const userBookings = Array.isArray(allBookings) 
         ? allBookings.filter(b => b.userId === userId)
         : [];
       
       console.log('User bookings:', userBookings);
   
-      // Find booking matching next week's dates exactly
+      
       const nextWeekBooking = userBookings.find(booking => {
         return booking.from === nextWeekDates.Monday && 
                booking.to === nextWeekDates.Friday;
@@ -168,7 +166,7 @@ const BookingDashboard = () => {
     setBookingStatus('Booked');
     localStorage.setItem('bookingData', JSON.stringify(booking));
   
-    // Set week dates to match the booking period
+   
     const bookingFromDate = new Date(booking.from);
     setWeekDates({
       Monday: booking.from,
@@ -183,7 +181,7 @@ const BookingDashboard = () => {
     localStorage.removeItem('bookingData');
     setConfirmedBooking(null);
     setIsBookingActive(false);
-    setBookingStatus('Not Booked'); // Reset status to "Not Booked"
+    setBookingStatus('Not Booked'); 
   };
 
   const getMonthName = (date) => {
@@ -370,7 +368,7 @@ const BookingDashboard = () => {
       setSelectedSlots({});
       setShowConfirmation(false);
       setIsBookingActive(true);
-      setBookingStatus('Booked'); // Update status to "Booked"
+      setBookingStatus('Booked'); 
 
       await fetchUserBookingData();
     } catch (error) {
@@ -378,7 +376,7 @@ const BookingDashboard = () => {
       toast.error(error.message || 'Failed to confirm booking. Please try again.');
     } finally {
       setLoading(false);
-      setConfirmLoading(false); // Reset confirm button loading state
+      setConfirmLoading(false);
       setShowConfirmation(false);
     }
   };
@@ -416,7 +414,7 @@ const BookingDashboard = () => {
       setConfirmedBooking(null);
       setShowDeleteConfirmation(false);
       setIsBookingActive(false);
-      setBookingStatus('Not Booked'); // Reset status to "Not Booked"
+      setBookingStatus('Not Booked'); 
     } catch (error) {
       console.error('Error deleting booking:', error);
       toast.error(error.message || 'Failed to delete booking. Please try again.');
@@ -428,7 +426,7 @@ const BookingDashboard = () => {
   const handleModify = () => {
     if (!confirmedBooking) return;
 
-    // Reset the selected slots with the current booking data
+   
     setSelectedSlots({
       MONDAY: confirmedBooking.mondaySlotId,
       TUESDAY: confirmedBooking.tuesdaySlotId,
@@ -437,7 +435,7 @@ const BookingDashboard = () => {
       FRIDAY: confirmedBooking.fridaySlotId,
     });
 
-    // Set the booking as inactive temporarily to allow modifications
+ 
     setIsBookingActive(false);
   };
 

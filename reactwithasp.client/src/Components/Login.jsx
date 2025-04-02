@@ -133,7 +133,7 @@ const Login = () => {
   const handleReRegister = async () => {
     setLoading(true);
     try {
-      // Simplified approach - just navigate to re-register page with email
+   
       console.log("Starting re-registration process for email:", email);
       
       setAlertType('info');

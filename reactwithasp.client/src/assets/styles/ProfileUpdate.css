@@ -1,4 +1,3 @@
-/* Permanent header remains the same */
 
 .profile-update-container {
   display: flex;
@@ -89,9 +88,7 @@ select:focus {
   background-color: #333;
 }
 
-/* Other existing styles remain the same */
 
-/* Keep existing header and other styles from the previous CSS */
 .user-dashboard-header {
     background-color: #fff;
     padding: 15px 20px;

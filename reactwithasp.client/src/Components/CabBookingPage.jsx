@@ -61,11 +61,11 @@ const CabBookingPage = () => {
       daysToAdd = 8 - currentDay
     }
 
-    // Calculate next Monday's date
+ 
     const nextMonday = new Date(currentDate)
     nextMonday.setDate(currentDate.getDate() + daysToAdd)
 
-    // Helper function to format date as YYYY-MM-DD
+   
     const formatDate = (date) => {
       const year = date.getFullYear()
       const month = String(date.getMonth() + 1).padStart(2, '0')
@@ -73,7 +73,7 @@ const CabBookingPage = () => {
       return `${year}-${month}-${day}`
     }
 
-    // Calculate the rest of the week's dates
+   
     const monday = new Date(nextMonday)
     const tuesday = new Date(nextMonday)
     tuesday.setDate(monday.getDate() + 1)
@@ -84,7 +84,7 @@ const CabBookingPage = () => {
     const friday = new Date(nextMonday)
     friday.setDate(monday.getDate() + 4)
 
-    // Create an object with formatted dates
+
     const dates = {
       Monday: formatDate(monday),
       Tuesday: formatDate(tuesday),

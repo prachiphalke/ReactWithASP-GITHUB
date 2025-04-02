@@ -127,7 +127,7 @@ const Registration = () => {
       ...(name === "nodalPoint" && value !== "Other" ? { customNodalPoint: "" } : {}),
     }));
     
-    // Validate the field as user types
+  
     if (name !== 'nodalPoint' || value === 'Other') {
       setErrors(prev => ({
         ...prev,

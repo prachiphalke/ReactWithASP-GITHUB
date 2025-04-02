@@ -1,4 +1,4 @@
-/* Shared layout styles */
+
 .app-container {
   display: flex;
   flex-direction: column;
@@ -67,7 +67,6 @@ img.logo {
   padding: 20px;
 }
 
-/* Form elements - shared styling */
 .form-group {
   display: flex;
   flex-direction: column;
@@ -150,7 +149,7 @@ img.logo {
   cursor: pointer;
 }
 
-/* Re-Registration-specific styles */
+
 .re-reg-readonly-input {
   background-color: #f5f5f5;
   cursor: not-allowed;
@@ -190,7 +189,7 @@ img.logo {
   margin-top: 4px;
 }
 
-/* Shared error and alert styles */
+
 .form-error {
   color: #dc3545;
   font-size: 14px;
@@ -206,9 +205,9 @@ img.logo {
 }
 
 .error-message1::before {
-  content: "ⓘ "; /* Unicode character for the info symbol */
-  font-size: 16px; /* Adjust size as needed */
-  margin-right: 5px; /* Spacing between symbol and text */
+  content: "ⓘ "; 
+  font-size: 16px; 
+  margin-right: 5px; 
 }
 
 .nodalPoint{
