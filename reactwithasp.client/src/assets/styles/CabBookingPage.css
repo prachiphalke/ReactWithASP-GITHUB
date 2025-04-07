@@ -21,6 +21,7 @@ img.logo {
   justify-content: space-between;
   align-items: center;
   z-index: 1000;
+  height: 65px;
 }
 
 .navbar-left-cab {
@@ -265,6 +266,7 @@ font-size: 16px;
   margin-left: 982px;
   margin-right: 1100px;
   margin-bottom: -70px;
+  margin-top: 25px;
 }
 .toggle-btn {
   min-width: 150px;
