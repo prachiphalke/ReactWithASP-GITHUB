@@ -36,7 +36,7 @@ const DeleteBooking = ({ bookingId, userId, onDeleteSuccess, fetchBookings }) =>
           autoClose: 2000,
         });
 
-        // Notify parent component about the deletion
+      
         if (onDeleteSuccess) {
           onDeleteSuccess(bookingId);
         }

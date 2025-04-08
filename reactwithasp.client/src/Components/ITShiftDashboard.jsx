@@ -24,15 +24,15 @@ const ITDashboard = () => {
     []
   );
 
-  // Calculate the next Monday and the start/end of the upcoming week
+
   const nextMonday = addDays(today, 8 - today.getDay());
   const nextWeekStart = startOfWeek(nextMonday, { weekStartsOn: 1 });
   const nextWeekEnd = addDays(nextWeekStart, 4);
 
-  // Calculate the cutoff time (5 PM on Friday of the current week)
+  
   const cutoffTime = useMemo(() => {
     const cutoff = new Date(today);
-    cutoff.setDate(today.getDate() + (5 - today.getDay())); // Friday of the current week
+    cutoff.setDate(today.getDate() + (5 - today.getDay())); 
     cutoff.setHours(17, 0, 0, 0); // 5 PM
     return cutoff;
   }, [today]);
@@ -105,10 +105,10 @@ const ITDashboard = () => {
   }, [lastBookingDate, today, nextWeekStart, userId]);
 
   const filterAvailableDates = (date) => {
-    const isAfterCutoff = isAfter(today, cutoffTime); // Check if current time is after cutoff
-    const isPastDate = isBefore(date, today); // Block past dates
-    const isWeekend = isSaturday(date) || isSunday(date); // Block weekends
-    const isInNextWeek = date >= nextWeekStart && date <= nextWeekEnd; // Allow only next week's dates
+    const isAfterCutoff = isAfter(today, cutoffTime); 
+    const isPastDate = isBefore(date, today); 
+    const isWeekend = isSaturday(date) || isSunday(date); 
+    const isInNextWeek = date >= nextWeekStart && date <= nextWeekEnd; 
     const isAlreadyBooked = bookings.some(
       (booking) =>
         isSameDay(new Date(booking.startDate), date) ||
@@ -123,7 +123,7 @@ const ITDashboard = () => {
   
     if (selectedOption.value === "single-day") {
       setStartDate(nextMonday);
-      setEndDate(null); // Keep endDate blank for single-day bookings
+      setEndDate(null); 
     } else if (selectedOption.value === "weekly") {
       setStartDate(nextWeekStart);
       setEndDate(nextWeekEnd);
@@ -143,7 +143,7 @@ const ITDashboard = () => {
     const payload = {
       userId,
       startDate: format(startDate, "yyyy-MM-dd"),
-      endDate: format(isSingleDayBooking ? startDate : endDate, "yyyy-MM-dd"), // Ensure endDate is same as startDate for single-day bookings
+      endDate: format(isSingleDayBooking ? startDate : endDate, "yyyy-MM-dd"), 
       shiftId: selectedShift.id,
       leaveDay: formattedLeaveDay,
       shiftType: 0,
@@ -153,8 +153,8 @@ const ITDashboard = () => {
     try {
       const response = await axios.post(
         isSingleDayBooking
-          ? `${BASE_URL}/api/Calendar/book-cab` // Single-day booking endpoint
-          : `${BASE_URL}/api/CabBooking/book-date-range`, // Weekly booking endpoint
+          ? `${BASE_URL}/api/Calendar/book-cab` 
+          : `${BASE_URL}/api/CabBooking/book-date-range`,
         payload
       );
   
@@ -162,7 +162,7 @@ const ITDashboard = () => {
         const newBooking = {
           id: payload.bookingId,
           startDate: format(startDate, "yyyy-MM-dd"),
-          endDate: format(isSingleDayBooking ? startDate : endDate, "yyyy-MM-dd"), // Ensure endDate is same as startDate for single-day bookings
+          endDate: format(isSingleDayBooking ? startDate : endDate, "yyyy-MM-dd"), 
           shift: `${format(new Date(selectedShift.startTime), "hh:mm a")} - ${format(new Date(selectedShift.endTime), "hh:mm a")}`,
           leaveDay: formattedLeaveDay,
           status: "Confirmed",
@@ -199,13 +199,13 @@ const ITDashboard = () => {
           setBookingDetails(sortedBookings[0]);
         } else {
           setBookingDetails(null);
-          setBookingConfirmed(false); // Reset booking confirmation
+          setBookingConfirmed(false); 
           localStorage.removeItem(`bookingConfirmed-${userId}`);
           localStorage.removeItem(`lastBookingDate-${userId}`);
         }
       } else {
         setBookingDetails(null);
-        setBookingConfirmed(false); // Reset booking confirmation
+        setBookingConfirmed(false); 
         localStorage.removeItem(`bookingConfirmed-${userId}`);
         localStorage.removeItem(`lastBookingDate-${userId}`);
       }
@@ -353,7 +353,7 @@ const ITDashboard = () => {
             <button
               onClick={handleBooking}
               className="book-btn"
-              disabled={bookingConfirmed || !startDate || !selectedShift || !!lastBookingDate || isAfter(today, cutoffTime)} // Disable after booking
+              disabled={bookingConfirmed || !startDate || !selectedShift || !!lastBookingDate || isAfter(today, cutoffTime)} 
             >
               Book
             </button>

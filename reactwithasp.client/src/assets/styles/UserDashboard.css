@@ -1,4 +1,4 @@
-/* General Styles */
+
 body {
   margin: 0;
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -13,7 +13,7 @@ img.logo {
   align-items: flex-start;
 }
 
-/* Header */
+
 .user-dashboard-header {
   position: fixed;
   top: 0;
@@ -56,7 +56,7 @@ img.logo {
   background-color: rgba(237, 139, 0, 0.1);
 }
 
-/* Main Content Container */
+
 .main-content-container {
   display: flex;
   flex-direction: column;
@@ -74,7 +74,7 @@ img.logo {
 }
 
 
-/* Booking Section */
+
 .booking-section {
   text-align: center;
 }
@@ -138,7 +138,7 @@ img.logo {
   margin-left: 55px;
 }
 
-/* Shift Dropdown */
+
 .shift-dropdown-container {
   margin-bottom: 20px;
   margin-top: 40px;
@@ -154,7 +154,7 @@ img.logo {
 }
 
 
-/* Book Button */
+
 .book-btn-user {
   width: 150px;
   padding: 12px;

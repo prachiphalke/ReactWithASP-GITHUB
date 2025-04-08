@@ -100,7 +100,7 @@ const EditProfile = () => {
   };
 
   return (
-    //permanent header
+
     <div className="profile-update-container">
       <div className="user-dashboard-header">
         <img src={BizMoveLogo} alt="BizMove Logo" className="logo" />

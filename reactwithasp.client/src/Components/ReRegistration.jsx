@@ -10,7 +10,7 @@ const ReRegistration = () => {
     const location = useLocation();
     const navigate = useNavigate();
     const [email, setEmail] = useState('');
-    const [step, setStep] = useState('email'); // email -> details -> verified
+    const [step, setStep] = useState('email'); 
     const [otpCooldown, setOtpCooldown] = useState(0);
     const [otpSent, setOtpSent] = useState(false);
     const [otp, setOtp] = useState('');
@@ -44,7 +44,7 @@ const ReRegistration = () => {
     const [alertType, setAlertType] = useState('');
     const [openSnackbar, setOpenSnackbar] = useState(false);
 
-    // Check if email was passed through navigation
+
     useEffect(() => {
         if (location.state && location.state.email) {
             setEmail(location.state.email);
@@ -52,7 +52,7 @@ const ReRegistration = () => {
         }
     }, [location]);
 
-    // Fetch nodal points
+
     useEffect(() => {
         const fetchNodalPoints = async () => {
             try {
@@ -71,7 +71,7 @@ const ReRegistration = () => {
         fetchNodalPoints();
     }, []);
 
-    // Handle OTP cooldown
+    
     useEffect(() => {
         let timer;
         if (otpCooldown > 0) {
@@ -137,7 +137,7 @@ const ReRegistration = () => {
             ...(name === "nodalPoint" && value !== "Other" ? { customNodalPoint: "" } : {}),
         }));
         
-        // Validate the field as user types
+   
         if (name !== 'nodalPoint' || value === 'Other') {
             setErrors(prev => ({
                 ...prev,
@@ -227,11 +227,11 @@ const ReRegistration = () => {
                 ...formData,
                 nodalPoint: finalNodalPoint,
                 customNodalPoint: formData.nodalPoint === 'Other' ? formData.customNodalPoint : '',
-                otpCode: otpSent ? otp : "" // Include OTP if sent
+                otpCode: otpSent ? otp : "" 
             };
 
             if (otpSent) {
-                // If OTP has been sent and entered, proceed with re-registration
+            
                 const reRegisterResponse = await fetch(`${BASE_URL}/api/Users/re-register`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -250,19 +250,19 @@ const ReRegistration = () => {
                 setAlertType('success');
                 setOpenSnackbar(true);
 
-                // Navigate to login after success
+         
                 setTimeout(() => {
                     navigate('/login');
                 }, 3000);
             } else {
-                // If OTP hasn't been sent yet, send OTP first
+              
                 const response = await fetch(`${BASE_URL}/api/Users/send-otp-re-registration`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(payload),
                 });
 
-                // Parse the response
+        
                 let responseData;
                 const contentType = response.headers.get('content-type');
                 if (contentType && contentType.includes('application/json')) {
@@ -280,7 +280,7 @@ const ReRegistration = () => {
                 if (!response.ok) {
                     let errorMessage = 'Failed to send OTP.';
                     if (typeof responseData === 'object' && responseData.errors) {
-                        // Handle validation errors
+                   
                         errorMessage = Object.values(responseData.errors)
                             .flat()
                             .join(', ');
@@ -293,7 +293,7 @@ const ReRegistration = () => {
                 }
 
                 setOtpSent(true);
-                setOtpCooldown(60); // Start cooldown for resend
+                setOtpCooldown(60); 
                 setAlertMessage('OTP sent to your email. Please enter it below to complete re-registration.');
                 setAlertType('success');
                 setOpenSnackbar(true);
@@ -349,7 +349,7 @@ const ReRegistration = () => {
 
     const handleCloseSnackbar = () => setOpenSnackbar(false);
 
-    // Email input screen
+   
     const renderEmailStep = () => (
         <form onSubmit={handleEmailSubmit} className="registration-form">
             <div className={`form-group reg-address ${errors.email ? 'error' : ''}`}>
@@ -556,7 +556,7 @@ const ReRegistration = () => {
         </form>
     );
 
-    // Success message
+
     const renderVerifiedStep = () => (
         <div className="success-message re-reg-success-message">
             <h3>Re-registration Successful!</h3>

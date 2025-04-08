@@ -20,6 +20,17 @@ const CabBookingPage = () => {
   const [showAllBookings, setShowAllBookings] = useState(false)
   const navigate = useNavigate()
 
+
+  const formatDisplayDate = (dateString) => {
+    if (!dateString) return "N/A";
+    const date = new Date(dateString);
+    return date.toLocaleDateString("en-IN", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+    });
+  };
+
   useEffect(() => {
     const dates = calculateWeekDates()
     setCurrentWeekStart(dates.Monday)
@@ -50,11 +61,11 @@ const CabBookingPage = () => {
       daysToAdd = 8 - currentDay
     }
 
-    // Calculate next Monday's date
+ 
     const nextMonday = new Date(currentDate)
     nextMonday.setDate(currentDate.getDate() + daysToAdd)
 
-    // Helper function to format date as YYYY-MM-DD
+   
     const formatDate = (date) => {
       const year = date.getFullYear()
       const month = String(date.getMonth() + 1).padStart(2, '0')
@@ -62,7 +73,7 @@ const CabBookingPage = () => {
       return `${year}-${month}-${day}`
     }
 
-    // Calculate the rest of the week's dates
+   
     const monday = new Date(nextMonday)
     const tuesday = new Date(nextMonday)
     tuesday.setDate(monday.getDate() + 1)
@@ -73,7 +84,7 @@ const CabBookingPage = () => {
     const friday = new Date(nextMonday)
     friday.setDate(monday.getDate() + 4)
 
-    // Create an object with formatted dates
+
     const dates = {
       Monday: formatDate(monday),
       Tuesday: formatDate(tuesday),
@@ -116,10 +127,10 @@ const CabBookingPage = () => {
       const bookingsWithUserDetails = await Promise.all(
         bookingData.map(async (booking) => {
           try {
-            const userResponse = await fetch(`${BASE_URL}/api/Users/${booking.userId}`)
-            if (!userResponse.ok) throw new Error("Failed to fetch user details")
-            const userData = await userResponse.json()
-
+            const userResponse = await fetch(`${BASE_URL}/api/Users/${booking.userId}`);
+            if (!userResponse.ok) throw new Error("Failed to fetch user details");
+            const userData = await userResponse.json();
+    
             const bookingWithTimestamp = {
               ...booking,
               createdAt: booking.createdAt || new Date().toISOString(),
@@ -132,11 +143,13 @@ const CabBookingPage = () => {
               WednesdaySlot: timeslotMap[booking.wednesdaySlotId] || "Leave",
               ThursdaySlot: timeslotMap[booking.thursdaySlotId] || "Leave",
               FridaySlot: timeslotMap[booking.fridaySlotId] || "Leave",
-            }
-
-            return bookingWithTimestamp
+              formattedFrom: formatDisplayDate(booking.from),
+              formattedTo: formatDisplayDate(booking.to),
+            };
+    
+            return bookingWithTimestamp;
           } catch (error) {
-            console.error(`Error fetching details for booking ${booking.id}:`, error)
+            console.error(`Error fetching details for booking ${booking.id}:`, error);
             return {
               ...booking,
               createdAt: booking.createdAt || new Date().toISOString(),
@@ -149,10 +162,12 @@ const CabBookingPage = () => {
               WednesdaySlot: timeslotMap[booking.wednesdaySlotId] || "Leave",
               ThursdaySlot: timeslotMap[booking.thursdaySlotId] || "Leave",
               FridaySlot: timeslotMap[booking.fridaySlotId] || "Leave",
-            }
+              formattedFrom: formatDisplayDate(booking.from),
+              formattedTo: formatDisplayDate(booking.to),
+            };
           }
         })
-      )
+      );
 
       setAllBookings(bookingsWithUserDetails)
       const currentWeekBookings = filterCurrentWeekBookings(bookingsWithUserDetails)
@@ -220,15 +235,21 @@ const CabBookingPage = () => {
     navigate("/")
   }
 
+  
+
   const handleExport = () => {
     if (filteredBookings.length === 0) {
-      showToast("No bookings available to export.", "warning")
-      return
+      showToast("No bookings available to export.", "warning");
+      return;
     }
-
+  
     const headers = {
       "Sr No": "Sr No",
       Name: "Name",
+      ...(showAllBookings && {
+        "Start Date": "Start Date",
+        "End Date": "End Date",
+      }),
       Address: "Address",
       "Nodal Point": "Nodal Point",
       "Mobile Number": "Mobile Number",
@@ -237,11 +258,15 @@ const CabBookingPage = () => {
       Wednesday: "Wednesday" + (!showAllBookings ? `\n(${weekDates.Wednesday})` : ""),
       Thursday: "Thursday" + (!showAllBookings ? `\n(${weekDates.Thursday})` : ""),
       Friday: "Friday" + (!showAllBookings ? `\n(${weekDates.Friday})` : ""),
-    }
-
+    };
+  
     const data = filteredBookings.map((booking, index) => ({
       "Sr No": index + 1,
       Name: booking.user,
+      ...(showAllBookings && {
+        "Start Date": booking.formattedFrom,
+        "End Date": booking.formattedTo,
+      }),
       Address: booking.address,
       "Nodal Point": booking.nodalPoint,
       "Mobile Number": booking.mobileNumber,
@@ -250,39 +275,53 @@ const CabBookingPage = () => {
       Wednesday: booking.WednesdaySlot,
       Thursday: booking.ThursdaySlot,
       Friday: booking.FridaySlot,
-    }))
-
-    const worksheet = XLSX.utils.json_to_sheet(data, { header: Object.keys(headers) })
-    XLSX.utils.sheet_add_aoa(worksheet, [Object.values(headers)], { origin: "A1" })
-
-    const columnWidths = Object.keys(headers).map((key) => {
-      const maxLength = Math.max(
-        ...data.map((row) => String(row[key]).length),
-        key.length
-      )
-      return { wch: maxLength + 2 }
-    })
-
-    worksheet["!cols"] = columnWidths
-
-    const workbook = XLSX.utils.book_new()
-    XLSX.utils.book_append_sheet(workbook, worksheet, "Bookings")
-
+    }));
+  
+    const worksheet = XLSX.utils.json_to_sheet(data, { header: Object.keys(headers) });
+    XLSX.utils.sheet_add_aoa(worksheet, [Object.values(headers)], { origin: "A1" });
+  
+    // Calculate optimal column widths
+    const columnWidths = [
+      { wch: 5 },  
+      { wch: Math.max(4, ...data.map(row => String(row.Name).length)) }, 
+      ...(showAllBookings ? [
+        { wch: 12 },
+        { wch: 12 }, 
+      ] : []),
+      { wch: Math.max(7, ...data.map(row => String(row.Address).length)) }, 
+      { wch: Math.max(11, ...data.map(row => String(row["Nodal Point"]).length)) }, 
+      { wch: Math.max(13, ...data.map(row => String(row["Mobile Number"]).length)) }, 
+      { wch: Math.max(10, ...data.map(row => String(row.Monday).length)) }, 
+      { wch: Math.max(10, ...data.map(row => String(row.Tuesday).length)) }, 
+      { wch: Math.max(12, ...data.map(row => String(row.Wednesday).length)) }, 
+      { wch: Math.max(10, ...data.map(row => String(row.Thursday).length)) }, 
+      { wch: Math.max(10, ...data.map(row => String(row.Friday).length)) }  
+    ];
+  
+    
+    worksheet["!cols"] = columnWidths;
+  
+    
+    worksheet["!views"] = [{ state: "frozen", ySplit: 1 }];
+  
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Bookings");
+  
     const filename = showAllBookings
-      ? `All_Bookings.xlsx`
-      : `Bookings_${weekDates.Monday}_to_${weekDates.Friday}.xlsx`
-
-    XLSX.writeFile(workbook, filename)
-  }
-
+      ? `All_Bookings_${new Date().toISOString().slice(0, 10)}.xlsx`
+      : `Bookings_${weekDates.Monday}_to_${weekDates.Friday}.xlsx`;
+  
+    XLSX.writeFile(workbook, filename);
+    showToast("Export successful!", "success");
+  };
 
   const toggleBookingsView = () => {
     if (showAllBookings) {
-      // Switch to Current Week Bookings
+     
       const currentWeekBookings = filterCurrentWeekBookings(allBookings);
       setFilteredBookings(currentWeekBookings);
     } else {
-      // Switch to All Bookings
+ 
       setFilteredBookings(allBookings);
     }
     setShowAllBookings(!showAllBookings);
@@ -387,49 +426,50 @@ const CabBookingPage = () => {
             {filteredBookings.length > 0 ? (
               <>
                 <table className="booking-list-table">
-                  <thead>
-                    <tr>
-                      <th>Sr No</th>
-                      <th>Name</th>
-                      <th>Address</th>
-                      <th>Nodal Point</th>
-                      <th>Mobile Number</th>
-                      <th>
-                        Monday <br />
-                        {!showAllBookings && <span className="date-text">({weekDates.Monday})</span>}
-                      </th>
-                      <th>
-                        Tuesday <br />
-                        {!showAllBookings && <span className="date-text">({weekDates.Tuesday})</span>}
-                      </th>
-                      <th>
-                        Wednesday <br />
-                        {!showAllBookings && <span className="date-text">({weekDates.Wednesday})</span>}
-                      </th>
-                      <th>
-                        Thursday <br />
-                        {!showAllBookings && <span className="date-text">({weekDates.Thursday})</span>}
-                      </th>
-                      <th>
-                        Friday <br />
-                        {!showAllBookings && <span className="date-text">({weekDates.Friday})</span>}
-                      </th>
-
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {filteredBookings.map((booking, index) => (
-                      <tr key={index}>
-                        <td>{index + 1}</td>
-                        <td>{booking.user}</td>
-                        <td>{booking.address}</td>
-                        <td>{booking.nodalPoint}</td>
-                        <td>{booking.mobileNumber}</td>
-                        <td>{booking.MondaySlot}</td>
-                        <td>{booking.TuesdaySlot}</td>
-                        <td>{booking.WednesdaySlot}</td>
-                        <td>{booking.ThursdaySlot}</td>
-                        <td>{booking.FridaySlot}</td>
+        <thead>
+          <tr>
+            <th>Sr No</th>
+            
+            <th>Name</th>
+            {showAllBookings && <th>Start Date</th>}
+            {showAllBookings && <th>End Date</th>}
+            <th>Address</th>
+            <th>Nodal Point</th>
+            <th>Mobile Number</th>
+            
+            <th>
+              Monday <br />
+              {!showAllBookings && <span className="date-text">({weekDates.Monday})</span>} 
+            </th>
+            <th>Tuesday<br />
+            {!showAllBookings && <span className="date-text">({weekDates.Tuesday})</span>} 
+            </th>
+            <th>Wednesday<br />
+            {!showAllBookings && <span className="date-text">({weekDates.Wednesday})</span>} </th>
+            <th>Thursday<br />
+            {!showAllBookings && <span className="date-text">({weekDates.Thursday})</span>} </th>
+            <th>Friday<br />
+            {!showAllBookings && <span className="date-text">({weekDates.Friday})</span>} </th>
+            
+          </tr>
+        </thead>
+        <tbody>
+          {filteredBookings.map((booking, index) => (
+            <tr key={index}>
+              <td>{index + 1}</td>
+              
+              <td>{booking.user}</td>
+              {showAllBookings && <td>{booking.formattedFrom}</td>}
+              {showAllBookings && <td>{booking.formattedTo}</td>}
+              <td>{booking.address}</td>
+              <td>{booking.nodalPoint}</td>
+              <td>{booking.mobileNumber}</td>
+              
+              <td>{booking.MondaySlot}</td>
+              <td>{booking.TuesdaySlot}</td>
+              <td>{booking.WednesdaySlot}</td>
+              <td>{booking.ThursdaySlot}</td>
+              <td>{booking.FridaySlot}</td>
                       </tr>
                     ))}
                   </tbody>

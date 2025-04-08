@@ -21,7 +21,7 @@
 
 .login-card {
   width: 100%;
-  max-width: 450px; /* Adjust this to your preferred maximum width */
+  max-width: 450px;
   padding: 30px;
   border-radius: 8px;
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
@@ -211,8 +211,6 @@
   cursor: not-allowed;
 }
 
-/* Login.css - Keep your existing styles and add the following */
-
 .login-title {
   text-align: center;
   margin-bottom: 20px;
@@ -283,7 +281,7 @@
   justify-content: center;
   align-items: center;
   flex: 1;
-  padding: 20px; /* This provides the consistent margin you want */
+  padding: 20px; 
 }
 
 .login-submit-btn {
@@ -360,7 +358,6 @@
   z-index: 9999;
 }
 
-/* Add this section to handle dark mode text visibility */
 @media (prefers-color-scheme: dark) {
   /* Only fix text colors that might be invisible in dark mode */
   .login-title {
@@ -388,13 +385,11 @@
     color: #121314 !important;
   }
   
-  /* Make sure error messages remain visible */
   .login-error-message {
     color: #ff0000 !important;
   }
 }
 
-/* Keep all your existing CSS below this line unchanged */
 .role-selector {
   margin-bottom: 20px;
 }
@@ -408,5 +403,3 @@
   font-size: 16px;
   color: #737079;
 }
-
-/* Rest of your existing CSS remains unchanged */
