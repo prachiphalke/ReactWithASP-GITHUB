@@ -213,3 +213,41 @@ img.logo {
 .nodalPoint{
   width: 560px;
 }
+
+
+
+
+/* Add this section to handle dark mode text visibility for registration */
+@media (prefers-color-scheme: dark) {
+  /* Only fix text colors that might be invisible in dark mode */
+  .registration-title {
+    color: #080808 !important;
+  }
+  
+  .form-group label {
+    color: #737079 !important;
+  }
+  
+  .form-group input,
+  .form-group select,
+  .nodalPoint {
+    color: #737079 !important;
+  }
+  
+  .form-footer-reg {
+    color: #737079 !important;
+  }
+  
+  .form-footer-reg a {
+    color: #0056b3 !important;
+  }
+  
+  .navbar-link {
+    color: #121314 !important;
+  }
+  
+  /* Make sure error messages remain visible */
+  .error-message1 {
+    color: #ff0000 !important;
+  }
+}

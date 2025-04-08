@@ -359,3 +359,54 @@
 .login-custom-snackbar {
   z-index: 9999;
 }
+
+/* Add this section to handle dark mode text visibility */
+@media (prefers-color-scheme: dark) {
+  /* Only fix text colors that might be invisible in dark mode */
+  .login-title {
+    color: #080808 !important;
+  }
+  
+  .login-field label, 
+  .login-field1 label, 
+  .login-label {
+    color: #737079 !important;
+  }
+  
+  .login-input,
+  .login-field input,
+  .login-role-dropdown {
+    color: #737079 !important;
+  }
+  
+  .login-register-link, 
+  .login-forgot-password {
+    color: #737079 !important;
+  }
+  
+  .login-link {
+    color: #121314 !important;
+  }
+  
+  /* Make sure error messages remain visible */
+  .login-error-message {
+    color: #ff0000 !important;
+  }
+}
+
+/* Keep all your existing CSS below this line unchanged */
+.role-selector {
+  margin-bottom: 20px;
+}
+
+.role-dropdown {
+  width: 445px;
+  padding: 12px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  background-color: #fff;
+  font-size: 16px;
+  color: #737079;
+}
+
+/* Rest of your existing CSS remains unchanged */
