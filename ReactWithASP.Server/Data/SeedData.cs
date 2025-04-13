@@ -11,11 +11,11 @@ namespace ReactWithASP.Server.Data
     public static class SeedData
     {
         public static async Task Initialize(IServiceProvider serviceProvider,
-    UserManager<ApplicationUser> userManager,
-    RoleManager<IdentityRole> roleManager,
-    ILogger logger)
+        UserManager<ApplicationUser> userManager,
+        RoleManager<IdentityRole> roleManager,
+        ILogger logger)
         {
-            var adminEmail = "admin@gmail.com";
+            var adminEmail = "AdminIndia@eversana.com";
             var adminPassword = "Admin@12345";
 
             try
@@ -30,7 +30,7 @@ namespace ReactWithASP.Server.Data
                     admin = new Admin
                     {
                         Email = adminEmail,
-                        PasswordHash = HashPassword(adminPassword), // Hash the password
+                        PasswordHash = HashPassword(adminPassword), 
                         IsApproved = true
                     };
 

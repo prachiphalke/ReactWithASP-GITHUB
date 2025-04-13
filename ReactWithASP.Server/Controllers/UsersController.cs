@@ -34,6 +34,7 @@ namespace ReactWithASP.Server.Controllers
         private readonly IOtpService _otpService;
         private readonly ReactWithASPDbContext _context;
         private readonly IUserService _userService;
+        private readonly ReactWithASP.Server.Services.IEmailSender _emailSender;
 
         public UsersController(
             IUserRepository userRepository,
@@ -46,7 +47,8 @@ namespace ReactWithASP.Server.Controllers
             IOtpService otpService,
             ReactWithASPDbContext context,
             ILogger<UsersController> logger,
-            IUserService userService)
+            IUserService userService,
+            ReactWithASP.Server.Services.IEmailSender emailSender)
         {
             _userRepository = userRepository;
             _getUserByIdQuery = getUserByIdQuery;
@@ -59,6 +61,7 @@ namespace ReactWithASP.Server.Controllers
             _logger = logger;
             _context = context;
             _userService = userService;
+            _emailSender = emailSender;
         }
 
         [HttpGet]
@@ -154,9 +157,11 @@ namespace ReactWithASP.Server.Controllers
                 return StatusCode(500, "Error updating profile.");
             }
 
-         
-            var emailSender = new EmailSender();
-            await emailSender.SendEmailAsync(request.Email, "Profile Updated Successfully", "Your profile has been updated successfully! Your approval is pending.");
+
+            //var emailSender = new EmailSender();
+            //await emailSender.SendEmailAsync(request.Email, "Profile Updated Successfully", "Your profile has been updated successfully! Your approval is pending.");
+
+            await _emailSender.SendEmailAsync(request.Email, "Profile Updated Successfully", "Your profile has been updated successfully! Your approval is pending.");
 
             return Ok(new { Success = true, Message = "Profile updated successfully." });
         }
@@ -380,9 +385,12 @@ namespace ReactWithASP.Server.Controllers
 
             await _context.SaveChangesAsync();
 
-       
-            var emailSender = new EmailSender();
-            await emailSender.SendEmailAsync(request.Email, "New OTP Code", $"Your new OTP is {newOtp}. It is valid for 5 minutes.");
+
+            //var emailSender = new EmailSender();
+            //await emailSender.SendEmailAsync(request.Email, "New OTP Code", $"Your new OTP is {newOtp}. It is valid for 5 minutes.");
+
+          
+            await _emailSender.SendEmailAsync(request.Email, "New OTP Code", $"Your new OTP is {newOtp}. It is valid for 5 minutes.");
 
             return Ok(new { Success = true, Message = "New OTP sent successfully." });
         }

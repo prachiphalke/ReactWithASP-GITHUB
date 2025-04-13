@@ -10,6 +10,8 @@ using System.Net.Mail;
 using System.Threading.Tasks;
 using ReactWithASP.Server.Data;
 using System.Collections.Generic;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Options;
 
 namespace ReactWithASP.Server.CQRS.Commands.UserCommands
 {
@@ -18,12 +20,14 @@ namespace ReactWithASP.Server.CQRS.Commands.UserCommands
         private readonly ReactWithASPDbContext _context;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly ILogger<RegisterUserCommand> _logger;
+        private readonly EmailSettings _emailSettings;
 
-        public RegisterUserCommand(ReactWithASPDbContext context, UserManager<ApplicationUser> userManager, ILogger<RegisterUserCommand> logger)
+        public RegisterUserCommand(ReactWithASPDbContext context, UserManager<ApplicationUser> userManager, ILogger<RegisterUserCommand> logger, IOptions<EmailSettings> emailSettings)
         {
             _context = context;
             _userManager = userManager;
             _logger = logger;
+            _emailSettings = emailSettings.Value;
         }
 
         public async Task<(bool Success, string Message)> ExecuteAsync(UserRegistrationDTO model)
@@ -61,26 +65,26 @@ namespace ReactWithASP.Server.CQRS.Commands.UserCommands
 
             try
             {
-                var smtpClient = new SmtpClient("smtp.office365.com")
+                var smtpClient = new SmtpClient(_emailSettings.SmtpServer)
                 {
-                    Port = 587,
-                    Credentials = new NetworkCredential("srv_bizmoveeversana@eversana.com", "^iUwT4NC1bgGt0b2rKZA"),
+                    Port = _emailSettings.SmtpPort,
+                    Credentials = new NetworkCredential(_emailSettings.SenderEmail, _emailSettings.SenderPassword),
                     EnableSsl = true
                 };
 
                 var mailMessage = new MailMessage
                 {
-                    From = new MailAddress("srv_bizmoveeversana@eversana.com"),
+                    From = new MailAddress(_emailSettings.SenderEmail),
                     Subject = "Your BizMove OTP for Secure Access",
                     Body = $@"
-        <html>
-        <body>
-            <p>Dear User,</p>
-            <p>Your One-Time Password (OTP) for BizMove Registration is <b>{otpCode}</b>. This code is valid for 5 minutes.</p>
-            <p><b>For security reasons, please do not share this code with anyone.</b></p>
-            <p>Safe & Convenient Rides,<br><b>BizMove Team</b></p>
-        </body>
-        </html>",
+                            <html>
+                            <body>
+                                <p>Dear User,</p>
+                                <p>Your One-Time Password (OTP) for BizMove Registration is <b>{otpCode}</b>. This code is valid for 5 minutes.</p>
+                                <p><b>For security reasons, please do not share this code with anyone.</b></p>
+                                <p>Safe & Convenient Rides,<br><b>BizMove Team</b></p>
+                            </body>
+                            </html>",
                     IsBodyHtml = true
                 };
                 mailMessage.To.Add(model.Email);
