@@ -97,7 +97,7 @@ const Login = () => {
 
         if (data.userId && data.userName) {
           localStorage.setItem('userId', data.userId);
-          localStorage.setItem('isAdmin', data.isAdmin);
+          localStorage.setItem('isAdmin', data.isAdmin.toString()); 
           localStorage.setItem('username', data.userName);
           localStorage.setItem('email', email);
 

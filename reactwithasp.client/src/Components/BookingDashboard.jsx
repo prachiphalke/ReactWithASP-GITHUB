@@ -10,7 +10,7 @@ const BASE_URL = import.meta.env.VITE_REACT_APP_BASE_URL;
 
 const calculateWeekDates = () => {
   const currentDate = new Date();
-  const currentDay = currentDate.getDay(); 
+  const currentDay = currentDate.getDay();
 
   const daysToNextMonday = currentDay === 0 ? 1 : 8 - currentDay;
   const nextMonday = new Date(currentDate);
@@ -40,15 +40,15 @@ const calculateWeekDates = () => {
 const getCurrentWeekRange = () => {
   const currentDate = new Date();
   const currentDay = currentDate.getDay();
-  
-  
+
+
   const monday = new Date(currentDate);
   monday.setDate(currentDate.getDate() - (currentDay === 0 ? 6 : currentDay - 1));
-  
+
 
   const friday = new Date(monday);
   friday.setDate(monday.getDate() + 4);
-  
+
   return {
     from: monday.toISOString().split('T')[0],
     to: friday.toISOString().split('T')[0]
@@ -78,7 +78,22 @@ const BookingDashboard = () => {
     setWeekDates(dates);
   }, []);
 
+
+
   useEffect(() => {
+    const userId = localStorage.getItem('userId') || sessionStorage.getItem('userId');
+    const isAdmin = localStorage.getItem('isAdmin') === 'true';
+
+    if (!userId) {
+      navigate('/login');
+      return;
+    }
+
+    if (isAdmin) {
+      navigate('/AdminDashboard');
+      return;
+    }
+
     fetchTimeSlots();
     calculateFutureWeekDates();
     fetchUserName();
@@ -87,20 +102,20 @@ const BookingDashboard = () => {
     const deadlineInterval = setInterval(checkBookingDeadline, 60000);
 
     return () => clearInterval(deadlineInterval);
-  }, []);
+  }, [navigate]);
 
   const checkBookingDeadline = () => {
     const now = new Date();
-    const currentDay = now.getDay(); 
+    const currentDay = now.getDay();
     const currentHour = now.getHours();
     const currentMinutes = now.getMinutes();
-    
+
 
     if (currentDay === 6 || currentDay === 0) {
       setIsBookingClosed(true);
       return;
     }
-    
+
     if (currentDay === 5 && currentHour >= 19) {
       setIsBookingClosed(true);
       return;
@@ -108,7 +123,7 @@ const BookingDashboard = () => {
 
     setIsBookingClosed(false);
   };
-  
+
 
   const fetchUserBookingData = async () => {
     try {
@@ -118,34 +133,34 @@ const BookingDashboard = () => {
         clearBookingData();
         return;
       }
-  
-   
+
+
       const nextWeekDates = calculateWeekDates();
       console.log('Looking for bookings matching:', nextWeekDates);
-  
+
 
       const response = await fetch(`${BASE_URL}/api/Booking`);
-      
+
       if (!response.ok) {
         throw new Error(`Failed to fetch bookings. Status: ${response.status}`);
       }
-  
+
       const allBookings = await response.json();
       console.log('All bookings from API:', allBookings);
-  
 
-      const userBookings = Array.isArray(allBookings) 
+
+      const userBookings = Array.isArray(allBookings)
         ? allBookings.filter(b => b.userId === userId)
         : [];
-      
+
       console.log('User bookings:', userBookings);
-  
-      
+
+
       const nextWeekBooking = userBookings.find(booking => {
-        return booking.from === nextWeekDates.Monday && 
-               booking.to === nextWeekDates.Friday;
+        return booking.from === nextWeekDates.Monday &&
+          booking.to === nextWeekDates.Friday;
       });
-  
+
       if (nextWeekBooking) {
         console.log('Found matching booking:', nextWeekBooking);
         processBooking(nextWeekBooking);
@@ -159,14 +174,14 @@ const BookingDashboard = () => {
       clearBookingData();
     }
   };
-  
+
   const processBooking = (booking) => {
     setConfirmedBooking(booking);
     setIsBookingActive(true);
     setBookingStatus('Booked');
     localStorage.setItem('bookingData', JSON.stringify(booking));
-  
-   
+
+
     const bookingFromDate = new Date(booking.from);
     setWeekDates({
       Monday: booking.from,
@@ -181,7 +196,7 @@ const BookingDashboard = () => {
     localStorage.removeItem('bookingData');
     setConfirmedBooking(null);
     setIsBookingActive(false);
-    setBookingStatus('Not Booked'); 
+    setBookingStatus('Not Booked');
   };
 
   const getMonthName = (date) => {
@@ -368,7 +383,7 @@ const BookingDashboard = () => {
       setSelectedSlots({});
       setShowConfirmation(false);
       setIsBookingActive(true);
-      setBookingStatus('Booked'); 
+      setBookingStatus('Booked');
 
       await fetchUserBookingData();
     } catch (error) {
@@ -414,7 +429,7 @@ const BookingDashboard = () => {
       setConfirmedBooking(null);
       setShowDeleteConfirmation(false);
       setIsBookingActive(false);
-      setBookingStatus('Not Booked'); 
+      setBookingStatus('Not Booked');
     } catch (error) {
       console.error('Error deleting booking:', error);
       toast.error(error.message || 'Failed to delete booking. Please try again.');
@@ -426,7 +441,7 @@ const BookingDashboard = () => {
   const handleModify = () => {
     if (!confirmedBooking) return;
 
-   
+
     setSelectedSlots({
       MONDAY: confirmedBooking.mondaySlotId,
       TUESDAY: confirmedBooking.tuesdaySlotId,
@@ -435,7 +450,7 @@ const BookingDashboard = () => {
       FRIDAY: confirmedBooking.fridaySlotId,
     });
 
- 
+
     setIsBookingActive(false);
   };
 
@@ -485,41 +500,41 @@ const BookingDashboard = () => {
       <div className="booking-container">
         <h1>Book Your Cab for Next Week</h1>
         {isBookingClosed && !isBookingActive && (
-        <div className="booking-closed-message">
+          <div className="booking-closed-message">
             <p className="text-red-500 font-bold text-center my-4">
-                Booking for next week is now closed. Bookings reopen after the weekend.
+              Booking for next week is now closed. Bookings reopen after the weekend.
             </p>
-        </div>
-    )}
-        
+          </div>
+        )}
+
         {/* Booking Status Indicator */}
         <div className="booking-status">
           <strong>Status:</strong> {bookingStatus}
         </div>
         {isBookingActive && bookingStatus === 'Booked' && (
-        <div className="booking-details-icon">
-                <i
-                    className="info-icon"
-                    // In the info-icon click handler:
-onClick={() => {
-  if (confirmedBooking) {
-    navigate('/booking-details', { 
-      state: { 
-        booking: confirmedBooking, 
-        weekDates: weekDates,
-        timeSlots: timeSlots
-      } 
-    });
-  } else {
-    toast.error('No booking data available');
-  }
-}}
-                >
-                    <FaInfoCircle />
-                </i>
-            </div>
-            )}
-        
+          <div className="booking-details-icon">
+            <i
+              className="info-icon"
+              // In the info-icon click handler:
+              onClick={() => {
+                if (confirmedBooking) {
+                  navigate('/booking-details', {
+                    state: {
+                      booking: confirmedBooking,
+                      weekDates: weekDates,
+                      timeSlots: timeSlots
+                    }
+                  });
+                } else {
+                  toast.error('No booking data available');
+                }
+              }}
+            >
+              <FaInfoCircle />
+            </i>
+          </div>
+        )}
+
 
         <div className="week-view">
           {days.map((day, index) => {
@@ -574,7 +589,7 @@ onClick={() => {
         >
           {loading ? 'SUBMITTING...' : isBookingClosed ? 'BOOKING CLOSED' : isBookingActive ? 'Modify Booking' : 'Book Now'}
         </button>
-        
+
       </div>
 
       {/* Confirmation Popup */}
@@ -611,7 +626,7 @@ onClick={() => {
         </div>
       )}
 
-    
+
 
       {/* Delete Confirmation Dialog */}
       {showDeleteConfirmation && (
@@ -627,14 +642,14 @@ onClick={() => {
         </div>
       )}
 
-<div className="criteria-container">
+      <div className="criteria-container">
         <h2 className="criteria-header">Important Booking Criteria</h2>
         <div className="criteria-list">
           <div className="criteria-item flex items-start p-4 bg-gray-50 rounded-lg border border-gray-200 hover:shadow-md transition-all">
             <div className="criteria-icon bg-green-100 text-green-600 rounded-full w-6 h-6 flex items-center justify-center mr-3 flex-shrink-0">
-            <div class="checkmark-glow">
-  <span>✓</span>
-</div>
+              <div class="checkmark-glow">
+                <span>✓</span>
+              </div>
             </div>
             <div>
               <p><strong className="text-blue-100">Weekdays Only</strong>
@@ -645,10 +660,10 @@ onClick={() => {
 
           <div className="criteria-item flex items-start p-4 bg-gray-50 rounded-lg border border-gray-200 hover:shadow-md transition-all">
             <div className="criteria-icon bg-red-100 text-red-600 rounded-full w-6 h-6 flex items-center justify-center mr-3 flex-shrink-0">
-            <div class="checkmark-glow">
-  <span>🚫</span>
-</div>
-             
+              <div class="checkmark-glow">
+                <span>🚫</span>
+              </div>
+
             </div>
             <div>
               <p><strong className="text-blue-200">No Weekends</strong><br /> Saturday and Sunday are blocked for booking.</p>
@@ -657,10 +672,10 @@ onClick={() => {
 
           <div className="criteria-item flex items-start p-4 bg-gray-50 rounded-lg border border-gray-200 hover:shadow-md transition-all">
             <div className="criteria-icon bg-yellow-100 text-yellow-600 rounded-full w-6 h-6 flex items-center justify-center mr-3 flex-shrink-0">
-            <div class="checkmark-glow">
-  <span>⏳</span>
-</div>
-           
+              <div class="checkmark-glow">
+                <span>⏳</span>
+              </div>
+
             </div>
             <div>
               <p><strong className="text-blue-300">Deadline</strong><br /> Booking will close at 7 PM on Friday.</p>
@@ -669,10 +684,10 @@ onClick={() => {
 
           <div className="criteria-item flex items-start p-4 bg-gray-50 rounded-lg border border-gray-200 hover:shadow-md transition-all">
             <div className="criteria-icon bg-red-100 text-red-600 rounded-full w-6 h-6 flex items-center justify-center mr-3 flex-shrink-0">
-            <div class="checkmark-glow">
-  <span>🛑</span>
-</div>
-              
+              <div class="checkmark-glow">
+                <span>🛑</span>
+              </div>
+
             </div>
             <div>
               <p><strong className="text-blue-400">No Past Dates</strong><br /> Previous dates are not available for selection.</p>
@@ -680,7 +695,7 @@ onClick={() => {
           </div>
         </div>
       </div>
-      </div>
+    </div>
   );
 };
 
