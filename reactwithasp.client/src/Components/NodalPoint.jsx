@@ -16,9 +16,6 @@ const NodalPoint = () => {
     const [searchTerm, setSearchTerm] = useState('');
     const [isSearching, setIsSearching] = useState(false);
     
-
-
-
     useEffect(() => {
         const fetchNodalPoints = async () => {
             setLoading(true);
@@ -53,12 +50,9 @@ const NodalPoint = () => {
         }
     }, [searchTerm, nodalPoints]);
 
-   
-   
     const handleAddNodalPoint = async () => {
         const trimmedInput = newNodalPoint.trim();
         
-       
         const validCharsRegex = /^[A-Za-z\s,\.0-9]+$/;
 
         if (!trimmedInput) {
@@ -103,7 +97,6 @@ const NodalPoint = () => {
         }
     };
     
-
     const openModal = (nodalPointId) => {
         setNodalPointToDelete(nodalPointId);
         setIsModalOpen(true);
@@ -168,10 +161,8 @@ const NodalPoint = () => {
                         <input
                             type="text"
                             placeholder="Search nodal points..."
-                            
                             value={searchTerm}
                             onChange={handleSearchChange}
-                            
                             className="search-input"
                         />
                         {searchTerm && (
@@ -188,33 +179,34 @@ const NodalPoint = () => {
                         className="nodal-point-input"
                     />
                     <button onClick={handleAddNodalPoint} className="btn-add-nodal">
-                        
                         +
                     </button>
                 </div>
 
                 <div className="nodal-point-list">
-    <h3 className="nodal-tag">Existing Nodal Points</h3>
-    
-    {loading ? (
-        <p>Loading...</p>
-    ) : (
-        <ul className="nodal-list" style={{ minHeight: '300px' }}> {/* Fixed height */}
-            {!isSearching && filteredNodalPoints.length > 0 ? (
-                filteredNodalPoints.map((point, index) => (
-                    <li key={`${point.id}-${index}`} className="nodal-list-item">
-                        <span className="nodal-name">{point.locationName}</span>
-                        <button onClick={() => openModal(point.id)} className="nodal-delete-btn">×</button>
-                    </li>
-                ))
-            ) : (
-                <li className="nodal-empty">
-                    {searchTerm ? 'No matching nodal points found' : 'No nodal points have been added yet.'}
-                </li>
-            )}
-        </ul>
-    )}
-</div>
+                    <h3 className="nodal-tag">Existing Nodal Points</h3>
+                    
+                    {loading ? (
+                        <p>Loading...</p>
+                    ) : (
+                        <ul className="nodal-list" style={{ minHeight: '300px' }}>
+                            {!isSearching && filteredNodalPoints.length > 0 ? (
+                                filteredNodalPoints.map((point, index) => (
+                                    <li key={`${point.id}-${index}`} className="nodal-list-item">
+                                        <span className="nodal-name">{point.locationName}</span>
+                                        <button onClick={() => openModal(point.id)} className="nodal-delete-btn">
+                                            Delete
+                                        </button>
+                                    </li>
+                                ))
+                            ) : (
+                                <li className="nodal-empty">
+                                    {searchTerm ? 'No matching nodal points found' : 'No nodal points have been added yet.'}
+                                </li>
+                            )}
+                        </ul>
+                    )}
+                </div>
             </div>
 
             {isModalOpen && (
@@ -223,7 +215,7 @@ const NodalPoint = () => {
                         <h4>Are you sure you want to delete this nodal point?</h4>
                         <div className="modal-actions">
                             <button className="btn-cancel" onClick={closeModal}>Cancel</button>
-                            <button className="btn-delete" onClick={handleDeleteNodalPoint}>Delete</button>
+                            <button className="btn-delete" onClick={handleDeleteNodalPoint}>delete</button>
                         </div>
                     </div>
                 </div>
