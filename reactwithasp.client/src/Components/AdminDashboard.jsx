@@ -41,9 +41,9 @@ const AdminDashboard = () => {
     const isAdmin = localStorage.getItem('isAdmin');
     if (!isAdmin) {
       navigate('/login');
-    } else {
-      fetchAllUsers();
+      return;
     }
+      fetchAllUsers();
   }, [navigate]);
 
   const fetchAllUsers = async () => {

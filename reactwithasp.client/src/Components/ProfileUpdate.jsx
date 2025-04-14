@@ -23,8 +23,17 @@ const EditProfile = () => {
   const userId = sessionStorage.getItem("userId") || localStorage.getItem("userId");
 
   useEffect(() => {
+    const userId = sessionStorage.getItem("userId") || localStorage.getItem("userId");
+    const isAdmin = localStorage.getItem('isAdmin') === 'true';
+
     if (!userId) {
       setMessage("User not logged in.");
+      navigate('/login');
+      return;
+    }
+
+    if (isAdmin) {
+      navigate('/AdminDashboard');
       return;
     }
 
@@ -47,7 +56,7 @@ const EditProfile = () => {
     };
 
     fetchUserData();
-  }, [userId]);
+  }, [userId, navigate]);
 
   useEffect(() => {
     const fetchNodalPoints = async () => {
@@ -110,8 +119,8 @@ const EditProfile = () => {
         </div>
       </div>
 
-    {/* rest components */}
-    <div className="profile-card">
+      {/* rest components */}
+      <div className="profile-card">
         <div className="profile-header">
           <MdAccountCircle className="profile-icon" />
           <h2>Edit Profile</h2>
@@ -128,50 +137,50 @@ const EditProfile = () => {
         <form onSubmit={handleSubmit} className="profile-form">
           <div className="form-group">
             <label htmlFor="name">Full Name</label>
-            <input 
-              type="text" 
-              id="name" 
-              name="name" 
-              value={userData.name || ""} 
-              onChange={handleChange} 
-              required 
-              disabled={loading} 
+            <input
+              type="text"
+              id="name"
+              name="name"
+              value={userData.name || ""}
+              onChange={handleChange}
+              required
+              disabled={loading}
               placeholder="Enter your full name"
             />
           </div>
           <div className="form-group">
             <label htmlFor="mobileNumber">Mobile Number</label>
-            <input 
-              type="tel" 
-              id="mobileNumber" 
-              name="mobileNumber" 
-              value={userData.mobileNumber || ""} 
-              onChange={handleChange} 
-              required 
-              disabled={loading} 
+            <input
+              type="tel"
+              id="mobileNumber"
+              name="mobileNumber"
+              value={userData.mobileNumber || ""}
+              onChange={handleChange}
+              required
+              disabled={loading}
               placeholder="Enter your mobile number"
             />
           </div>
           <div className="form-group">
             <label htmlFor="address">Address</label>
-            <textarea 
-              id="address" 
-              name="address" 
-              value={userData.address || ""} 
-              onChange={handleChange} 
-              required 
-              disabled={loading} 
+            <textarea
+              id="address"
+              name="address"
+              value={userData.address || ""}
+              onChange={handleChange}
+              required
+              disabled={loading}
               placeholder="Enter your address"
             />
           </div>
           <div className="form-group1">
             <label htmlFor="nodalPoint">Nodal Point</label>
-            <select 
-              id="nodalPoint" 
-              name="nodalPoint" 
-              value={userData.nodalPoint || ""} 
-              onChange={handleChange} 
-              required 
+            <select
+              id="nodalPoint"
+              name="nodalPoint"
+              value={userData.nodalPoint || ""}
+              onChange={handleChange}
+              required
               disabled={loading}
             >
               <option value="" disabled>Select your primary service location</option>
