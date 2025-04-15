@@ -57,9 +57,10 @@
   font-weight: 600;
   color: #737079;
   display: block;
-  margin-bottom: 5px;
-  margin-left: -380px;
-  margin-top: 20px;
+  margin-bottom: 0px;
+  margin-top: 0px;
+  float: left;
+  margin-left: 5px;
 }
 
 .login-field1 label {
