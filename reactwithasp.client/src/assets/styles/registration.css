@@ -107,7 +107,9 @@ img.logo {
 }
 
 .form-submit-button-reg:hover {
-  background-color: #003d82;
+  background-color: #8e8e8f;
+  border: 0px;
+  transition: 0.3s;
 }
 
 .form-footer-reg {
