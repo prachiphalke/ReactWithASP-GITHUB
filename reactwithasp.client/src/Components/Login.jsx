@@ -157,6 +157,20 @@ const Login = () => {
     setOpenSnackbar(false);
   };
 
+  // Get the alert style based on type
+  const getAlertStyle = (type) => {
+    switch(type) {
+      case 'success':
+        return { bgcolor: '#4caf50', color: '#fff' };
+      case 'error':
+        return { bgcolor: '#d32f2f', color: '#fff' };  // Changed from light pink to dark red
+      case 'info':
+        return { bgcolor: '#2196f3', color: '#fff' };
+      default:
+        return { bgcolor: '#f5f5f5', color: '#333' };
+    }
+  };
+
   return (
     <div className='app-container'>
       <div className="user-dashboard-header">
@@ -224,9 +238,6 @@ const Login = () => {
             </button>
           </form>
 
-        
-
-
           {isRejected && (
             <div className="login-rejected-section">
               <p className="login-rejected-message">Your registration was rejected by the admin.</p>
@@ -251,7 +262,7 @@ const Login = () => {
           <Alert 
             onClose={handleCloseSnackbar} 
             severity={alertType} 
-            sx={{ width: '500px', bgcolor: alertType === 'success' ? '#4caf50' : '' , color: '#fff' }}
+            sx={getAlertStyle(alertType)}
           >
             <AlertTitle>
               {alertType === 'success' ? 'Success' : alertType === 'info' ? 'Info' : 'Error'}
