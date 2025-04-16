@@ -133,12 +133,19 @@ img.logo {
 }
 
 .reg-otp-buttons {
-  display: flex;
+  display: flex
+;
   gap: 10px;
+  float: right;
+  width: 600px;
+  margin-left: -42px;
 }
 
 .reg-verify-otp-button {
   flex: 1;
+  margin-left: 300px;
+  color: white;
+  background: green;
 }
 
 .reg-resend-otp-button {
@@ -253,3 +260,4 @@ img.logo {
     color: #ff0000 !important;
   }
 }
+

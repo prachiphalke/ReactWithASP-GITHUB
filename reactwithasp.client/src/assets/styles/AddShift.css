@@ -85,6 +85,7 @@
     font-weight: 600;
     color: #1a1a1a;
     margin: 0;
+    margin-left: 5px;
 }
 
 .scheduler-label {
@@ -103,6 +104,8 @@
     margin-top: 0;
     margin-bottom: 24px;
     text-align: left;
+    margin-left: 5px;
+
 }
 
 .time-slots-container {
@@ -120,13 +123,15 @@
     width: 500px;
 }
 
+
 .available-slots-section {
     height: 350px;
     display: flex;
     flex-direction: column;
+    
 }
 
-.add-slot-section h2, .available-slots-section h2 {
+.add-slot-section h2{
     font-size: 16px;
     font-weight: 500;
     color: #333;
@@ -134,7 +139,15 @@
     margin-bottom: 20px;
     display: flex;
     align-items: center;
+    margin-left: 22px;
 }
+.available-slots-section h2{font-size: 16px;
+    font-weight: 500;
+    color: #333;
+    margin-top: 0;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;}
 
 .plus-icon {
     margin-right: 6px;
@@ -150,6 +163,7 @@
     display: flex;
     gap: 16px;
     margin-bottom: 20px;
+    margin-left: 22px;
 }
 
 .form-group {
@@ -293,6 +307,7 @@ select.time-select option {
     font-weight: 500;
     cursor: pointer;
     transition: background-color 0.2s;
+    margin-right: 24px;
 }
 
 .add-slot-button:hover {
@@ -334,7 +349,7 @@ select.time-select option {
 }
 
 .delete-slot-button {
-    background-color: #f44336;
+    background-color: #0f0f10;
     color: white;
     border: none;
     border-radius: 4px;
@@ -347,10 +362,11 @@ select.time-select option {
     display: flex;
     align-items: center;
     justify-content: center;
+    margin-right: 15px;
 }
 
 .delete-slot-button:hover {
-    background-color: #ffcdd2;
+    background-color: grey;
 }
 
 

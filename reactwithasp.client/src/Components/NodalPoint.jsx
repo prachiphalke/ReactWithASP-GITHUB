@@ -179,7 +179,7 @@ const NodalPoint = () => {
                         className="nodal-point-input"
                     />
                     <button onClick={handleAddNodalPoint} className="btn-add-nodal">
-                        +
+                        Add
                     </button>
                 </div>
 
