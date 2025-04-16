@@ -293,7 +293,7 @@ const ReRegistration = () => {
                 }
 
                 setOtpSent(true);
-                setOtpCooldown(60); 
+                setOtpCooldown(300); 
                 setAlertMessage('OTP sent to your email. Please enter it below to complete re-registration.');
                 setAlertType('success');
                 setOpenSnackbar(true);
@@ -333,7 +333,7 @@ const ReRegistration = () => {
                 throw new Error(errorMessage);
             }
 
-            setOtpCooldown(60);
+            setOtpCooldown(300);
             setAlertMessage('OTP resent to your email.');
             setAlertType('success');
             setOpenSnackbar(true);
@@ -575,35 +575,38 @@ const ReRegistration = () => {
                     <Link to="/contact" className="navbar-link">Contact</Link>
                 </div>
             </div>
-
+    
             <div className="registration-container">
+                {/* Snackbar positioned above the form */}
+                <Snackbar
+                    open={openSnackbar}
+                    autoHideDuration={6000}
+                    onClose={handleCloseSnackbar}
+                    anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
+                    className="snackbar-top"
+                >
+                    <Alert
+                        onClose={handleCloseSnackbar}
+                        severity={alertType}
+                        sx={{ width: '100%' }}
+                    >
+                        <AlertTitle>{alertType === 'error' ? 'Error' : 'Success'}</AlertTitle>
+                        {alertMessage}
+                    </Alert>
+                </Snackbar>
+    
                 <div className="registration-box">
                     <h2 className="registration-title">Re-Register Your Account</h2>
-
+    
                     {step === 'email' && renderEmailStep()}
                     {step === 'details' && renderDetailsStep()}
                     {step === 'verified' && renderVerifiedStep()}
-
+    
                     <p className="form-footer-reg">
                         Back to <Link to="/login">Login</Link>
                     </p>
                 </div>
             </div>
-
-            <Snackbar
-                open={openSnackbar}
-                autoHideDuration={6000}
-                onClose={handleCloseSnackbar}
-            >
-                <Alert
-                    onClose={handleCloseSnackbar}
-                    severity={alertType}
-                    sx={{ width: '100%' }}
-                >
-                    <AlertTitle>{alertType === 'error' ? 'Error' : 'Success'}</AlertTitle>
-                    {alertMessage}
-                </Alert>
-            </Snackbar>
         </div>
     );
 };

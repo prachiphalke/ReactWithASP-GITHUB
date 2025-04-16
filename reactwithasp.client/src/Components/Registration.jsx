@@ -7,6 +7,7 @@ import BizMoveLogo from "../assets/images/BizMoveLogo.png";
 const BASE_URL = import.meta.env.VITE_REACT_APP_BASE_URL;
 
 const Registration = () => {
+  // All your existing state and functions remain the same
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
     name: '',
@@ -127,7 +128,6 @@ const Registration = () => {
       ...(name === "nodalPoint" && value !== "Other" ? { customNodalPoint: "" } : {}),
     }));
     
-  
     if (name !== 'nodalPoint' || value === 'Other') {
       setErrors(prev => ({
         ...prev,
@@ -185,7 +185,7 @@ const Registration = () => {
         setAlertType('success');
         setOpenSnackbar(true);
         setResendDisabled(true);
-        setResendCountdown(60);
+        setResendCountdown(300);
       } else {
         setAlertMessage(data.message || data.error || 'Registration failed.');
         setAlertType('error');
@@ -256,7 +256,7 @@ const Registration = () => {
         setAlertType('success');
         setOpenSnackbar(true);
         setResendDisabled(true);
-        setResendCountdown(60);
+        setResendCountdown(300);
       } else {
         setAlertMessage(data.message || 'Failed to resend OTP.');
         setAlertType('error');
@@ -283,6 +283,30 @@ const Registration = () => {
           <Link to="/contact" className="navbar-link">Contact</Link>
         </div>
       </div>
+
+      {/* Moved Snackbar here, above the registration form */}
+      <Snackbar
+        open={openSnackbar}
+        autoHideDuration={6000}
+        onClose={handleCloseSnackbar}
+        anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
+        sx={{ 
+          top: '80px', // Position below the header
+          width: '100%',
+          maxWidth: '600px',
+          left: '50%',
+          transform: 'translateX(-50%)'
+        }}
+      >
+        <Alert
+          onClose={handleCloseSnackbar}
+          severity={alertType}
+          sx={{ width: '100%' }}
+        >
+          <AlertTitle>{alertType === 'error' ? 'Error' : 'Success'}</AlertTitle>
+          {alertMessage}
+        </Alert>
+      </Snackbar>
 
       <div className="registration-container">
         <div className="registration-box">
@@ -473,21 +497,6 @@ const Registration = () => {
           </p>
         </div>
       </div>
-
-      <Snackbar
-        open={openSnackbar}
-        autoHideDuration={6000}
-        onClose={handleCloseSnackbar}
-      >
-        <Alert
-          onClose={handleCloseSnackbar}
-          severity={alertType}
-          sx={{ width: '100%' }}
-        >
-          <AlertTitle>{alertType === 'error' ? 'Error' : 'Success'}</AlertTitle>
-          {alertMessage}
-        </Alert>
-      </Snackbar>
     </div>
   );
 };
