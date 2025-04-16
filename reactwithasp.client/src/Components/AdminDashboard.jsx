@@ -380,26 +380,28 @@ const AdminDashboard = () => {
           </div>
           
       
-            <form onSubmit={handleSearch} className="search-form">
-              <div className="search-icon">🔍︎</div>
-              <input
-                type="text"
-                placeholder="Search by Name, Mobile, Email"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="search-input"
-              />
-              {searchTerm && (
-                <button 
-                  type="button" 
-                  onClick={handleResetSearch}
-                  className="clear-search-btn"
-                  aria-label="Clear search"
-                >
-                  ×
-                </button>
-              )}
-            </form>
+          <form onSubmit={handleSearch} className="search-form">
+  <div className="search-icon">🔍︎</div>
+  <div className="search-input-container">
+    <input
+      type="text"
+      placeholder="Search by Name, Mobile, Email"
+      value={searchTerm}
+      onChange={(e) => setSearchTerm(e.target.value)}
+      className="search-input"
+    />
+    {searchTerm && (
+      <button 
+        type="button" 
+        onClick={handleResetSearch}
+        className="clear-search-btn"
+        aria-label="Clear search"
+      >
+        ×
+      </button>
+    )}
+  </div>
+</form>
          
         </div>
 
