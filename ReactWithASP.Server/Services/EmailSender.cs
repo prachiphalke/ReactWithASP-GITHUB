@@ -31,11 +31,17 @@ namespace ReactWithASP.Server.Services
             message.Body = bodyBuilder.ToMessageBody();
 
 
-            using (var client = new SmtpClient()) 
-        {
-            await client.ConnectAsync(_smtpServer, _smtpPort, SecureSocketOptions.StartTls);
-            await client.AuthenticateAsync(_senderEmail, _senderPassword);
+            using (var client = new SmtpClient())
+            {
+                await client.ConnectAsync(_smtpServer, _smtpPort, SecureSocketOptions.StartTls);
+                await client.AuthenticateAsync(_senderEmail, _senderPassword);
+
+                // This line was missing - actually send the email
+                await client.SendAsync(message);
+
+                await client.DisconnectAsync(true);
+            }
         }
     }
 }
-}
+
