@@ -5,8 +5,7 @@ using System.Collections.Generic;
 using Microsoft.EntityFrameworkCore;
 using ReactWithASP.Server.Models;
 using ReactWithASP.Server.Data;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.Options;
+
 
 namespace ReactWithASP.Server.Services
 {
@@ -16,17 +15,15 @@ namespace ReactWithASP.Server.Services
         private readonly ReactWithASPDbContext _context;
         private const int OtpExpiryMinutes = 5;
         private readonly IEmailSender _emailSender;
-        private readonly EmailSettings _emailSettings;
 
-        public OtpService(ReactWithASPDbContext context, IEmailSender emailSender, IOptions<EmailSettings> emailSettings)
+        public OtpService(ReactWithASPDbContext context, IEmailSender emailSender)
         {
             _context = context ?? throw new ArgumentNullException(nameof(context));
             _emailSender = emailSender;
-            _emailSettings = emailSettings.Value;
            
         }
 
-        public async Task<int> GenerateAndSendOtp(string email) 
+        public async Task<int> GenerateAndSendOtp(string email)  // ✅ Change int to Task<int>
         {
             var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == email);
             if (user == null)
@@ -88,16 +85,16 @@ namespace ReactWithASP.Server.Services
             try
             {
                 using var mail = new MailMessage();
-                mail.From = new MailAddress(_emailSettings.SenderEmail);
+                mail.From = new MailAddress("srv_bizmoveeversana@eversana.com");
                 mail.To.Add(to);
                 mail.Subject = "Your BizMove OTP for Secure Access";
                 mail.Body = $"Your OTP Code is {otp}. It is valid for {OtpExpiryMinutes} minutes.";
                 mail.IsBodyHtml = true;
 
-                using var smtp = new SmtpClient(_emailSettings.SmtpServer)
+                using var smtp = new SmtpClient("smtp.office365.com")
                 {
-                    Port = _emailSettings.SmtpPort,
-                    Credentials = new System.Net.NetworkCredential(_emailSettings.SenderEmail, _emailSettings.SenderPassword),
+                    Port = 587,
+                    Credentials = new System.Net.NetworkCredential("srv_bizmoveeversana@eversana.com", "M%$@NVw0L94A870MgNpZ"),
                     EnableSsl = true
                 };
 

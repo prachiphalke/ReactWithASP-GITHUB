@@ -7,9 +7,6 @@ using System.Threading.Tasks;
 using ReactWithASP.Server.DTO;
 using Microsoft.EntityFrameworkCore;
 using ReactWithASP.Server.Data;
-
-
-
 namespace ReactWithASP.Server.CQRS.Commands.Login.Admin
 {
     public class LoginCommand : IRequest<LoginResponse>
@@ -17,27 +14,23 @@ namespace ReactWithASP.Server.CQRS.Commands.Login.Admin
         public string Email { get; set; }
         public string Password { get; set; }
         public string Role { get; set; }
-
         public LoginCommand(string email, string password, string role)
         {
             Email = email;
             Password = password;
             Role = role;
         }
-
         public class Handler : IRequestHandler<LoginCommand, LoginResponse>
         {
             private readonly UserManager<ApplicationUser> _userManager;
             private readonly SignInManager<ApplicationUser> _signInManager;
             private readonly ReactWithASPDbContext _dbContext;
-
             public Handler(UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager, ReactWithASPDbContext dbContext)
             {
                 _userManager = userManager;
                 _signInManager = signInManager;
                 _dbContext = dbContext;
             }
-
             public async Task<LoginResponse> Handle(LoginCommand request, CancellationToken cancellationToken)
             {
                 // Check if the role is "Admin"
@@ -48,18 +41,18 @@ namespace ReactWithASP.Server.CQRS.Commands.Login.Admin
                     if (admin == null)
                     {
                         Console.WriteLine("Admin not found.");
-                        return null; 
+                        return null;
                     }
 
                     // Verify the password
-                    var passwordHasher = new PasswordHasher<ReactWithASP.Server.Models.Admin>();
+                    var passwordHasher = new PasswordHasher<ReactWithASP.Server.Models.Admin>(); // Use the Admin class here
+                    
                     var passwordResult = passwordHasher.VerifyHashedPassword(null, admin.PasswordHash, request.Password);
                     if (passwordResult != PasswordVerificationResult.Success)
                     {
                         Console.WriteLine("Invalid password.");
                         return null; // Invalid password
                     }
-
                     // Check if the admin is approved
                     if (!admin.IsApproved)
                     {
@@ -71,6 +64,7 @@ namespace ReactWithASP.Server.CQRS.Commands.Login.Admin
                         };
                     }
 
+                    // ✅ Successful login response for admin
                     Console.WriteLine("Admin login successful.");
                     return new LoginResponse
                     {
@@ -83,7 +77,8 @@ namespace ReactWithASP.Server.CQRS.Commands.Login.Admin
                 }
                 else
                 {
-                  
+                    // Handle user login (from AspNetUsers table)
+
                     var user = await _userManager.FindByEmailAsync(request.Email);
                     if (user == null)
                     {
@@ -91,7 +86,8 @@ namespace ReactWithASP.Server.CQRS.Commands.Login.Admin
                         return null; // User does not exist
                     }
 
-                 
+                    // ✅ If user is rejected, allow re-registration
+
                     if (user.IsRejected)
                     {
                         Console.WriteLine("User is rejected.");
@@ -102,6 +98,7 @@ namespace ReactWithASP.Server.CQRS.Commands.Login.Admin
                         };
                     }
 
+                    // ✅ If user is not yet approved, prevent login but don't throw an exception
                     if (!user.IsApproved)
                     {
                         Console.WriteLine("User is not approved.");
@@ -112,6 +109,7 @@ namespace ReactWithASP.Server.CQRS.Commands.Login.Admin
                         };
                     }
 
+                    // ✅ Check if password is correct
                     var passwordResult = await _signInManager.CheckPasswordSignInAsync(user, request.Password, false);
                     if (!passwordResult.Succeeded)
                     {
@@ -119,6 +117,7 @@ namespace ReactWithASP.Server.CQRS.Commands.Login.Admin
                         return null; // Invalid password
                     }
 
+                    // ✅ Check if user role matches
                     var userRoles = await _userManager.GetRolesAsync(user);
                     var isAdmin = userRoles.Contains("Admin");
 
@@ -129,6 +128,7 @@ namespace ReactWithASP.Server.CQRS.Commands.Login.Admin
                         return null; // Role mismatch
                     }
 
+                    // ✅ Successful login response for user
                     Console.WriteLine("User login successful.");
                     return new LoginResponse
                     {
@@ -141,6 +141,6 @@ namespace ReactWithASP.Server.CQRS.Commands.Login.Admin
                 }
             }
         }
-        
+
     }
 }
