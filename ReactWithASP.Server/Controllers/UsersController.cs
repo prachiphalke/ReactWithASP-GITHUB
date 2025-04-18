@@ -268,15 +268,12 @@ namespace ReactWithASP.Server.Controllers
                 return BadRequest("Invalid request. Email is required.");
 
             var user = await _userRepository.GetByEmail(request.Email);
-
             if (user == null)
                 return BadRequest("User not found.");
-
             if (user.IsApproved)
                 return BadRequest("User is already approved and cannot be re-registered.");
 
-            int otp = await _otpService.GenerateAndSendOtp(request.Email);  // ✅ Fix the async call
-
+            // Only call this once
             await _otpService.GenerateAndSendOtp(request.Email);
 
             return Ok("OTP sent successfully for re-registration.");

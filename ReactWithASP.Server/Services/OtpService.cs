@@ -48,13 +48,10 @@ namespace ReactWithASP.Server.Services
             };
 
             _context.OtpDetails.Add(otpRecord);
-            await _context.SaveChangesAsync(); 
+            await _context.SaveChangesAsync();
 
-            bool emailSent = await Task.Run(() => SendEmail(email, otp.ToString()));  // ✅ Wrap non-async SendEmail in Task.Run
-            if (!emailSent)
-            {
-                throw new Exception("Failed to send OTP.");
-            }
+            await _emailSender.SendEmailAsync(email, "Your BizMove OTP for Secure Access",
+            $"Your OTP Code is {otp}. It is valid for {OtpExpiryMinutes} minutes.");
 
             return otp; 
         }
@@ -149,7 +146,5 @@ namespace ReactWithASP.Server.Services
 
             return new OtpResponseDTO { Success = true, Message = "A new OTP has been sent to your email." };
         }
-
-
     }
 }
