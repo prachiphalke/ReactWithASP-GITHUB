@@ -350,3 +350,16 @@ img.logo {
   padding: 20px;
   font-style: italic;
 }
+
+@media (prefers-color-scheme: dark) {
+  /* Add these rules for the nodal point inputs */
+  .nodal-point-input,
+  .search-input {
+    color: #737079 !important;
+  }
+  
+  /* Make sure the nodal point list items are visible */
+  .nodal-name {
+    color: #737079 !important;
+  }
+}
