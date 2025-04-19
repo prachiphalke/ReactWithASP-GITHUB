@@ -133,3 +133,36 @@ img.logo {
   font-weight: 500;
   margin-left: 4px;
 }
+
+
+/* Add this section to handle dark mode text visibility for profile update */
+@media (prefers-color-scheme: dark) {
+  /* Fix text color for inputs, textareas, and select dropdowns */
+  .profile-form input,
+  .profile-form textarea,
+  .profile-form select {
+    color: #333 !important; /* Darker text color to ensure visibility */
+    background-color: #fafafa !important; /* Light background for contrast */
+  }
+  
+  /* Fix label color */
+  .form-group label,
+  .form-group1 label {
+    color: #737079 !important;
+  }
+  
+  /* Fix profile header text */
+  .profile-header h2 {
+    color: #333 !important;
+  }
+  
+  /* Fix message color if needed */
+  .message {
+    color: #333 !important;
+  }
+  
+  /* Fix navbar link colors */
+  .navbar-link {
+    color: #374151 !important;
+  }
+}
