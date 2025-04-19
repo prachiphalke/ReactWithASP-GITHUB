@@ -158,7 +158,7 @@ const AddShift = () => {
                                         className="delete-slot-button"
                                         aria-label="Delete time slot"
                                     >
-                                        delete
+                                        Delete
                                     </button>
                                 </li>
                             ))}
