@@ -2,7 +2,8 @@
 using ReactWithASP.Server.Models;
 using Microsoft.AspNetCore.Identity;
 using System.Threading.Tasks;
-
+using ReactWithASP.Server.Services;
+using System;
 
 namespace ReactWithASP.Server.CQRS.Commands.UserCommands
 {
@@ -34,6 +35,29 @@ namespace ReactWithASP.Server.CQRS.Commands.UserCommands
             if (!result.Succeeded)
             {
                 return (false, "Error updating profile.");
+            }
+
+            try
+            {
+                var emailSender = new EmailSender();
+                string subject = "BizMove Profile Update Confirmation";
+                string body = $@"
+                       <html>
+                        <body>
+                            <p>Dear User,</p>
+                            <p>This is to confirm that your profile on <b>BizMove</b> has been successfully updated.</p>
+                            <p>Your changes have been recorded, and your registration is currently pending admin approval.</p>
+                            <p>Thank you for keeping your information up to date.</p>
+                            <p>Safe & Convenient Rides,<br><b>BizMove Team</b></p>
+                        </body>
+                        </html>";
+
+                await emailSender.SendEmailAsync(request.Email, subject, body);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("Email send error: " + ex.Message);
+                // Optional: you can log the error or return partial success
             }
 
             return (true, "Profile updated successfully. Approval status has been reset.");
