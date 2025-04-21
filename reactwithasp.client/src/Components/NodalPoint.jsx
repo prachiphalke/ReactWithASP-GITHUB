@@ -215,7 +215,7 @@ const NodalPoint = () => {
                         <h4>Are you sure you want to delete this nodal point?</h4>
                         <div className="modal-actions">
                             <button className="btn-cancel" onClick={closeModal}>Cancel</button>
-                            <button className="btn-delete" onClick={handleDeleteNodalPoint}>delete</button>
+                            <button className="btn-delete" onClick={handleDeleteNodalPoint}>Delete</button>
                         </div>
                     </div>
                 </div>
