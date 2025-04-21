@@ -163,9 +163,9 @@ const Registration = () => {
       setOpenSnackbar(true);
       return;
     }
-
+  
     setLoading(true);
-
+  
     const payload = {
       name: formData.name,
       email: formData.email,
@@ -173,35 +173,38 @@ const Registration = () => {
       address: formData.address,
       nodalPoint: formData.nodalPoint === 'Other' ? formData.customNodalPoint : formData.nodalPoint,
       password: formData.password,
+      confirmPassword: formData.confirmPassword
     };
-
+  
     try {
       const response = await fetch(`${BASE_URL}/api/Users/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
-
+  
       const data = await response.json();
-
-      if (response.ok) {
-        setOtpSent(true);
-        setAlertMessage('OTP sent to your email.');
-        setAlertType('success');
-        setOpenSnackbar(true);
-        setResendDisabled(true);
-        setResendCountdown(300);
-      } else {
-        setAlertMessage(data.message || data.error || 'Registration failed.');
-        setAlertType('error');
-        setOpenSnackbar(true);
+  
+      if (!response.ok) {
+        // Handle specific error messages from backend
+        const errorMsg = data.message || 
+                        data.error || 
+                        (data.errors ? JSON.stringify(data.errors) : 'Registration failed');
+        throw new Error(errorMsg);
       }
+  
+      setOtpSent(true);
+      setAlertMessage('OTP sent to your email.');
+      setAlertType('success');
+      setOpenSnackbar(true);
+      setResendDisabled(true);
+      setResendCountdown(300);
     } catch (error) {
-      setAlertMessage('An error occurred during registration.');
+      setAlertMessage(error.message || 'An error occurred during registration.');
       setAlertType('error');
       setOpenSnackbar(true);
     }
-
+  
     setLoading(false);
   };
 
