@@ -7,7 +7,6 @@ import BizMoveLogo from "../assets/images/BizMoveLogo.png";
 const BASE_URL = import.meta.env.VITE_REACT_APP_BASE_URL;
 
 const Registration = () => {
-  // All your existing state and functions remain the same
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
     name: '',
@@ -51,7 +50,8 @@ const Registration = () => {
           throw new Error('Failed to fetch nodal points.');
         }
         const data = await response.json();
-        setNodalPoints(data);
+        // Add "Other" option to nodal points
+        setNodalPoints([...data, { id: 'other', locationName: 'Other' }]);
       } catch (error) {
         setAlertMessage('Error loading nodal points.');
         setAlertType('error');
@@ -60,6 +60,7 @@ const Registration = () => {
     };
     fetchNodalPoints();
   }, []);
+
 
   useEffect(() => {
     let timer;
@@ -166,8 +167,12 @@ const Registration = () => {
     setLoading(true);
 
     const payload = {
-      ...formData,
+      name: formData.name,
+      email: formData.email,
+      mobileNumber: formData.mobileNumber,
+      address: formData.address,
       nodalPoint: formData.nodalPoint === 'Other' ? formData.customNodalPoint : formData.nodalPoint,
+      password: formData.password,
     };
 
     try {
@@ -199,6 +204,7 @@ const Registration = () => {
 
     setLoading(false);
   };
+
 
   const handleVerifyOtp = async () => {
     if (!otp.trim()) {

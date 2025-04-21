@@ -14,16 +14,17 @@ const EditProfile = () => {
     mobileNumber: "",
     address: "",
     nodalPoint: "",
+    customNodalPoint: "",
   });
   const [nodalPoints, setNodalPoints] = useState([]);
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
+  const [initialLoad, setInitialLoad] = useState(true);
   const navigate = useNavigate();
 
   const userId = sessionStorage.getItem("userId") || localStorage.getItem("userId");
 
   useEffect(() => {
-    const userId = sessionStorage.getItem("userId") || localStorage.getItem("userId");
     const isAdmin = localStorage.getItem('isAdmin') === 'true';
 
     if (!userId) {
@@ -37,44 +38,60 @@ const EditProfile = () => {
       return;
     }
 
-    const fetchUserData = async () => {
+    const fetchData = async () => {
       try {
         setLoading(true);
-        const response = await axios.get(`${BASE_URL}/api/Users/${userId}`);
-        if (response?.data?.success) {
-          setUserData(response.data.data);
-          sessionStorage.setItem("nodalPoint", response.data.data.nodalPoint);
-        } else {
-          setMessage("Failed to load profile data.");
+        
+        // Fetch both user data and nodal points in parallel
+        const [userResponse, nodalPointsResponse] = await Promise.all([
+          axios.get(`${BASE_URL}/api/Users/${userId}`),
+          axios.get(`${BASE_URL}/api/NodalPoint/get-nodal-points`)
+        ]);
+
+        if (userResponse?.data?.success) {
+          const userNodalPoint = userResponse.data.data.nodalPoint;
+          const predefinedPoints = nodalPointsResponse.data || [];
+          
+          // Check if user's nodal point exists in predefined points
+          const isCustomPoint = !predefinedPoints.some(
+            point => point.locationName === userNodalPoint
+          );
+
+          setUserData({
+            ...userResponse.data.data,
+            nodalPoint: isCustomPoint ? "Other" : userNodalPoint,
+            customNodalPoint: isCustomPoint ? userNodalPoint : ""
+          });
+
+          // Add "Other" option to nodal points if it's not already there
+          const pointsWithOther = [...predefinedPoints];
+          if (!predefinedPoints.some(point => point.locationName === "Other")) {
+            pointsWithOther.push({ id: "other", locationName: "Other" });
+          }
+          
+          setNodalPoints(pointsWithOther);
+          sessionStorage.setItem("nodalPoint", userNodalPoint);
         }
       } catch (error) {
-        console.error("Error fetching user data:", error);
+        console.error("Error fetching data:", error);
         setMessage("Failed to load profile data.");
       } finally {
         setLoading(false);
+        setInitialLoad(false);
       }
     };
 
-    fetchUserData();
+    fetchData();
   }, [userId, navigate]);
-
-  useEffect(() => {
-    const fetchNodalPoints = async () => {
-      try {
-        const response = await axios.get(`${BASE_URL}/api/NodalPoint/get-nodal-points`);
-        setNodalPoints(response.data || []);
-      } catch (error) {
-        console.error("Error fetching nodal points:", error);
-        setMessage("Failed to load nodal points.");
-      }
-    };
-
-    fetchNodalPoints();
-  }, []);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setUserData(prev => ({ ...prev, [name]: value }));
+    
+    setUserData(prev => ({
+      ...prev,
+      [name]: value,
+      ...(name === "nodalPoint" && value !== "Other" ? { customNodalPoint: "" } : {}),
+    }));
   };
 
   const handleSubmit = async (e) => {
@@ -89,7 +106,12 @@ const EditProfile = () => {
       setLoading(true);
       const response = await axios.put(`${BASE_URL}/api/Users/edit-profile`, {
         id: userId,
-        ...userData,
+        name: userData.name,
+        mobileNumber: userData.mobileNumber,
+        address: userData.address,
+        nodalPoint: userData.nodalPoint === "Other" 
+          ? userData.customNodalPoint 
+          : userData.nodalPoint,
       });
 
       if (response.status === 200) {
@@ -108,8 +130,11 @@ const EditProfile = () => {
     }
   };
 
-  return (
+  if (initialLoad) {
+    return <div className="loading-message"><MdRefresh className="loading-icon" /> Loading...</div>;
+  }
 
+  return (
     <div className="profile-update-container">
       <div className="user-dashboard-header">
         <img src={BizMoveLogo} alt="BizMove Logo" className="logo" />
@@ -119,7 +144,6 @@ const EditProfile = () => {
         </div>
       </div>
 
-      {/* rest components */}
       <div className="profile-card">
         <div className="profile-header">
           <MdAccountCircle className="profile-icon" />
@@ -173,7 +197,7 @@ const EditProfile = () => {
               placeholder="Enter your address"
             />
           </div>
-          <div className="form-group1">
+          <div className="form-group label">
             <label htmlFor="nodalPoint">Nodal Point</label>
             <select
               id="nodalPoint"
@@ -189,7 +213,26 @@ const EditProfile = () => {
               ))}
             </select>
           </div>
-          <button type="submit" className="save-button" disabled={loading}>Save Changes</button>
+
+          {userData.nodalPoint === "Other" && (
+            <div className="form-group">
+              <label htmlFor="customNodalPoint">Custom Nodal Point</label>
+              <input
+                type="text"
+                id="customNodalPoint"
+                name="customNodalPoint"
+                value={userData.customNodalPoint || ""}
+                onChange={handleChange}
+                required
+                disabled={loading}
+                placeholder="Enter your custom nodal point"
+              />
+            </div>
+          )}
+
+          <button type="submit" className="save-button" disabled={loading}>
+            Save Changes
+          </button>
         </form>
       </div>
     </div>

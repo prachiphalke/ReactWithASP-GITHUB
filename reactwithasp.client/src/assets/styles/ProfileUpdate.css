@@ -49,8 +49,7 @@
   display: block;
   font-size: 14px;
   color: #666;
-  margin-bottom: 2px;
-  margin-left: 6px;
+  margin-bottom: 1px;
 }
 
 input, 
@@ -81,7 +80,7 @@ select:focus {
   cursor: pointer;
   transition: background-color 0.3s ease;
   width: 100%;
-  margin-top: 30px;
+  margin-top: 10px;
 }
 
 .save-button:hover {
@@ -135,6 +134,8 @@ img.logo {
 }
 
 
+
+
 /* Add this section to handle dark mode text visibility for profile update */
 @media (prefers-color-scheme: dark) {
   /* Fix text color for inputs, textareas, and select dropdowns */
@@ -165,4 +166,19 @@ img.logo {
   .navbar-link {
     color: #374151 !important;
   }
+}
+
+.form-group input{
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+.form-group select {
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 14px;
+  width: 500px;
 }
