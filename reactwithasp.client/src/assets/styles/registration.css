@@ -91,6 +91,7 @@ img.logo {
   margin-right: 23px;
 }
 
+
 .form-submit-button-reg {
   background-color: #0a0a0a;
   color: white;
@@ -261,3 +262,24 @@ img.logo {
   }
 }
 
+.form-group select {
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 14px;
+  width: 560px;
+}
+
+.form-group9 label {
+  display: block;
+  font-size: 14px;
+  color: #666;
+  margin-bottom: 12px;
+  font-weight: 500;
+  margin-right: 440px;
+}
+
+.nodalPoint {
+  width: 560px;
+  margin-bottom: 15px;
+}

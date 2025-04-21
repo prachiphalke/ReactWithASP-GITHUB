@@ -435,7 +435,7 @@ const ReRegistration = () => {
                 {errors.address && <span className="error-message1">{errors.address}</span>}
             </div>
 
-            <div className={`form-group ${errors.nodalPoint ? 'error' : ''}`}>
+            <div className={`form-group9 ${errors.nodalPoint ? 'error' : ''}`}>
                 <label htmlFor="nodalPoint">Select Nodal Point</label>
                 <select
                     className="nodalPoint"
