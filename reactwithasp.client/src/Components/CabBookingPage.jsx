@@ -411,7 +411,7 @@ const CabBookingPage = () => {
                   <h1 className="all-booking-title">All Bookings</h1>
                   <p className="all-booking-subtitle"></p>
                   <button className="toggle-btn" onClick={toggleBookingsView}>
-          {showAllBookings ? "Show Current Week Bookings" : "Show All Bookings"}
+          {showAllBookings ? "Show Future Week Bookings" : "Show All Bookings"}
         </button>
                 </div>
 
