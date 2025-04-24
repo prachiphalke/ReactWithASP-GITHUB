@@ -26,7 +26,9 @@ const AddShift = () => {
             const response = await fetch(`${BASE_URL}/api/timeslot`);
             if (response.ok) {
                 const data = await response.json();
-                setTimeSlots(data);
+                // Sort time slots by ID in descending order (newest first)
+                const sortedData = data.sort((a, b) => b.id - a.id);
+                setTimeSlots(sortedData);
             } else {
                 toast.error('Failed to load time slots');
             }

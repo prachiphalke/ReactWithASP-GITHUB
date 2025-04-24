@@ -25,8 +25,13 @@ const NodalPoint = () => {
                     throw new Error('Error fetching nodal points!');
                 }
                 const data = await response.json();
-                setNodalPoints(data);
-                setFilteredNodalPoints(data);
+                
+                // Sort nodal points by ID in descending order (assuming newer records have higher IDs)
+                // If your API uses a different field for creation time, use that instead
+                const sortedData = [...data].sort((a, b) => b.id - a.id);
+                
+                setNodalPoints(sortedData);
+                setFilteredNodalPoints(sortedData);
             } catch (error) {
                 toast.error(error.message, { position: 'top-right', autoClose: 1000 });
             } finally {
@@ -80,17 +85,20 @@ const NodalPoint = () => {
                 throw new Error(errorMessage || 'Failed to add nodal point.');
             }
 
+            // Get the response data
+            const newPointData = await response.json();
+            
+            // Create a new nodal point object
+            const newPoint = {
+                id: newPointData.id || Date.now(), // Use the ID from response or generate a temporary one
+                locationName: trimmedInput
+            };
+            
+            // Add the new nodal point to the top of both arrays
+            setNodalPoints(prevPoints => [newPoint, ...prevPoints]);
+            setFilteredNodalPoints(prevFiltered => [newPoint, ...prevFiltered]);
+            
             setNewNodalPoint('');
-
-            const fetchResponse = await fetch(`${BASE_URL}/api/NodalPoint/get-nodal-points`);
-            if (!fetchResponse.ok) {
-                throw new Error('Error fetching updated nodal points!');
-            }
-
-            const updatedNodalPoints = await fetchResponse.json();
-            setNodalPoints(updatedNodalPoints);
-            setSearchTerm(''); 
-
             toast.success('Nodal Point added successfully!', { position: 'top-right', autoClose: 1000 });
         } catch (error) {
             toast.error(error.message, { position: 'top-right', autoClose: 1000 });
@@ -119,6 +127,7 @@ const NodalPoint = () => {
                 toast.success('Nodal Point deleted successfully!', { position: 'top-right', autoClose: 1000 });
                 const updatedPoints = nodalPoints.filter(point => point.id !== nodalPointToDelete);
                 setNodalPoints(updatedPoints);
+                setFilteredNodalPoints(updatedPoints);
                 closeModal();
             } else {
                 toast.error('Failed to delete nodal point', { position: 'top-right', autoClose: 1000 });
