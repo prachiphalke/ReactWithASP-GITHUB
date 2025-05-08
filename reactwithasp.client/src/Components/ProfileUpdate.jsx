@@ -11,6 +11,7 @@ const EditProfile = () => {
   const [userData, setUserData] = useState({
     id: "",
     name: "",
+    email: "",
     mobileNumber: "",
     address: "",
     nodalPoint: "",
@@ -20,6 +21,7 @@ const EditProfile = () => {
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
   const [initialLoad, setInitialLoad] = useState(true);
+  const [error, setError] = useState(null);
   const navigate = useNavigate();
 
   const userId = sessionStorage.getItem("userId") || localStorage.getItem("userId");
@@ -75,6 +77,7 @@ const EditProfile = () => {
       } catch (error) {
         console.error("Error fetching data:", error);
         setMessage("Failed to load profile data.");
+        setError(error);
       } finally {
         setLoading(false);
         setInitialLoad(false);
@@ -102,20 +105,47 @@ const EditProfile = () => {
       return;
     }
 
+    // Prepare the data to match what the backend expects
+    const finalNodalPoint = userData.nodalPoint === "Other" 
+      ? userData.customNodalPoint 
+      : userData.nodalPoint;
+    
+    // Create request data with all required fields
+    const requestData = {
+      id: userId,
+      name: userData.name,
+      email: userData.email,
+      mobileNumber: userData.mobileNumber,
+      address: userData.address,
+      nodalPoint: finalNodalPoint,
+      // Adding status field to indicate this is a new update request
+      status: "Pending" // This helps admin identify new requests
+    };
+
+    console.log("Sending data to backend:", requestData);
+
     try {
       setLoading(true);
-      const response = await axios.put(`${BASE_URL}/api/Users/edit-profile`, {
-        id: userId,
-        name: userData.name,
-        mobileNumber: userData.mobileNumber,
-        address: userData.address,
-        nodalPoint: userData.nodalPoint === "Other" 
-          ? userData.customNodalPoint 
-          : userData.nodalPoint,
+      setMessage("");
+      
+      // Add priority flag to the request data to ensure it appears at the top
+      const requestDataWithPriority = {
+        ...requestData,
+        priority: true,
+        requestDate: new Date().toISOString() // Add current timestamp to sort by most recent
+      };
+      
+      const response = await axios.put(`${BASE_URL}/api/Users/edit-profile`, requestDataWithPriority, {
+        headers: {
+          'Content-Type': 'application/json'
+        }
       });
 
       if (response.status === 200) {
         setMessage("Profile updated successfully. Awaiting admin approval.");
+        // Store the updated nodal point
+        sessionStorage.setItem("nodalPoint", finalNodalPoint);
+        
         setTimeout(() => {
           sessionStorage.clear();
           localStorage.clear();
@@ -124,7 +154,24 @@ const EditProfile = () => {
       }
     } catch (error) {
       console.error("Error updating profile:", error);
-      setMessage(error.response?.data?.message || "Failed to update profile.");
+      
+      // More detailed error reporting
+      if (error.response) {
+        // The server responded with a status code outside the 2xx range
+        console.log("Error response data:", error.response.data);
+        console.log("Error response status:", error.response.status);
+        console.log("Error response headers:", error.response.headers);
+        setMessage(`Error (${error.response.status}): ${error.response.data?.message || "Failed to update profile."}`);
+      } else if (error.request) {
+        // The request was made but no response was received
+        console.log("Error request:", error.request);
+        setMessage("No response received from server. Please check your connection.");
+      } else {
+        // Something happened in setting up the request
+        setMessage(`Error: ${error.message}`);
+      }
+      
+      setError(error);
     } finally {
       setLoading(false);
     }
@@ -158,6 +205,15 @@ const EditProfile = () => {
           </div>
         )}
 
+        {error && (
+          <div className="debug-info">
+            <details>
+              <summary>Debug Information</summary>
+              <pre>{JSON.stringify(error.response?.data || error.message, null, 2)}</pre>
+            </details>
+          </div>
+        )}
+
         <form onSubmit={handleSubmit} className="profile-form">
           <div className="form-group">
             <label htmlFor="name">Full Name</label>
@@ -170,6 +226,19 @@ const EditProfile = () => {
               required
               disabled={loading}
               placeholder="Enter your full name"
+            />
+          </div>
+          <div className="form-group">
+            <label htmlFor="email">Email</label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              value={userData.email || ""}
+              onChange={handleChange}
+              required
+              disabled={loading}
+              placeholder="Enter your email address"
             />
           </div>
           <div className="form-group">

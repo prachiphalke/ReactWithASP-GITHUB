@@ -23,7 +23,7 @@ namespace ReactWithASP.Server.Services
            
         }
 
-        public async Task<int> GenerateAndSendOtp(string email)  // ✅ Change int to Task<int>
+        public async Task<int> GenerateAndSendOtp(string email)  
         {
             var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == email);
             if (user == null)
@@ -90,7 +90,7 @@ namespace ReactWithASP.Server.Services
 
                 using var smtp = new SmtpClient("smtp.office365.com")
                 {
-                    Port = 587,
+                    Port = 25,
                     Credentials = new System.Net.NetworkCredential("srv_bizmoveeversana@eversana.com", "M%$@NVw0L94A870MgNpZ"),
                     EnableSsl = true
                 };
