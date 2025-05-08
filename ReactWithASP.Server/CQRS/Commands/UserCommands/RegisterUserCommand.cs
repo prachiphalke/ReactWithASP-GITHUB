@@ -5,11 +5,15 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Linq;
-using System.Net;
-using System.Net.Mail;
+//using System.Net;
+//using System.Net.Mail;
 using System.Threading.Tasks;
 using ReactWithASP.Server.Data;
 using System.Collections.Generic;
+using MimeKit;
+using MailKit.Net.Smtp;
+using MailKit.Security;
+
 
 namespace ReactWithASP.Server.CQRS.Commands.UserCommands
 {
@@ -61,30 +65,35 @@ namespace ReactWithASP.Server.CQRS.Commands.UserCommands
 
             try
             {
-                var smtpClient = new SmtpClient("smtp.office365.com")
-                {
-                    Port = 587,
-                    Credentials = new NetworkCredential("srv_bizmoveeversana@eversana.com", "M%$@NVw0L94A870MgNpZ"),
-                    EnableSsl = true
-                };
+                var message = new MimeMessage();
+                message.From.Add(new MailboxAddress("BizMove", "srv_bizmoveeversana@eversana.com"));
+                message.To.Add(MailboxAddress.Parse(model.Email));
+                message.Subject = "Your BizMove OTP for Secure Access";
 
-                var mailMessage = new MailMessage
+                var bodyBuilder = new BodyBuilder
                 {
-                    From = new MailAddress("srv_bizmoveeversana@eversana.com"),
-                    Subject = "Your BizMove OTP for Secure Access",
-                    Body = $@"
-                           <html>
-                            <body>
-                                <p>Dear User,</p>
-                                <p>Your One-Time Password (OTP) for BizMove Registration is <b>{otpCode}</b>. This code is valid for 5 minutes.</p>
-                                <p><b>For security reasons, please do not share this code with anyone.</b></p>
-                                <p>Safe & Convenient Rides,<br><b>BizMove Team</b></p>
-                            </body>
-                            </html>",
-                    IsBodyHtml = true
+                    HtmlBody = $@"
+        <html>
+        <body>
+            <p>Dear User,</p>
+            <p>Your One-Time Password (OTP) for BizMove Registration is <b>{otpCode}</b>. This code is valid for 5 minutes.</p>
+            <p><b>For security reasons, please do not share this code with anyone.</b></p>
+            <p>Safe & Convenient Rides,<br><b>BizMove Team</b></p>
+        </body>
+        </html>"
                 };
-                mailMessage.To.Add(model.Email);
-                smtpClient.Send(mailMessage);
+                message.Body = bodyBuilder.ToMessageBody();
+
+                using (var client = new MailKit.Net.Smtp.SmtpClient())
+                {
+                    await client.ConnectAsync("smtp.office365.com", 25, SecureSocketOptions.StartTls);
+                    await client.AuthenticateAsync("srv_bizmoveeversana@eversana.com", "M%$@NVw0L94A870MgNpZ");
+                    await client.SendAsync(message);
+                    await client.DisconnectAsync(true);
+                }
+
+                _logger.LogInformation($"OTP email successfully sent to {model.Email}");
+
                 _logger.LogInformation($"OTP email successfully sent to {model.Email}");
             }
             catch (Exception ex)
