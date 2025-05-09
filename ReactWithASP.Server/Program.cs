@@ -46,6 +46,7 @@ builder.Services.AddScoped<OtpService>();
 builder.Services.AddTransient<IEmailSender, EmailSender>();
 
 
+
 builder.Services.AddScoped<GetUserByIdQuery>();
 builder.Services.AddScoped<ReactWithASP.Server.CQRS.Queries.UserQueries.GetAllUsersQuery>();
 builder.Services.AddScoped<GetUsersByApprovalStatusQuery>();
