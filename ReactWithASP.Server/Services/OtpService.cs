@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using Microsoft.EntityFrameworkCore;
 using ReactWithASP.Server.Models;
 using ReactWithASP.Server.Data;
-
+using Microsoft.Extensions.Logging;
 
 namespace ReactWithASP.Server.Services
 {
@@ -15,15 +15,16 @@ namespace ReactWithASP.Server.Services
         private readonly ReactWithASPDbContext _context;
         private const int OtpExpiryMinutes = 5;
         private readonly IEmailSender _emailSender;
+        private readonly ILogger<OtpService> _logger;
 
-        public OtpService(ReactWithASPDbContext context, IEmailSender emailSender)
+        public OtpService(ReactWithASPDbContext context, IEmailSender emailSender, ILogger<OtpService> logger)
         {
             _context = context ?? throw new ArgumentNullException(nameof(context));
-            _emailSender = emailSender;
-           
+            _emailSender = emailSender ?? throw new ArgumentNullException(nameof(emailSender));
+            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         }
 
-        public async Task<int> GenerateAndSendOtp(string email)  
+        public async Task<int> GenerateAndSendOtp(string email)
         {
             var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == email);
             if (user == null)
@@ -53,7 +54,7 @@ namespace ReactWithASP.Server.Services
             await _emailSender.SendEmailAsync(email, "Your BizMove OTP for Secure Access",
             $"Your OTP Code is {otp}. It is valid for {OtpExpiryMinutes} minutes.");
 
-            return otp; 
+            return otp;
         }
 
         public bool VerifyOtp(string email, int otp)
@@ -66,45 +67,16 @@ namespace ReactWithASP.Server.Services
 
             if (DateTime.UtcNow > otpRecord.GeneratedAt.AddMinutes(OtpExpiryMinutes))
             {
-                _context.OtpDetails.Remove(otpRecord); 
+                _context.OtpDetails.Remove(otpRecord);
                 _context.SaveChanges();
                 throw new Exception("OTP has expired. Please request a new one.");
             }
 
-            otpRecord.IsVerified = true; 
+            otpRecord.IsVerified = true;
             _context.SaveChanges();
 
             return true;
         }
-
-        private bool SendEmail(string to, string otp)
-        {
-            try
-            {
-                using var mail = new MailMessage();
-                mail.From = new MailAddress("srv_bizmoveeversana@eversana.com");
-                mail.To.Add(to);
-                mail.Subject = "Your BizMove OTP for Secure Access";
-                mail.Body = $"Your OTP Code is {otp}. It is valid for {OtpExpiryMinutes} minutes.";
-                mail.IsBodyHtml = true;
-
-                using var smtp = new SmtpClient("smtp.office365.com")
-                {
-                    Port = 25,
-                    Credentials = new System.Net.NetworkCredential("srv_bizmoveeversana@eversana.com", "M%$@NVw0L94A870MgNpZ"),
-                    EnableSsl = true
-                };
-
-                smtp.Send(mail);
-                return true;
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Error sending email: {ex.Message}");
-                return false;
-            }
-        }
-
 
         public async Task<OtpResponseDTO> ResendOtpForReRegistration(string email)
         {
@@ -126,15 +98,17 @@ namespace ReactWithASP.Server.Services
             if (existingOtp != null)
             {
                 existingOtp.OtpCode = newOtp;  // No conversion issue
+                existingOtp.GeneratedAt = DateTime.UtcNow;
+                existingOtp.IsVerified = false;
             }
-
             else
             {
                 _context.OtpDetails.Add(new OtpDetails
                 {
                     Email = email,
                     OtpCode = newOtp,
-                    GeneratedAt = DateTime.UtcNow
+                    GeneratedAt = DateTime.UtcNow,
+                    IsVerified = false
                 });
             }
 
