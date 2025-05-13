@@ -29,14 +29,16 @@ img.logo {
 }
 
 .navbar-link {
-    color: #374151;
+   
     border: none;
     padding: 8px 15px;
     border-radius: 5px;
     cursor: pointer;
-    display: flex;
+    display: flex
+;
     align-items: center;
     transition: background-color 0.3s ease;
+    background-color: #fff;
 }
 
 .navbar-link:hover {
