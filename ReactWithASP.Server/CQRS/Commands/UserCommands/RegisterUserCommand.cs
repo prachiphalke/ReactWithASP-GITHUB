@@ -2,71 +2,69 @@
 using ReactWithASP.Server.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging;
-using System;
-using System.Linq;
-using System.Threading.Tasks;
+using System.Net.Mail;
 using ReactWithASP.Server.Data;
-using System.Collections.Generic;
-using ReactWithASP.Server.Services;
 
 namespace ReactWithASP.Server.CQRS.Commands.UserCommands
 {
-    public class RegisterUserCommand
+    public class RegisterUserCommand(
+        ReactWithASPDbContext context,
+        UserManager<ApplicationUser> userManager,
+        ILogger<RegisterUserCommand> logger,
+        IConfiguration configuration)
     {
-        private readonly ReactWithASPDbContext _context;
-        private readonly UserManager<ApplicationUser> _userManager;
-        private readonly ILogger<RegisterUserCommand> _logger;
-        private readonly IEmailSender _emailSender;
-
-        public RegisterUserCommand(
-            ReactWithASPDbContext context,
-            UserManager<ApplicationUser> userManager,
-            ILogger<RegisterUserCommand> logger,
-            IEmailSender emailSender)
-        {
-            _context = context;
-            _userManager = userManager;
-            _logger = logger;
-            _emailSender = emailSender;
-        }
-
         public async Task<(bool Success, string Message)> ExecuteAsync(UserRegistrationDTO model)
         {
-            _logger.LogInformation($"Starting registration for user: {model.Email}");
+            logger.LogInformation($"Starting registration for user: {model.Email}");
 
-            var existingUser = await _userManager.FindByEmailAsync(model.Email);
+            var existingUser = await userManager.FindByEmailAsync(model.Email);
             if (existingUser != null)
             {
-                var existingOtp = await _context.OtpDetails
+                var existingOtp = await context.OtpDetails
                     .FirstOrDefaultAsync(o => o.Email == model.Email && !o.IsVerified);
                 if (existingOtp != null)
                 {
-                    _logger.LogWarning($"User {model.Email} already registered but OTP not verified.");
+                    logger.LogWarning($"User {model.Email} already registered but OTP not verified.");
                     return (false, "You have already registered. Please verify your OTP.");
                 }
-                _logger.LogError($"Email already verified and registered: {model.Email}");
+                logger.LogError($"Email already verified and registered: {model.Email}");
                 return (false, "Email is already registered.");
             }
 
             // Store registration data in TempDataStorage
             TempDataStorage.TempRegistrationData[model.Email] = model;
-            _logger.LogInformation($"Registration data stored in TempDataStorage for {model.Email}");
+            logger.LogInformation($"Registration data stored in TempDataStorage for {model.Email}");
 
             var otpCode = new Random().Next(100000, 999999);
-            _context.OtpDetails.Add(new OtpDetails
+            context.OtpDetails.Add(new OtpDetails
             {
                 Email = model.Email,
                 OtpCode = otpCode,
                 GeneratedAt = DateTime.Now,
                 IsVerified = false
             });
-            await _context.SaveChangesAsync();
-            _logger.LogInformation($"OTP generated for {model.Email}: {otpCode}");
+            await context.SaveChangesAsync();
+            logger.LogInformation($"OTP generated for {model.Email}: {otpCode}");
 
-            try
-            {
-                string htmlBody = $@"
+            SendMail(model.Email, otpCode);
+
+            return (true, "OTP sent to your email. Please verify to complete registration.");
+        }
+
+        void SendMail(string email, int otpCode)
+        {
+            var server = configuration.GetValue<string>("EmailSettings:SmtpServer")!;
+            var port = configuration.GetValue<int>("EmailSettings:Port");
+            var senderEmail = configuration.GetValue<string>("EmailSettings:SenderEmail");
+            var senderPassword = configuration.GetValue<string>("EmailSettings:SenderPassword");
+            var senderName = configuration.GetValue<string>("EmailSettings:SenderName");
+
+            MailMessage mailMessage = new MailMessage();
+            mailMessage.From = new MailAddress(senderEmail, senderName);
+            mailMessage.To.Add(email);
+            mailMessage.Subject = "Your BizMove OTP for Secure Access";
+            mailMessage.IsBodyHtml = true;
+            mailMessage.Body = $@"
         <html>
         <body>
             <p>Dear User,</p>
@@ -76,16 +74,24 @@ namespace ReactWithASP.Server.CQRS.Commands.UserCommands
         </body>
         </html>";
 
-                await _emailSender.SendEmailAsync(model.Email, "Your BizMove OTP for Secure Access", htmlBody);
-                _logger.LogInformation($"OTP email successfully sent to {model.Email}");
+            SmtpClient smtp = new SmtpClient(server, port)
+            {
+                EnableSsl = true,
+                Credentials = new System.Net.NetworkCredential(senderEmail, senderPassword)
+            };
+
+            try
+            {
+                smtp.Send(mailMessage);
+                logger.LogInformation($"Email successfully sent to {email}");
             }
             catch (Exception ex)
             {
-                _logger.LogError($"Error sending OTP to {model.Email}: {ex.Message}");
-                return (false, $"Error sending OTP: {ex.Message}");
+                logger.LogError($"Error sending OTP to {email}: {ex.Message}");
             }
-
-            return (true, "OTP sent to your email. Please verify to complete registration.");
         }
+
+
+
     }
 }

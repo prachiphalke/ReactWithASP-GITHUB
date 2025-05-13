@@ -6,6 +6,8 @@ using Microsoft.EntityFrameworkCore;
 using ReactWithASP.Server.Models;
 using ReactWithASP.Server.Data;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Configuration;
+using ReactWithASP.Server.DTO;
 
 namespace ReactWithASP.Server.Services
 {
@@ -13,15 +15,19 @@ namespace ReactWithASP.Server.Services
     {
         private readonly Dictionary<string, (string Otp, DateTime Expiry)> _otpStore = new();
         private readonly ReactWithASPDbContext _context;
-        private const int OtpExpiryMinutes = 5;
-        private readonly IEmailSender _emailSender;
         private readonly ILogger<OtpService> _logger;
+        private readonly IConfiguration _configuration;
 
-        public OtpService(ReactWithASPDbContext context, IEmailSender emailSender, ILogger<OtpService> logger)
+        private const int OtpExpiryMinutes = 5;
+
+        public OtpService(
+            ReactWithASPDbContext context,
+            ILogger<OtpService> logger,
+            IConfiguration configuration)
         {
             _context = context ?? throw new ArgumentNullException(nameof(context));
-            _emailSender = emailSender ?? throw new ArgumentNullException(nameof(emailSender));
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
         }
 
         public async Task<int> GenerateAndSendOtp(string email)
@@ -51,8 +57,8 @@ namespace ReactWithASP.Server.Services
             _context.OtpDetails.Add(otpRecord);
             await _context.SaveChangesAsync();
 
-            await _emailSender.SendEmailAsync(email, "Your BizMove OTP for Secure Access",
-            $"Your OTP Code is {otp}. It is valid for {OtpExpiryMinutes} minutes.");
+            SendMail(email, otp, "Your BizMove OTP for Secure Access",
+                $@"<p>Your OTP Code is <b>{otp}</b>. It is valid for {OtpExpiryMinutes} minutes.</p>");
 
             return otp;
         }
@@ -86,18 +92,17 @@ namespace ReactWithASP.Server.Services
                 return new OtpResponseDTO { Success = false, Message = "User not found." };
             }
 
-            // Check if the user requested OTP too recently (e.g., within last 1 minute)
             var existingOtp = await _context.OtpDetails.FirstOrDefaultAsync(o => o.Email == email);
             if (existingOtp != null && (DateTime.UtcNow - existingOtp.GeneratedAt).TotalMinutes < 1)
             {
                 return new OtpResponseDTO { Success = false, Message = "You can request a new OTP after 1 minute." };
             }
 
-            var newOtp = new Random().Next(100000, 999999);  // Generates an int instead of string
+            var newOtp = new Random().Next(100000, 999999);
 
             if (existingOtp != null)
             {
-                existingOtp.OtpCode = newOtp;  // No conversion issue
+                existingOtp.OtpCode = newOtp;
                 existingOtp.GeneratedAt = DateTime.UtcNow;
                 existingOtp.IsVerified = false;
             }
@@ -114,11 +119,52 @@ namespace ReactWithASP.Server.Services
 
             await _context.SaveChangesAsync();
 
-            // Send OTP via email
-            await _emailSender.SendEmailAsync(email, "Your New OTP for Re-Registration",
-                $"Your OTP is: {newOtp}. It will expire in 5 minutes.");
+            SendMail(email, newOtp, "Your New OTP for Re-Registration",
+                $@"<p>Your OTP is: <b>{newOtp}</b>. It will expire in 5 minutes.</p>");
 
             return new OtpResponseDTO { Success = true, Message = "A new OTP has been sent to your email." };
+        }
+
+        private void SendMail(string email, int otpCode, string subject, string messageBody)
+        {
+            var server = _configuration.GetValue<string>("EmailSettings:SmtpServer")!;
+            var port = _configuration.GetValue<int>("EmailSettings:Port");
+            var senderEmail = _configuration.GetValue<string>("EmailSettings:SenderEmail");
+            var senderPassword = _configuration.GetValue<string>("EmailSettings:SenderPassword");
+            var senderName = _configuration.GetValue<string>("EmailSettings:SenderName");
+
+            MailMessage mailMessage = new()
+            {
+                From = new MailAddress(senderEmail, senderName),
+                Subject = subject,
+                IsBodyHtml = true,
+                Body = $@"
+                <html>
+                <body>
+                    <p>Dear User,</p>
+                    {messageBody}
+                    <p><b>For security reasons, please do not share this code with anyone.</b></p>
+                    <p>Safe & Convenient Rides,<br><b>BizMove Team</b></p>
+                </body>
+                </html>"
+            };
+            mailMessage.To.Add(email);
+
+            using var smtp = new SmtpClient(server, port)
+            {
+                EnableSsl = true,
+                Credentials = new System.Net.NetworkCredential(senderEmail, senderPassword)
+            };
+
+            try
+            {
+                smtp.Send(mailMessage);
+                _logger.LogInformation($"OTP email successfully sent to {email}");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Error sending OTP to {email}: {ex.Message}");
+            }
         }
     }
 }

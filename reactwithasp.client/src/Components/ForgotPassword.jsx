@@ -70,7 +70,7 @@ const ForgotPassword = () => {
             setAlertMessage("OTP sent to your email. Check your inbox!");
             setStep(2);
             setResendDisabled(true);
-            setResendCountdown(60);
+            setResendCountdown(300);
         } catch (error) {
             console.error("Error sending OTP:", error); 
             setAlertType("error");
@@ -105,7 +105,7 @@ const ForgotPassword = () => {
             setAlertType("success");
             setAlertMessage("New OTP sent to your email!");
             setResendDisabled(true);
-            setResendCountdown(60);
+            setResendCountdown(300);
         } catch (error) {
             setAlertType("error");
             setAlertMessage(error.message || "Failed to resend OTP");
