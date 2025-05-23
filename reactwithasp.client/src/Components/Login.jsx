@@ -115,21 +115,25 @@ const Login = () => {
         throw new Error(errorText || 'Invalid credentials. Please try again.');
       }
     } catch (error) {
-      setAlertType('error');
-      setAlertMessage(
-        error.message === 'Invalid credentials' 
-          ? 'Invalid credentials. Please check your email and password.' 
-          : error.message === 'Access Denied' 
-            ? 'Access not granted. Please contact the administrator.' 
-            : 'An unexpected error occurred. Please try again later.'
-      );           
+      const message = error.message.toLowerCase();
+    
+      if (message.includes('invalid') || message.includes('unauthorized')) {
+        setAlertType('error');
+        setAlertMessage('Incorrect email or password. Please try again.');
+      } else if (message.includes('access denied')) {
+        setAlertType('error');
+        setAlertMessage('Access not granted. Please contact the administrator.');
+      } else {
+        setAlertType('error');
+        setAlertMessage('An unexpected error occurred. Please try again later.');
+      }
+    
       console.error('Login error:', error);
     } finally {
       setOpenSnackbar(true);
       setLoading(false);
-    }
-  };
-
+    }}
+    
   const handleReRegister = async () => {
     setLoading(true);
     try {
