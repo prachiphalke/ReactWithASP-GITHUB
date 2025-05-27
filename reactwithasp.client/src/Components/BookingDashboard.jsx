@@ -276,7 +276,7 @@ const BookingDashboard = () => {
 
   const handleSubmit = async () => {
     if (isBookingClosed) {
-      toast.error('Booking is currently closed. Bookings close at 5:00 PM on Friday.');
+      toast.error('Booking is currently closed. Bookings close at 7:00 PM on Friday.');
       return;
     }
 
@@ -322,15 +322,15 @@ const BookingDashboard = () => {
   };
 
   const handleConfirm = async () => {
-    if (isBookingClosed) {
-      toast.error('Booking is currently closed. Bookings close at 5:00 PM on Friday.');
-      setShowConfirmation(false);
-      return;
-    }
+  if (isBookingClosed) {
+    toast.error('Booking is currently closed. Bookings close at 7:00 PM on Friday.');
+    setShowConfirmation(false);
+    return;
+  }
 
-    // Set confirm button loading state to true
-    setConfirmLoading(true);
+  setConfirmLoading(true);
 
+  try {
     const formattedBookingDetails = {
       ...bookingDetails,
       mondaySlotId: bookingDetails.mondaySlotId === 'PTO' ? null :
@@ -347,54 +347,54 @@ const BookingDashboard = () => {
 
     console.log('Submitting Booking Details:', formattedBookingDetails);
 
+    const method = confirmedBooking ? 'PUT' : 'POST';
+    const url = confirmedBooking 
+      ? `${BASE_URL}/api/Booking/modify/${confirmedBooking.id}` 
+      : `${BASE_URL}/api/Booking`;
+
+    const response = await fetch(url, {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(formattedBookingDetails),
+    });
+
+    // First get the response text
+    const responseText = await response.text();
+    
+    // Try to parse it as JSON if there's content
+    let result;
     try {
-      setLoading(true);
-      const method = confirmedBooking ? 'PUT' : 'POST';
-      const url = confirmedBooking ? `${BASE_URL}/api/Booking/modify/${confirmedBooking.id}` : `${BASE_URL}/api/Booking`;
-
-      const response = await fetch(url, {
-        method,
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formattedBookingDetails),
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        console.error('Backend Error:', errorData);
-
-        let errorMessage = 'Failed to submit booking';
-        if (errorData.errors) {
-          const validationErrors = Object.values(errorData.errors).flat();
-          if (validationErrors.length > 0) {
-            errorMessage = validationErrors.join(', ');
-          }
-        } else if (errorData.title) {
-          errorMessage = errorData.title;
-        } else if (errorData.message) {
-          errorMessage = errorData.message;
-        }
-        throw new Error(errorMessage);
-      }
-
-      const result = await response.json();
-      toast.success(confirmedBooking ? 'Booking modified successfully!' : 'Booking confirmed successfully!');
-      localStorage.setItem('bookingData', JSON.stringify(result));
-      setConfirmedBooking(result);
-      setSelectedSlots({});
-      setShowConfirmation(false);
-      setIsBookingActive(true);
-      setBookingStatus('Booked');
-
-      await fetchUserBookingData();
-    } catch (error) {
-      console.error('Error confirming booking:', error);
-      toast.error(error.message || 'Failed to confirm booking. Please try again.');
-    } finally {
-      setLoading(false);
-      setConfirmLoading(false);
-      setShowConfirmation(false);
+      result = responseText ? JSON.parse(responseText) : null;
+    } catch (e) {
+      console.error('Failed to parse response:', responseText);
+      throw new Error('Invalid server response');
     }
-  };
+
+    if (!response.ok) {
+      // Handle server errors (400-599)
+      const errorMsg = result?.message || result?.title || 
+                      response.statusText || 'Request failed';
+      throw new Error(errorMsg);
+    }
+
+    // Success case
+    toast.success(confirmedBooking ? 'Booking modified successfully!' : 'Booking confirmed successfully!');
+    localStorage.setItem('bookingData', JSON.stringify(result));
+    setConfirmedBooking(result);
+    setSelectedSlots({});
+    setShowConfirmation(false);
+    setIsBookingActive(true);
+    setBookingStatus('Booked');
+
+    await fetchUserBookingData();
+  } catch (error) {
+    console.error('Booking error:', error);
+    toast.error(error.message || 'Failed to process booking. Please try again.');
+  } finally {
+    setConfirmLoading(false);
+    setShowConfirmation(false);
+  }
+};
 
   const handleCancel = () => {
     setShowConfirmation(false);
