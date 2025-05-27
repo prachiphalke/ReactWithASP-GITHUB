@@ -182,6 +182,7 @@ namespace ReactWithASP.Server.Controllers
         [HttpPost("re-register")]
         public async Task<IActionResult> ReRegisterUser([FromBody] ReRegisterUserDto request)
         {
+            Console.WriteLine("Re-register endpoint hit");
             // Validate the request
             if (request == null || string.IsNullOrEmpty(request.Email))
             {
