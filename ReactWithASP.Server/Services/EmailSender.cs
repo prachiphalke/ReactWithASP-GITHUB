@@ -1,6 +1,4 @@
-﻿using MimeKit;
-using MailKit.Net.Smtp;
-using MailKit.Security;
+﻿using System.Net.Mail;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Configuration;
@@ -16,46 +14,38 @@ namespace ReactWithASP.Server.Services
     {
         private readonly IConfiguration _configuration;
         private readonly ILogger<EmailSender> _logger;
-        private readonly string _smtpServer;
-        private readonly int _smtpPort;
-        private readonly string _senderEmail;
-        private readonly string _senderPassword;
-        private readonly string _senderName;
 
         public EmailSender(IConfiguration configuration, ILogger<EmailSender> logger)
         {
             _configuration = configuration;
             _logger = logger;
-
-            // Get email settings from appsettings.json
-            _smtpServer = _configuration["EmailSettings:SmtpServer"];
-            _smtpPort = int.Parse(_configuration["EmailSettings:Port"]);
-            _senderEmail = _configuration["EmailSettings:SenderEmail"];
-            _senderPassword = _configuration["EmailSettings:SenderPassword"];
-            _senderName = _configuration["EmailSettings:SenderName"];
         }
 
         public async Task SendEmailAsync(string recipientEmail, string subject, string body)
         {
             try
             {
-                var message = new MimeMessage();
-                message.From.Add(new MailboxAddress(_senderName, _senderEmail));
-                message.To.Add(new MailboxAddress("", recipientEmail));
-                message.Subject = subject;
+                var server = _configuration.GetValue<string>("EmailSettings:SmtpServer")!;
+                var port = _configuration.GetValue<int>("EmailSettings:Port");
+                var senderEmail = _configuration.GetValue<string>("EmailSettings:SenderEmail");
+                var senderPassword = _configuration.GetValue<string>("EmailSettings:SenderPassword");
+                var senderName = _configuration.GetValue<string>("EmailSettings:SenderName");
 
-                var bodyBuilder = new BodyBuilder { HtmlBody = body };
-                message.Body = bodyBuilder.ToMessageBody();
+                MailMessage mailMessage = new MailMessage();
+                mailMessage.From = new MailAddress(senderEmail, senderName);
+                mailMessage.To.Add(recipientEmail);
+                mailMessage.Subject = subject;
+                mailMessage.IsBodyHtml = true;
+                mailMessage.Body = body;
 
-                using (var client = new SmtpClient())
+                SmtpClient smtp = new SmtpClient(server, port)
                 {
-                    await client.ConnectAsync(_smtpServer, _smtpPort, SecureSocketOptions.StartTls);
-                    await client.AuthenticateAsync(_senderEmail, _senderPassword);
-                    await client.SendAsync(message);
-                    await client.DisconnectAsync(true);
+                    EnableSsl = true,
+                    Credentials = new System.Net.NetworkCredential(senderEmail, senderPassword)
+                };
 
-                    _logger.LogInformation($"Email sent successfully to {recipientEmail}");
-                }
+                await smtp.SendMailAsync(mailMessage);
+                _logger.LogInformation($"Email sent successfully to {recipientEmail}");
             }
             catch (System.Exception ex)
             {
