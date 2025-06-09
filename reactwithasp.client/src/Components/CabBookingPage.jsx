@@ -5,7 +5,7 @@ import "../assets/styles/CabBookingPage.css"
 import { FaDownload } from "react-icons/fa"
 import BizMoveLogo from "../assets/images/BizMoveLogo.png"
 
-const BASE_URL = "http://localhost:5182"
+const BASE_URL = import.meta.env.VITE_REACT_APP_BASE_URL;
 
 const CabBookingPage = () => {
   const [bookings, setBookings] = useState([])

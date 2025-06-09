@@ -5,7 +5,7 @@ import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import "../assets/styles/UserDashboard.css";
 
-const BASE_URL = "http://localhost:5182";
+const BASE_URL = import.meta.env.VITE_REACT_APP_BASE_URL;;
 
 const DeleteBooking = ({ bookingId, userId, onDeleteSuccess, fetchBookings }) => {
   const [showConfirm, setShowConfirm] = useState(false);

@@ -5,7 +5,7 @@ import "../assets/styles/Login.css";
 import BizMoveLogo from "../assets/images/BizMoveLogo.png";
 import "../assets/styles/ForgotPassword.css";
 
-const BASE_URL = "http://localhost:5182";
+const BASE_URL = import.meta.env.VITE_REACT_APP_BASE_URL;;
 
 const ForgotPassword = () => {
     const [email, setEmail] = useState("");

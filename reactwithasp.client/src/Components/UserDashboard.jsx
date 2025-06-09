@@ -14,7 +14,7 @@ import { ToastContainer, toast } from "react-toastify";
 
 ReactModal.setAppElement("#root");
 
-const BASE_URL = "http://localhost:5182";
+const BASE_URL = import.meta.env.VITE_REACT_APP_BASE_URL;;
 
 const UserDashboard = () => {
   const navigate = useNavigate();
